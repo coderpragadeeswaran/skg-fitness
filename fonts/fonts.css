@@ -1,0 +1,59 @@
+/* 14 type pairs + 2 spares + Manrope. All SIL OFL 1.1, see LICENSES.txt. Latin subset (Portuguese, French, Spanish accents checked).
+   Pair settings, letter-spacing and timer notes: agents/findings/type.md.
+   Set "font-synthesis: none" on the page so one-weight fonts never get a fake bold. */
+@font-face{font-family:'F-Truculenta';font-style:normal;font-weight:500 900;font-stretch:75% 125%;font-display:swap;src:url('./truculenta-var.woff2') format('woff2')}
+@font-face{font-family:'F-Familjen';font-style:normal;font-weight:400 700;font-display:swap;src:url('./familjen-grotesk-var.woff2') format('woff2')}
+@font-face{font-family:'F-SpecialWide';font-style:normal;font-weight:400;font-display:swap;src:url('./special-gothic-expanded-one.woff2') format('woff2')}
+@font-face{font-family:'F-Special';font-style:normal;font-weight:400 700;font-stretch:75% 125%;font-display:swap;src:url('./special-gothic-var.woff2') format('woff2')}
+@font-face{font-family:'F-Anek';font-style:normal;font-weight:100 800;font-stretch:75% 125%;font-display:swap;src:url('./anek-latin-var.woff2') format('woff2')}
+@font-face{font-family:'F-Imbue';font-style:normal;font-weight:100 900;font-display:swap;src:url('./imbue-var.woff2') format('woff2')} /* extra axes: opsz 10..100 */
+@font-face{font-family:'F-Schibsted';font-style:normal;font-weight:400 900;font-display:swap;src:url('./schibsted-grotesk-var.woff2') format('woff2')}
+@font-face{font-family:'F-Hepta';font-style:normal;font-weight:1 900;font-display:swap;src:url('./hepta-slab-var.woff2') format('woff2')}
+@font-face{font-family:'F-Cooper';font-style:normal;font-weight:400;font-display:swap;src:url('./cooper-hewitt-400.woff2') format('woff2')}
+@font-face{font-family:'F-Cooper';font-style:normal;font-weight:500;font-display:swap;src:url('./cooper-hewitt-500.woff2') format('woff2')}
+@font-face{font-family:'F-Cooper';font-style:normal;font-weight:700;font-display:swap;src:url('./cooper-hewitt-700.woff2') format('woff2')}
+@font-face{font-family:'F-StickNoBills';font-style:normal;font-weight:200 800;font-display:swap;src:url('./stick-no-bills-var.woff2') format('woff2')}
+@font-face{font-family:'F-Gemunu';font-style:normal;font-weight:200 800;font-display:swap;src:url('./gemunu-libre-var.woff2') format('woff2')}
+@font-face{font-family:'F-GrenzeG';font-style:normal;font-weight:100 900;font-display:swap;src:url('./grenze-gotisch-var.woff2') format('woff2')}
+@font-face{font-family:'F-Manuale';font-style:normal;font-weight:300 800;font-display:swap;src:url('./manuale-var.woff2') format('woff2')}
+@font-face{font-family:'F-Manuale';font-style:italic;font-weight:300 800;font-display:swap;src:url('./manuale-italic-var.woff2') format('woff2')}
+@font-face{font-family:'F-AncizarSerif';font-style:normal;font-weight:300 900;font-display:swap;src:url('./ancizar-serif-var.woff2') format('woff2')}
+@font-face{font-family:'F-AncizarSerif';font-style:italic;font-weight:300 900;font-display:swap;src:url('./ancizar-serif-italic-var.woff2') format('woff2')}
+@font-face{font-family:'F-AncizarSans';font-style:normal;font-weight:100 1000;font-display:swap;src:url('./ancizar-sans-var.woff2') format('woff2')}
+@font-face{font-family:'F-ZenMaru';font-style:normal;font-weight:500;font-display:swap;src:url('./zen-maru-gothic-500.woff2') format('woff2')}
+@font-face{font-family:'F-ZenMaru';font-style:normal;font-weight:700;font-display:swap;src:url('./zen-maru-gothic-700.woff2') format('woff2')}
+@font-face{font-family:'F-ZenMaru';font-style:normal;font-weight:900;font-display:swap;src:url('./zen-maru-gothic-900.woff2') format('woff2')}
+@font-face{font-family:'F-Xanh';font-style:normal;font-weight:400;font-display:swap;src:url('./xanh-mono.woff2') format('woff2')}
+@font-face{font-family:'F-Xanh';font-style:italic;font-weight:400;font-display:swap;src:url('./xanh-mono-italic.woff2') format('woff2')}
+@font-face{font-family:'F-Martian';font-style:normal;font-weight:100 800;font-stretch:75% 112.5%;font-display:swap;src:url('./martian-mono-var.woff2') format('woff2')}
+@font-face{font-family:'F-Commissioner';font-style:normal;font-weight:100 900;font-display:swap;src:url('./commissioner-var.woff2') format('woff2')} /* extra axes: FLAR 0..100, VOLM 0..100 */
+@font-face{font-family:'F-BethEllen';font-style:normal;font-weight:400;font-display:swap;src:url('./beth-ellen.woff2') format('woff2')}
+@font-face{font-family:'F-Uncut';font-style:normal;font-weight:400;font-display:swap;src:url('./uncut-sans-400.woff2') format('woff2')}
+@font-face{font-family:'F-Uncut';font-style:normal;font-weight:500;font-display:swap;src:url('./uncut-sans-500.woff2') format('woff2')}
+@font-face{font-family:'F-Uncut';font-style:normal;font-weight:700;font-display:swap;src:url('./uncut-sans-700.woff2') format('woff2')}
+@font-face{font-family:'F-Gasoek';font-style:normal;font-weight:400;font-display:swap;src:url('./gasoek-one.woff2') format('woff2')}
+@font-face{font-family:'F-GothicA1';font-style:normal;font-weight:400;font-display:swap;src:url('./gothic-a1-400.woff2') format('woff2')}
+@font-face{font-family:'F-GothicA1';font-style:normal;font-weight:500;font-display:swap;src:url('./gothic-a1-500.woff2') format('woff2')}
+@font-face{font-family:'F-GothicA1';font-style:normal;font-weight:700;font-display:swap;src:url('./gothic-a1-700.woff2') format('woff2')}
+@font-face{font-family:'F-Savate';font-style:normal;font-weight:200 900;font-display:swap;src:url('./savate-var.woff2') format('woff2')}
+@font-face{font-family:'F-Host';font-style:normal;font-weight:300 800;font-display:swap;src:url('./host-grotesk-var.woff2') format('woff2')}
+@font-face{font-family:'F-TiltWarp';font-style:normal;font-weight:400;font-display:swap;src:url('./tilt-warp-var.woff2') format('woff2')} /* extra axes: XROT -45..45, YROT -45..45 */
+@font-face{font-family:'F-Boldonse';font-style:normal;font-weight:400;font-display:swap;src:url('./boldonse.woff2') format('woff2')}
+@font-face{font-family:'F-Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('./manrope-var.woff2') format('woff2')} /* theme SKG only */
+
+/* Optional: put data-type="long" on a parent, then use the variables.
+   h1{font:var(--d-w) var(--d-size)/var(--d-lh) var(--d);font-stretch:var(--d-wd);font-variation-settings:var(--d-vs);letter-spacing:var(--d-ls)} */
+[data-type="long"]{--d:'F-Truculenta',sans-serif;--t:'F-Familjen',sans-serif;--d-w:900;--d-wd:75%;--d-vs:normal;--d-ls:-.005em;--d-lh:0.87}
+[data-type="wide"]{--d:'F-SpecialWide',sans-serif;--t:'F-Special',sans-serif;--d-w:400;--d-wd:100%;--d-vs:normal;--d-ls:-.03em;--d-lh:0.92}
+[data-type="stretch"]{--d:'F-Anek',sans-serif;--t:'F-Anek',sans-serif;--d-w:800;--d-wd:75%;--d-vs:normal;--d-ls:-.02em;--d-lh:0.87}
+[data-type="film"]{--d:'F-Imbue',sans-serif;--t:'F-Schibsted',sans-serif;--d-w:450;--d-wd:100%;--d-vs:"opsz" 100;--d-ls:-.015em;--d-lh:0.92}
+[data-type="shirt"]{--d:'F-Hepta',sans-serif;--t:'F-Cooper',sans-serif;--d-w:900;--d-wd:100%;--d-vs:normal;--d-ls:-.02em;--d-lh:0.98}
+[data-type="stencil"]{--d:'F-StickNoBills',sans-serif;--t:'F-Gemunu',sans-serif;--d-w:750;--d-wd:100%;--d-vs:normal;--d-ls:0em;--d-lh:0.9}
+[data-type="blackletter"]{--d:'F-GrenzeG',sans-serif;--t:'F-Manuale',sans-serif;--d-w:800;--d-wd:100%;--d-vs:normal;--d-ls:-.01em;--d-lh:0.84}
+[data-type="press"]{--d:'F-AncizarSerif',sans-serif;--t:'F-AncizarSans',sans-serif;--d-w:850;--d-wd:100%;--d-vs:normal;--d-ls:-.025em;--d-lh:0.9}
+[data-type="soft"]{--d:'F-ZenMaru',sans-serif;--t:'F-ZenMaru',sans-serif;--d-w:900;--d-wd:100%;--d-vs:normal;--d-ls:-.035em;--d-lh:0.98}
+[data-type="typed"]{--d:'F-Xanh',sans-serif;--t:'F-Martian',sans-serif;--d-w:400;--d-wd:100%;--d-vs:normal;--d-ls:-.07em;--d-lh:0.96}
+[data-type="flare"]{--d:'F-Commissioner',sans-serif;--t:'F-Commissioner',sans-serif;--d-w:850;--d-wd:100%;--d-vs:"FLAR" 100, "VOLM" 100;--d-ls:-.025em;--d-lh:0.95}
+[data-type="note"]{--d:'F-BethEllen',sans-serif;--t:'F-Uncut',sans-serif;--d-w:400;--d-wd:100%;--d-vs:normal;--d-ls:0em;--d-lh:1.15}
+[data-type="block"]{--d:'F-Gasoek',sans-serif;--t:'F-GothicA1',sans-serif;--d-w:400;--d-wd:100%;--d-vs:normal;--d-ls:-.01em;--d-lh:0.95}
+[data-type="flipped"]{--d:'F-Savate',sans-serif;--t:'F-Host',sans-serif;--d-w:900;--d-wd:100%;--d-vs:normal;--d-ls:-.015em;--d-lh:0.96}
