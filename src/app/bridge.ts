@@ -34,7 +34,7 @@ export function applyLook(c: Choices) {
   const theme = App.themes[c.theme] ? c.theme : 'cinema';
   const type = theme === 'skg' ? 'theme' : 'stencil';
   const t = App.themes[theme];
-  Object.assign(document.documentElement.dataset, { theme, type, scheme: t.scheme, photo: 'own' });
+  Object.assign(document.documentElement.dataset, { theme, type, scheme: t.scheme });
   App.T = { id: theme, ...t, ...t.colors, tempo: t.move.tempo };
   App.state.type = type;
   if (App.state.click !== c.click) {

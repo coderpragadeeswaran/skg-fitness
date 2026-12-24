@@ -7,8 +7,6 @@ App.themes = {
   cinema: {
     name: 'Last row', line: 'Quiet, dark, and one face in the light.', scheme: 'dark',
     colors: { bg: '#0E0E0F', bg2: '#1E1E20', ink: '#F1EFEA', ink2: '#A5A29C', pop: '#F6F2E6', popInk: '#0E0E0F', alt: '#7C1420', altInk: '#F6F2E6', line: '#6D6B67' },
-    big: { font: 'F-Imbue', weight: 400, width: '100%', axes: '"opsz" 100', spacing: '-0.02em', height: 0.86, k: 1.84, digit: '.41em' },
-    small: { font: 'F-Schibsted', weight: 430, bold: 650, size: '15.5px', height: 1.4, digit: 'auto' },
     move: { ease: 'cubic-bezier(.45,0,.25,1)', ms: 900, tempo: 1.2 },
     ground: 'var(--bg) url(ground/cinema.webp) 0 0/256px',
     shape: {
@@ -28,8 +26,6 @@ App.themes = {
   lamp: {
     name: 'Red lamp', line: 'One red lamp. Everything else can wait.', scheme: 'dark',
     colors: { bg: '#A50E0A', bg2: '#1F0504', ink: '#FFF5F0', ink2: '#FFD3C5', pop: '#FFE1D6', popInk: '#2A0503', alt: '#FF6A4D', altInk: '#1F0504', line: '#FF6A4D' },
-    big: { font: 'F-Truculenta', weight: 900, width: '75%', axes: 'normal', spacing: '-0.005em', height: 0.82, k: 1.84, digit: 'auto' },
-    small: { font: 'F-Familjen', weight: 450, bold: 700, size: '16px', height: 1.4, digit: 'auto' },
     move: { ease: 'cubic-bezier(.45,0,.15,1)', ms: 700, tempo: 1.1 },
     ground: 'radial-gradient(95% 62% at 50% -2%,#C81A12 0,#A50E0A 45%,#7E0705 100%)',
     shape: {
@@ -48,8 +44,6 @@ App.themes = {
   backpage: {
     name: 'Back page', line: "Tomorrow's sports page, and you are on it.", scheme: 'light',
     colors: { bg: '#F3B3AA', bg2: '#DEE2DE', ink: '#15110F', ink2: '#5A2F2B', pop: '#005A9C', popInk: '#FFFFFF', alt: '#15110F', altInk: '#F3B3AA', line: '#15110F' },
-    big: { font: 'F-AncizarSerif', weight: 900, width: '100%', axes: 'normal', spacing: '-0.03em', height: 0.82, k: 1.13, digit: 'auto' },
-    small: { font: 'F-AncizarSans', weight: 480, bold: 750, size: '17px', height: 1.4, digit: '.54em' },
     move: { ease: 'cubic-bezier(.65,0,.2,1)', ms: 420, tempo: 0.95 },
     figure: { dark: '#0A2E4A', mid: '#3B78A6', light: '#E6EAE6' },                     // the moving figure: a statue in a colour that is never like skin
     ground: 'var(--bg) url(ground/backpage.webp) 0 0/256px',
@@ -69,8 +63,6 @@ App.themes = {
   lane: {
     name: 'Bike lane', line: 'Thick white paint, and a road that goes on.', scheme: 'dark',
     colors: { bg: '#00623E', bg2: '#35393A', ink: '#FFFFFF', ink2: '#CDEBDA', pop: '#F6F7F2', popInk: '#06281B', alt: '#FFC62B', altInk: '#1A1C1C', line: '#F6F7F2' },
-    big: { font: 'F-Anek', weight: 800, width: '75%', axes: 'normal', spacing: '-0.02em', height: 0.82, k: 1.45, digit: 'auto' },
-    small: { font: 'F-Anek', weight: 500, bold: 750, size: '16.5px', height: 1.4, digit: 'auto' },
     move: { ease: 'cubic-bezier(.5,0,.1,1)', ms: 460, tempo: 0.95 },
     ground: 'var(--bg) url(ground/lane.webp) 0 0/256px',
     shape: {
@@ -89,8 +81,6 @@ App.themes = {
   sheet: {
     name: 'Seven am', line: 'Sun on the bed. You are not up yet.', scheme: 'light',
     colors: { bg: '#D3DCE6', bg2: '#FBF3DD', ink: '#1B2838', ink2: '#42526A', pop: '#1B2838', popInk: '#FFF1C9', alt: '#A9BDD3', altInk: '#1B2838', line: '#8FA5BE' },
-    big: { font: 'F-ZenMaru', weight: 900, width: '100%', axes: 'normal', spacing: '-0.04em', height: 0.97, k: 1.11, digit: '.51em' },
-    small: { font: 'F-ZenMaru', weight: 500, bold: 700, size: '15.5px', height: 1.4, digit: '.51em' },
     move: { ease: 'cubic-bezier(.4,0,.2,1)', ms: 620, tempo: 1.05 },
     ground: 'var(--bg) url(ground/sheet.webp) 50% 0/cover no-repeat',
     shape: {
@@ -109,8 +99,6 @@ App.themes = {
   court: {
     name: 'Painted court', line: 'Somebody painted the old court. Come out.', scheme: 'light',
     colors: { bg: '#FF8A5A', bg2: '#A8C8F6', ink: '#14151C', ink2: '#5A2412', pop: '#1C2C95', popInk: '#FFFFFF', alt: '#F9D8E0', altInk: '#14151C', line: '#FFFFFF' },
-    big: { font: 'F-Gasoek', weight: 400, width: '100%', axes: 'normal', spacing: '-0.015em', height: 0.9, k: 0.85, digit: 'auto' },
-    small: { font: 'F-GothicA1', weight: 500, bold: 700, size: '15.5px', height: 1.4, digit: 'auto' },
     move: { ease: 'cubic-bezier(.7,0,.2,1)', ms: 440, tempo: 0.95 },
     figure: { dark: '#14206E', mid: '#4A63C4', light: '#DCE8FF' },                     // the moving figure: a statue in a colour that is never like skin
     ground: 'var(--bg) url(ground/court.webp) 0 0/256px',
@@ -130,8 +118,6 @@ App.themes = {
   stencil: {
     name: 'Spray mark', line: 'Sprayed on concrete. It stays after the rain.', scheme: 'light',
     colors: { bg: '#BDBBB6', bg2: '#DAD9D5', ink: '#17181A', ink2: '#3A3B3F', pop: '#FF4A8D', popInk: '#17181A', alt: '#1F4FC9', altInk: '#FFFFFF', line: '#17181A' },
-    big: { font: 'F-StickNoBills', weight: 800, width: '100%', axes: 'normal', spacing: '0em', height: 0.86, k: 1.2, digit: '.53em' },
-    small: { font: 'F-Gemunu', weight: 480, bold: 700, size: '17.5px', height: 1.4, digit: '.55em' },
     move: { ease: 'cubic-bezier(.6,0,.1,1)', ms: 360, tempo: 0.9 },
     ground: 'var(--bg) url(ground/stencil.webp) 0 0/256px',
     shape: {
@@ -150,8 +136,6 @@ App.themes = {
   truck: {
     name: 'Painted truck', line: 'Painted by hand, for a very long road.', scheme: 'light',
     colors: { bg: '#F7B718', bg2: '#5BCDC2', ink: '#430A0E', ink2: '#702014', pop: '#C2151B', popInk: '#FFF3D6', alt: '#0B5470', altInk: '#FFF3D6', line: '#430A0E' },
-    big: { font: 'F-Savate', weight: 900, width: '100%', axes: 'normal', spacing: '-0.015em', height: 0.92, k: 0.99, digit: '.66em' },
-    small: { font: 'F-Host', weight: 450, bold: 700, size: '15.5px', height: 1.4, digit: 'auto' },
     move: { ease: 'cubic-bezier(.55,0,.15,1)', ms: 520, tempo: 1.05 },
     figure: { dark: '#0B3B44', mid: '#2F9C97', light: '#D6F5EE' },                     // the moving figure: a statue in a colour that is never like skin
     ground: 'var(--bg) url(ground/truck.webp) 0 0/256px',
@@ -171,8 +155,6 @@ App.themes = {
   night: {
     name: 'Night ride', line: 'Green street light, one red lamp ahead.', scheme: 'dark',
     colors: { bg: '#0D1E1A', bg2: '#1D3A32', ink: '#E9F6E6', ink2: '#93B0A2', pop: '#FF4C38', popInk: '#1A0503', alt: '#CDE8C6', altInk: '#0D1E1A', line: '#4E7567' },
-    big: { font: 'F-Commissioner', weight: 850, width: '100%', axes: '"FLAR" 100, "VOLM" 100', spacing: '-0.03em', height: 0.9, k: 1.02, digit: '.68em' },
-    small: { font: 'F-Commissioner', weight: 450, bold: 700, size: '15.5px', height: 1.4, digit: '.65em' },
     move: { ease: 'cubic-bezier(.4,0,.15,1)', ms: 520, tempo: 1 },
     ground: 'var(--bg) url(ground/night.webp) 0 0/256px',
     shape: {
@@ -211,26 +193,10 @@ App.themes = {
   },
 };
 
-/* Letter sets (piece "type"). 'theme' = the theme's own letters. k makes "Nobody last" 350 px wide at 64 x k. */
+/* The letters. 'stencil' is for nine of the themes, black and lime brings its own. k makes "Nobody last" 350 px wide at 64 x k. */
 App.letters = {
-  long: { big: { font: 'F-Truculenta', weight: 900, width: '75%', axes: 'normal', spacing: '-0.005em', height: 0.84, k: 1.84, digit: 'auto' },
-    small: { font: 'F-Familjen', weight: 450, bold: 700, size: '16px', height: 1.4, digit: 'auto' } },
-  wide: { big: { font: 'F-SpecialWide', weight: 400, width: '100%', axes: 'normal', spacing: '-0.03em', height: 0.92, k: 0.81, digit: '.92em' },
-    small: { font: 'F-Special', weight: 430, bold: 700, size: '16px', height: 1.4, digit: 'auto' } },
-  stretch: { big: { font: 'F-Anek', weight: 800, width: '75%', axes: 'normal', spacing: '-0.02em', height: 0.85, k: 1.45, digit: 'auto' },
-    small: { font: 'F-Anek', weight: 480, bold: 750, size: '16.5px', height: 1.4, digit: 'auto' } },
-  film: { big: { font: 'F-Imbue', weight: 450, width: '100%', axes: '"opsz" 100', spacing: '-0.015em', height: 0.9, k: 1.77, digit: '.41em' },
-    small: { font: 'F-Schibsted', weight: 430, bold: 650, size: '15.5px', height: 1.4, digit: 'auto' } },
-  shirt: { big: { font: 'F-Hepta', weight: 900, width: '100%', axes: 'normal', spacing: '-0.02em', height: 0.98, k: 0.78, digit: 'auto' },
-    small: { font: 'F-Cooper', weight: 500, bold: 700, size: '16.5px', height: 1.4, digit: 'auto' } },
   stencil: { big: { font: 'F-StickNoBills', weight: 750, width: '100%', axes: 'normal', spacing: '0em', height: 0.9, k: 1.22, digit: '.53em' },
-    small: { font: 'F-Gemunu', weight: 480, bold: 700, size: '17.5px', height: 1.4, digit: '.55em' } },
-  press: { big: { font: 'F-AncizarSerif', weight: 850, width: '100%', axes: 'normal', spacing: '-0.025em', height: 0.9, k: 1.13, digit: 'auto' },
-    small: { font: 'F-AncizarSans', weight: 480, bold: 750, size: '17px', height: 1.4, digit: '.54em' } },
-  flare: { big: { font: 'F-Commissioner', weight: 850, width: '100%', axes: '"FLAR" 100, "VOLM" 100', spacing: '-0.025em', height: 0.95, k: 1.02, digit: '.68em' },
-    small: { font: 'F-Commissioner', weight: 450, bold: 700, size: '15.5px', height: 1.4, digit: '.65em' } },
-  flipped: { big: { font: 'F-Savate', weight: 900, width: '100%', axes: 'normal', spacing: '-0.015em', height: 0.96, k: 1, digit: '.66em' },
-    small: { font: 'F-Host', weight: 450, bold: 700, size: '15.5px', height: 1.4, digit: 'auto' } }
+    small: { font: 'F-Gemunu', weight: 480, bold: 700, size: '17.5px', height: 1.4, digit: '.55em' } }
 };
 
 /* From here on: objects to css. */
@@ -246,7 +212,7 @@ App.letters = {
     const vars = Object.keys(c).map((k) => `--${k}:${c[k]};`).join('');
     const rule = (sel, css) => `${me} ${sel}{${css}}`;
     return [
-      `${me}{color-scheme:${t.scheme};${vars}${letterVars(t)}--ease:${t.move.ease};--ms:${t.move.ms}ms;--tempo:${t.move.tempo};--ground:${t.ground}}`,
+      `${me}{color-scheme:${t.scheme};${vars}${t.big ? letterVars(t) : ''}--ease:${t.move.ease};--ms:${t.move.ms}ms;--tempo:${t.move.tempo};--ground:${t.ground}}`,
       rule('.th-panel::before', s.panel), rule('.th-panel', `padding:${t.pad.panel}`),
       rule('.th-panel.wide::before', s.panelWide),
       rule('.th-tag::before', s.tag), rule('.th-tag', `padding:${t.pad.tag};min-height:${t.min.tag}px`),
@@ -261,16 +227,4 @@ App.letters = {
 
   App.themeCss = () => Object.keys(App.themes).map((id) => oneTheme(id, App.themes[id])).join('\n\n') + '\n\n' +
     Object.keys(App.letters).map((id) => `[data-type="${id}"]{${letterVars(App.letters[id])}}`).join('\n');
-}
-
-/* Photo colours (piece "photo"): css on every photo, no other files. <html data-photo="late">. */
-App.looks = {
-  own: '', bw: 'grayscale(1) contrast(1.12)', late: 'sepia(.22) saturate(1.25) contrast(1.03)', blue: 'hue-rotate(-8deg) saturate(.92) brightness(.97) contrast(1.05)',
-  film: 'contrast(.9) brightness(1.06) saturate(.92)', rich: 'saturate(1.3) contrast(1.1)', dusk: 'saturate(.68) brightness(1.03)', silver: 'saturate(.4) contrast(1.18)',
-  gold: 'sepia(.55) saturate(1.2) contrast(1.05)', shade: 'brightness(.8) contrast(1.08)'
-};
-{
-  const before = App.themeCss;
-  App.themeCss = () => before() + '\n' + Object.keys(App.looks).filter((k) => App.looks[k]).map((k) =>
-    `html[data-photo="${k}"] :is(.lv-p>img,.lv-p>canvas,.lv-p>video,img){filter:${App.looks[k]}}`).join('\n');
 }

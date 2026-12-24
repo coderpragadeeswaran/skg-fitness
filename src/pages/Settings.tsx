@@ -60,7 +60,7 @@ export function Settings() {
       </section>
       <section className="pad part set">
         <h2 className="d">Start fresh</h2>
-        <p className="fine">Everything the app knows is on this phone only.</p>
+        <p className="fine">Your plan and your days stay on this phone. Only your name in a room and what you post on the wall go online.</p>
         {sure ? (
           <div className="row">
             <Link

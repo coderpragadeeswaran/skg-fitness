@@ -70,7 +70,7 @@ export function Room({ arg }: { arg: string }) {
     <div className="one" style={{ overflow: 'auto' }}>
       <div className="row">
         <Link onPress={leave}>Back</Link>
-        <span className="fine">{together.live ? '' : 'Test room: works in two windows of this browser'}</span>
+        <span className="fine">{together.live ? '' : 'Test room, two windows'}</span>
       </div>
       {room === null ? (
         <>
@@ -107,7 +107,7 @@ export function Room({ arg }: { arg: string }) {
           </p>
           {others.length ? <MainButton key="start" text="Start together" onPress={() => void together.begin(code)} /> : <MainButton key="send" text="Send the link" onPress={() => void share()} />}
           {!others.length && (
-            <div className="row">
+            <div className="row" style={{ flexWrap: 'wrap' }}>
               <Link onPress={() => void together.begin(code)}>Start without waiting</Link>
               {room?.runs[0] && (
                 <Link

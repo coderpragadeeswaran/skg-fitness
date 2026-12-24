@@ -91,7 +91,7 @@ export function You() {
       </section>
       <section className="pad part card">
         <NameField label="Your name" />
-        <p className="fine">All of this stays on your phone.</p>
+        <p className="fine">What you did stays on your phone.</p>
       </section>
       <div className="end" />
     </>
