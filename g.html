@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#444;overflow:hidden}#z{transform-origin:0 0;display:flex;gap:8px;flex-wrap:wrap}figure{margin:0;color:#fff;font:22px sans-serif}iframe{width:390px;height:812px;border:0;display:block}</style><div id=z></div><script>
+// ?z=0.55&common=load=off&hash=/today&v=theme=cinema|theme=lamp
+const q=new URLSearchParams(location.search),s=+q.get('z')||.5;z.style.transform=`scale(${s})`;z.style.width=innerWidth/s+'px';
+z.innerHTML=q.get('v').split('|').map(v=>`<figure>${v}<iframe src="index.html?phone&${q.get('common')||''}&${v.replace(/~.*/,'')}#${v.includes('~')?v.split('~')[1]:q.get('hash')||'/today'}"></iframe></figure>`).join('')
+</script>
