@@ -18,7 +18,7 @@ App.add('greats', 'water', {
     const left = phone ? 26 : Math.round(W * .08), top = Math.round(H * (phone ? .17 : .16)), w = phone ? W - 52 : Math.min(800, W * .6);
     const ui = K.open(ctx, `<div class="fill slab"><div class="fill dry" style="opacity:.2"></div><canvas class="wipe"></canvas><canvas class="wet"></canvas><p class="q d"></p></div><div class="fill foot"></div>${K.by(g)}`, leave);
     const slab = ui.$('.slab'), q = ui.$('.q'), wet = ui.$('.wet'), wipe = ui.$('.wipe'), by = ui.$('.by');
-    const stone = K.place(ctx, 'ride04', phone ? [.66, .54] : [.5, .6], phone ? 1.5 : 1);
+    const stone = K.place(ctx, 'liked49', [.24, .85], phone ? 1.7 : 1.9);
     slab.prepend(stone);
     q.style.cssText = `left:${left}px;top:${top}px;width:${w}px`;
     K.words(q, g.line, w, H * .4, g.line.length < 20 ? (phone ? 56 : 84) : (phone ? 38 : 54), (x) => `<span class="w">${x}</span>`);

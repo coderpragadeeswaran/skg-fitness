@@ -5,6 +5,7 @@ import { SAMPLES } from '../app/people';
 import { today, useStore } from '../app/store';
 import { dayName, dayOf, daysBetween } from '../app/week';
 import { Crew } from '../ui/Crew';
+import { Hero } from '../ui/Hero';
 import { Big, MainButton, useLine } from '../ui/parts';
 
 const ago = (at: number) => {
@@ -23,8 +24,9 @@ export function People() {
   const title = useLine(() => App.say('people.title').replace(', ', ',\n'));
   return (
     <>
+      <Hero scene="liked35" words={title} high={0.52} line={0.4} />
       <header className="head">
-        <Big text={title} height={120} />
+        <h1 className="sr">{title}</h1>
         <p style={{ marginBottom: 16 }}>Send a friend the link. They tap it and you start together. No sign up, no app store.</p>
         <MainButton text="Invite a friend" onPress={(from) => go('room', 'new', from)} />
       </header>

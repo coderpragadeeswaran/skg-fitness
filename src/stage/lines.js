@@ -276,21 +276,21 @@ import { App } from './app';
 
   /* ---------- eight sample posts for the wall. No real people. Show with the word "sample" ---------- */
   posts: [
-    { id: 'p1', mood: 'funny', who: 'Bruna', city: 'Recife', when: 'this morning', photo: 'home04', sample: true,
+    { id: 'p1', mood: 'funny', who: 'Bruna', city: 'Recife', when: 'this morning', sample: true,
       text: "Did my squats in the kitchen. My grandmother walked in, watched for a while, and asked if I had lost something on the floor." },
-    { id: 'p2', mood: 'tired', who: 'Inês', city: 'Porto', when: 'last night', photo: 'det02', sample: true,
+    { id: 'p2', mood: 'tired', who: 'Inês', city: 'Porto', when: 'last night', sample: true,
       text: "Got home at nine and sat on the bed with one shoe on for twenty minutes. Then I did the stretch. Only the stretch. That was my day." },
-    { id: 'p3', mood: 'back after weeks', who: 'Nisha', city: 'Nagpur', when: 'yesterday', photo: 'friends1', sample: true,
+    { id: 'p3', mood: 'back after weeks', who: 'Nisha', city: 'Nagpur', when: 'yesterday', sample: true,
       text: "Haven’t opened this in weeks. Exams, then a wedding, then no real reason. Walked around the block with my cousin. It was nice, actually." },
-    { id: 'p4', mood: 'lonely', who: 'Daniel', city: 'Leeds', when: 'yesterday', photo: 'walk01', sample: true,
+    { id: 'p4', mood: 'lonely', who: 'Daniel', city: 'Leeds', when: 'yesterday', sample: true,
       text: "New city, I don’t know many people yet. I walk past the same bakery every evening, and today the man inside waved. I walked home slowly after that." },
-    { id: 'p5', mood: 'night shift', who: 'Thandi', city: 'Durban', when: 'before sunrise', photo: 'walk05', sample: true,
+    { id: 'p5', mood: 'night shift', who: 'Thandi', city: 'Durban', when: 'before sunrise', sample: true,
       text: "Night shift, 4 am break. Two times around the car park with my tea. The sky was getting light on one side. Ok, back in." },
-    { id: 'p6', mood: 'first ride', who: 'Tala', city: 'Cebu', when: 'this morning', photo: 'ride03', sample: true,
+    { id: 'p6', mood: 'first ride', who: 'Tala', city: 'Cebu', when: 'this morning', sample: true,
       text: "Took my brother’s bike to the market and back. Last time I rode one I was in school. My legs are shaking and I bought too many mangoes." },
-    { id: 'p7', mood: 'knee says no', who: 'Ola', city: 'Kraków', when: 'today', photo: 'home02', sample: true,
+    { id: 'p7', mood: 'knee says no', who: 'Ola', city: 'Kraków', when: 'today', sample: true,
       text: "My knee said no today. So I did the arm moves on a chair by the window, with music. The neighbour’s cat watched the whole thing." },
-    { id: 'p8', mood: 'dry proud', who: 'Kwame', city: 'Accra', when: 'today', photo: 'road01', sample: true,
+    { id: 'p8', mood: 'dry proud', who: 'Kwame', city: 'Accra', when: 'today', sample: true,
       text: "The lift was full, so I took the stairs. Fourth floor. Said good morning to everybody at the top like nothing happened." }
   ]
   };

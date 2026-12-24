@@ -6,7 +6,7 @@ import { App } from './app';
    Photos with many people, or without a separate person, only answer on the words. */
 
 const cap = (v, a, b) => Math.min(b, Math.max(a, v));
-const CROWDS = ['pair01', 'pair02', 'friends1', 'road01', 'road02']; // many people or a place: only the words react
+const CROWDS = ['liked10', 'liked12', 'liked20', 'liked23', 'liked35', 'liked72', 'liked82', 'road02']; // many people or a place: only the words react
 
 App.livePhoto = (el, opts, ctx) => {
   const info = App.photos[opts.photo];

@@ -3,21 +3,15 @@ import './_kit';
 /* Finish "Behind you": the line of the day stands huge behind the person and comes up from behind the shoulders. Pull it: it walks past behind you. */
 (() => {
   const FK = App.finishKit, S = FK.scene, big = (x, y, w, h, more) => ({ text: { x, y, w, h }, ...more });
+  const POS = { liked82: { pos: [.27, .5] } }; // on a phone only one of the two fits
+  const NOT = ['wide05', 'road02', 'wide06', 'det04', 'ride03']; // their cut is the land, or a hand
   App.add('finish', 'behind', {
     css: FK.css('behind'),
     mount(ctx) {
       const page = FK.page(ctx, {
         id: 'behind', kind: 'walk', line: 'Out and\nback',
-        scenes: {
-          walk: [
-            S('evening-street', { phone: big(.06, .075, .88, .37), laptop: big(.03, .12, .8, .66) }),
-            S('roof-close', { phone: { pos: [.53, .4], zoom: 1.5, ...big(.06, .075, .88, .36) }, laptop: big(.04, .1, .8, .6) }),
-            S('corridor-close', { phone: { zoom: 1.75, ...big(.06, .075, .88, .36) }, laptop: big(.36, .12, .6, .6) }),
-            S('low-sun', { phone: { zoom: 1.4, pos: [.52, .45], ...big(.06, .075, .88, .34) }, laptop: big(.1, .1, .8, .6) })
-          ],
-          ride: [S('night-ride', { phone: big(.06, .075, .6, .22) }), S('bricks', { phone: big(.3, .075, .66, .34) }), 'handlebar', 'city-lights'],
-          home: ['liked56', 'liked58', 'liked60', 'liked21', 'liked11', 'liked12', S('dancer', { phone: big(.06, .075, .88, .4) }), S('red-wall', { phone: big(.06, .075, .88, .3) }), S('morning', { phone: big(.06, .075, .88, .2) }), 'on-the-mat', 'carpet']
-        },
+        // every photo of the finish card that has somebody in it, the words stand behind them
+        scenes: { home: App.kit.scenes('finish').filter((s) => App.photos[s.photo].cut && !NOT.includes(s.photo)).map((s) => S(s.id, { phone: { ...big(.05, .075, .9, .3), ...POS[s.photo] } })) },
         make(e) {
           const pic = FK.picture(e, { max: 4 }), H = e.H;
           return { live: pic.live, ready: pic.ready, pic, low: e.s.own && e.s.low ? H * .8 : 0,

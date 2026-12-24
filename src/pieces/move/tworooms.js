@@ -3,12 +3,12 @@ import './_kit';
 /* Two rooms. His room above, your room below, one cut between them. The seconds hang in both rooms at once.
    The cut turns like the hand of a clock, once from one side to the other in 40 seconds. */
 App.add('move', 'tworooms', App.moveKit.version({
-  id: 'tworooms', own: true, places: ['room'],
+  id: 'tworooms', own: true, places: ['room', 'road', 'sunset', 'crossing'],
   css: '& .half{position:absolute;inset:0;overflow:hidden}& .half .live{position:absolute}& .num-big{position:absolute;z-index:2}& .low{z-index:3}',
   build(none, e, ctx, hud, host, k) {
     const K = App.moveKit, W = ctx.W, H = ctx.H, phone = ctx.device === 'phone', S = K.places;
-    const PAIRS = [['room', 'carpet'], ['windows', 'track'], ['roof', 'night']];
-    const CAM = { room: [.79, .52, 1.25, .36], windows: [.25, .6, 1.2, .5], roof: [.45, .47, 1.15], carpet: [.72, .36, 1.3], track: [.45, .3, 1.5], night: [.47, .56, 1.05] };
+    const PAIRS = [['room', 'terrace'], ['road', 'bridge'], ['sunset', 'beach'], ['crossing', 'park']];
+    const CAM = { room: [.79, .52, 1.25, .36], terrace: [.45, .62, 1], road: [.5, .55, 1], bridge: [.48, .62, 1], sunset: [.4, .6, 1.05], beach: [.42, .6, 1.05], crossing: [.45, .55, 1], park: [.42, .6, 1.05] };
     const make = (i) => {                                          // i 0 = his, above (left on a laptop). 1 = yours
       const id = PAIRS[k % PAIRS.length][i], half = ctx.el('<div class="half"><div></div></div>'), pic = half.firstElementChild, w = phone ? W : W * .6, h = phone ? H * .6 : H;
       Object.assign(pic.style, { left: (phone || !i ? 0 : W - w) + 'px', top: (phone && i ? H - h : 0) + 'px', width: w + 'px', height: h + 'px' });
@@ -26,8 +26,8 @@ App.add('move', 'tworooms', App.moveKit.version({
         const n = P.number(0, 0, nw, nh, { into: P.half, then(el) { el.style.width = nw + 'px'; el.style.top = H / 2 - el._size * .5 + 'px'; }, color: P === A && P.s.body ? App.mix(P.num, P.s.body[2], .45) : P.num });
         Object.assign(n.style, { left: (phone ? 20 : (W - nw) / 2) + 'px', textAlign: phone ? 'left' : 'center', width: nw + 'px' });
       }
-      A.actor('friend', { x: phone ? .74 : .42, y: A.H * (phone ? .585 : .71), m: phone ? H * .16 : H * .3, face: phone ? -1 : 1, alone: 1, style: S[A.id].wall ? 'wall' : 'body' });
-      B.actor('me', { x: phone ? .74 : .56, y: phone ? Math.min(B.H * .78, B.H - 124) : B.H * .74, m: phone ? H * .165 : H * .3, face: -1, style: S[B.id].wall ? 'wall' : 'body' });
+      A.actor('friend', { x: phone ? .74 : .51, y: A.H * (phone ? .585 : .71), m: phone ? H * .16 : H * .3, face: phone ? -1 : 1, alone: 1, style: S[A.id].wall ? 'wall' : 'body' });
+      B.actor('me', { x: phone ? .74 : .52, y: phone ? Math.min(B.H * .78, B.H - 124) : B.H * .74, m: phone ? H * .165 : H * .3, face: -1, style: S[B.id].wall ? 'wall' : 'body' });
       both.draw();
     }, () => {});
     const off = e.on('frame', () => {

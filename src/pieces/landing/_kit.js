@@ -11,13 +11,13 @@ ${P} .top b{font-size:18px}${P} .top span{transition:opacity 500ms}${P} .used .t
 ${P} .low{position:absolute;z-index:5;left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:none}${P} .low button{pointer-events:auto}
 ${P} .sub{font-size:calc(var(--t-s)*1.14);line-height:1.34;margin-bottom:18px;max-width:24em;text-wrap:pretty}
 ${P} .big{position:absolute;margin:0;white-space:nowrap}
-@media(min-width:800px){${P} .top{left:40px;right:40px;top:22px}${P} .low{left:40px;right:40px;bottom:36px;display:flex;align-items:center;gap:30px}${P} .sub{order:2;margin:0;max-width:27em}${P} .low .btn{min-width:240px;max-width:380px}
+@media(min-width:800px){${P} .top{left:40px;right:40px;top:22px}${P} .low{left:40px;right:40px;bottom:36px;display:flex;align-items:center;gap:30px}${P} .sub{order:2;margin:0;max-width:27em}${P} .low .btn{width:340px;padding-left:20px;padding-right:20px}
 ${P} .dusk{height:38%}}
 @media(max-height:620px){${P} .sub{margin-bottom:12px;line-height:1.26}${P} .low{bottom:calc(16px + env(safe-area-inset-bottom))}}${more || ''}`,
   /** One of the lines, with the name when we know it. list: [[with name, without], ...] */
   line: (list) => { const l = list[Math.floor(Math.random() * list.length)]; return App.me ? l[0].replace(/\{me\}/g, App.me) : l[1]; },
   page(ctx, o) {
-    const t = App.kit.tones(ctx), me = ctx.el(`<div style="position:absolute;inset:0"><div class="pic"></div><div class="dusk"></div><div class="top"><b>Even</b><span>${ctx.esc(o.hint || '')}</span></div><div class="low"><p class="sub">${ctx.esc(o.line)}</p></div></div>`);
+    const t = App.kit.tones(ctx), me = ctx.el(`<div style="position:absolute;inset:0"><div class="pic"></div><div class="dusk"></div><div class="top"><b>${App.name}</b><span>${ctx.esc(o.hint || '')}</span></div><div class="low"><p class="sub">${ctx.esc(o.line)}</p></div></div>`);
     const q = (s) => me.querySelector(s), low = q('.low');
     low.style.color = t.lit; q('.top').style.color = o.top === 'dark' ? t.dim : t.lit;
     let gone = false;

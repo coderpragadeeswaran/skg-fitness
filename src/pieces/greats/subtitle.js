@@ -20,14 +20,10 @@ App.add('greats', 'subtitle', {
     const [topBand, lowBand] = ui.all('.band'), film = ui.$('.film'), dim = ui.$('.dim'), q = ui.$('.q'), by = ui.$('.by');
     by.style.top = '16px';
 
-    // another empty place for another line
-    const places = [
-      { photo: 'wide02', pos: phone ? [.3, .56] : [.42, .56], zoom: 1.12, fx: 'dust' },
-      { photo: 'road02', pos: phone ? [.36, .5] : [.42, .52], zoom: 1.08 },
-      { photo: 'road01', pos: phone ? [.72, .42] : [.56, .46], zoom: 1.1, fx: 'sun' }
-    ];
-    const shot = places[g.line.length % 3];
-    const live = ctx.live(film, Object.assign({ drift: 'in', depth: 1 }, shot));
+    // another photo for another day. The first two have their own best view, the others show their focus
+    const best = { wide02: { pos: phone ? [.3, .56] : [.42, .56], zoom: 1.12, fx: 'dust' }, road02: { pos: phone ? [.36, .5] : [.42, .52], zoom: 1.08 } };
+    const s = App.kit.scene(ctx, 'greats'), shot = { photo: s.photo, ...(best[s.photo] ?? { pos: s[phone ? 'phone' : 'laptop'].pos, zoom: 1.03 }) };
+    const live = ctx.live(film, Object.assign({ drift: 'in', depth: 1, layers: false }, shot));
 
     q.style.cssText = `left:${(W - w) / 2}px;width:${w}px;bottom:${low + (phone ? 14 : 18)}px`;
     const cut = K.halves(g.line), one = g.line.split(/\s+/).length < 6 ? 99 : cut[0].split(/\s+/).length;

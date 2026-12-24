@@ -3,7 +3,10 @@ import './_kit';
 /* Landing "Through the letters": first you see them only through the words. Then the words open and you are with them. */
 (() => {
   const K = App.landKit, P = '.v-landing-open';
-  const PICS = [{ photo: 'friends1', phone: [[.46, .43], [.5, .42]], laptop: [[.5, .42], [.5, .45]] }, { photo: 'face1', phone: [[.55, .5], [.5, .42]], laptop: [[.55, .47], [.5, .45]] }, { photo: 'face2', phone: [[.5, .5], [.5, .42]], laptop: [[.5, .5], [.5, .45]] }];
+  const PICS = [
+    { photo: 'liked23', phone: [[.5, .45], [.5, .42]], laptop: [[.5, .45], [.5, .45]] }, { photo: 'wide03', phone: [[.33, .5], [.5, .42]], laptop: [[.5, .45], [.5, .45]] },
+    { photo: 'ride02', phone: [[.52, .45], [.5, .42]], laptop: [[.5, .45], [.5, .45]] }, { photo: 'liked38', phone: [[.45, .5], [.5, .45]], laptop: [[.5, .45], [.5, .45]] },
+  ];
   let no = 0;
   App.add('landing', 'open', {
     css: K.css(P, `${P} svg{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}

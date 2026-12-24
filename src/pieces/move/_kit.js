@@ -1,4 +1,5 @@
 import { App } from '../../stage/app';
+import { trial } from '../../app/trial';
 import { Fig } from '../../stage/figure';
 /* App.moveKit: what the exercise screens share. A screen is only a picture: real place, big seconds, moving bodies.
    K.version({ id, places, css, build(P, e, ctx, hud) }) -> { css, mount } for App.add('move', id, ...)
@@ -16,22 +17,24 @@ App.moveKit = (() => {
      sh = colour and strength of shadows.  body = dark side, middle, light side, edge light.  num, top, low: colour of number, upper and lower words. */
   const PLACES = {
     ridge: { photo: 'wide05', patch: [.295, .69, .36, .7815], phone: [.15, .5, 1], laptop: [.3, .62, 1.25], yh: .787, sky: [.7875, .782], flat: [.2, .145], me: [.32, .79], friend: [.76, .7885], meL: [.43, .788], friendL: [.56, .788], body: ['#04090a', '#061113', '#5d8a92'], num: '#1d6474', top: 'dim', low: 'lit', tag: 'dim' },
-    roof: { photo: 'tall01', bg: 1, fx: 'water', phone: [.4, .4, 1.24], laptop: [.42, .3, 1], yh: .345, sky: [.3445, .346], eye: 1.35, me: [.3, .615], friend: [.76, .52], meL: [.3, .5], friendL: [.62, .455], sun: [.1, 1.1], sh: ['#1a0b2a', .4], body: ['#0b0613', '#1b1028', '#ff9c98'], num: 'lit', top: 'lit', low: 'lit', shade: [.25, .3], wet: .3 },
     desert: { photo: 'road02', phone: [.38, .5, 1], laptop: [.45, .55, 1], yh: .655, sky: [.6545, .6565], eye: 1.05, me: [.32, .845], friend: [.76, .785], sun: [.5, .75], sh: ['#100d0b', .6], body: ['#0b0908', '#1d1815', '#e9cfa6'], num: '#5b4c41', top: 'dim', low: 'lit', tag: 'dim' },
-    windows: { photo: 'home03', phone: [.215, .63, 1.28], laptop: [.28, .64, 1.78], yh: .475, eye: 1.3, lens: .83, down: 22, me: [.3, .725], friend: [.76, .665], meL: [.22, .69], friendL: [.74, .645], sun: [.18, .7], sh: ['#000000', .85], body: ['#020202', '#0c0c0c', '#b5b5b5'], num: 'lit', top: 'lit', low: 'lit', tag: 'dim', shade: [.3, .35] },
     room: { photo: 'home02', phone: [.79, .5, 1, .35], laptop: [.8, .62, 2.3, .38], yh: .33, eye: 1.2, lens: 1.4, sunlit: '#a8c2cc', me: [.36, .655], friend: [.8, .6], sun: [.35, .8], sh: ['#1a0a04', .62], body: ['#0f0603', '#2b140a', '#ffc98a'], num: 'lit', top: 'lit', low: 'lit', shade: [0, .4] },
-    red: { photo: 'wide08', bg: 1, phone: [.16, .5, 1], laptop: [.3, .42, 1.6], wall: 1, me: [.36, .8], friend: [.74, .705], m: [.235, .17], sh: ['#360806', .87], ledge: '#240605', num: 'lit', top: 'lit', low: 'lit' },
-    teal: { photo: 'walk03', bg: 1, phone: [.655, .28, 2.05], laptop: [.655, .28, 2], wall: 1, me: [.36, .8], friend: [.74, .7], m: [.235, .17], sh: ['#04161a', .86], num: 'lit', top: 'lit', low: 'lit' },
-    amber: { photo: 'cut07', bg: 1, phone: [.5, .5, 1], laptop: [.5, .5, 1], wall: 1, me: [.36, .8], friend: [.74, .705], m: [.235, .17], sh: ['#7a3203', .74], ledge: '#3a1602', num: 'lit', top: 'dim', low: 'lit' },
-    blue: { photo: 'cut06', bg: 1, phone: [.5, .6, 1.2], laptop: [.5, .55, 1.1], wall: 1, me: [.36, .8], friend: [.74, .705], m: [.235, .17], sh: ['#00212e', .78], ledge: '#001019', num: 'lit', top: 'lit', low: 'lit' },
-    track: { photo: 'det04', bg: 1, phone: [.42, .32, 1.6], laptop: [.5, .26, 1], wall: 1, tall: 1.3, me: [.3, .82], friend: [.76, .74], m: [.2, .15], sh: ['#2c0a05', .84], num: 'lit', top: 'lit', low: 'lit', shade: [.18, .2] },
-    asphalt: { photo: 'ride04', bg: 1, phone: [.45, .42, 1.25], laptop: [.5, .42, 1.02], wall: 1, tall: 1.3, me: [.3, .82], friend: [.76, .74], m: [.2, .15], sh: ['#000000', .72], num: 'lit', top: 'lit', low: 'lit' },
-    street: { photo: 'tall01', bg: 1, fx: 'water', phone: [.85, .42, 1.92], laptop: [.782, .315, 2.3], yh: .345, eye: 1.8, eyeL: .95, me: [.27, .583], friend: [.76, .51], meL: [.12, .388], friendL: [.245, .3745], sun: [.1, 1], sh: ['#1a0b2a', .38], body: ['#0a0612', '#1c1029', '#ffb27d'], num: 'lit', top: 'lit', low: 'lit', shade: [.3, .3], wet: .34 },
-    court: { photo: 'ride04', bg: 1, pitch: 34, phone: [.5, .36, 1.3], laptop: [.5, .34, 1.05], m: [.135, .09], me: [.47, .4], friend: [.83, .2], sun: [.8, .6], sh: ['#000000', .8], body: ['#040404', '#121212', '#cccccc'], num: 'lit', top: 'lit', low: 'lit' },
-    bowl: { photo: 'tall06', bg: 1, names: 'dim', lowL: 'dim', phone: [.45, .4, 1.36], laptop: [.52, .4, 1.1], pitch: 33, m: [.15, .095], me: [.47, .44], friend: [.81, .275], sun: [.8, .6], sh: ['#000000', .9], body: ['#010101', '#0c0c0c', '#8c8c8c'], num: 'dim', top: 'lit', low: 'lit' },
-    night: { photo: 'wide06', bg: 1, fx: 'glow', phone: [.47, .52, 1], laptop: [.5, .58, 1], yh: .425, eye: 1.3, lens: 1.1, me: [.28, .735], friend: [.72, .64], sun: [-.12, 1.5], sh: ['#000000', .7], body: ['#030305', '#101016', '#d8d4ff'], num: 'lit', top: 'lit', low: 'lit' },
-    rug: { photo: 'wide07', bg: 1, pitch: 36, phone: [.72, .42, 1.15], laptop: [.7, .42, 1.1], m: [.15, .1], me: [.47, .5], friend: [.82, .27], sun: [.8, .6], sh: ['#02110d', .85], body: ['#020605', '#0a1a15', '#bfe0cb'], num: 'lit', top: 'lit', low: 'lit' },
-    carpet: { photo: 'wide07', bg: 1, phone: [.74, .4, 1.2], laptop: [.72, .4, 1.2], wall: 1, tall: 1.25, m: [.2, .15], me: [.5, .7], friend: [.8, .6], sh: ['#02110d', .84], num: 'lit', top: 'lit', low: 'lit' }
+    /* People stand flat against the light: flat = height of one metre, part of the photo's height */
+    sunset: { photo: 'liked62', bg: 1, phone: [.40, .5, 1], laptop: [.40, .75, 1.15], sky: [.605, .605], flat: [.2, .145], me: [.32, .855], friend: [.76, .835], meL: [.44, .87], friendL: [.6, .85], body: ['#0a0604', '#170d06', '#ffc46b'], num: '#8a3d10', top: 'dim', low: 'lit', shade: [0, .3] },
+    park: { photo: 'liked01', bg: 1, phone: [.42, .5, 1], laptop: [.4, .8, 1.1], sky: [.655, .655], flat: [.2, .145], me: [.32, .855], friend: [.76, .84], meL: [.44, .87], friendL: [.6, .85], body: ['#0b0503', '#1c0f08', '#ffd08a'], num: '#a34a16', top: 'dim', low: 'lit', shade: [0, .3] },
+    beach: { photo: 'liked60', bg: 1, phone: [.42, .5, 1], laptop: [.4, .8, 1.15], sky: [.7, .7], flat: [.2, .145], me: [.32, .855], friend: [.76, .835], meL: [.44, .87], friendL: [.6, .85], body: ['#050606', '#101312', '#cfd8d3'], num: '#1d2422', top: 'lit', low: 'lit', shade: [.35, .3] },
+    rocks: { photo: 'liked89', bg: 1, phone: [.72, .5, 1], laptop: [.62, .75, 1.15], sky: [.79, .82], flat: [.2, .145], me: [.32, .845], friend: [.76, .85], meL: [.36, .8], friendL: [.52, .84], body: ['#07050a', '#120d18', '#e7b9c0'], num: 'lit', top: 'lit', low: 'lit', shade: [.2, .3] },
+    sun: { photo: 'liked119', bg: 1, phone: [.485, .5, 1], laptop: [.485, .85, 1.1], sky: [.56, .56], flat: [.15, .115], me: [.5, .825], friend: [.83, .87], meL: [.48, .83], friendL: [.565, .86], body: ['#120504', '#210a06', '#ffb066'], num: 'lit', top: 'lit', low: 'lit', shade: [.15, .25] },
+    sea: { photo: 'liked56', bg: 1, phone: [.52, .5, 1], laptop: [.5, 0.684, 1], sky: [.655, .655], flat: [.19, .14], me: [.42, .805], friend: [.8, .8], meL: [.42, .8], friendL: [.68, .795], body: ['#0b0704', '#1a100a', '#ffca85'], num: '#8c5222', top: 'dim', low: 'lit', shade: [0, .3] },
+    harbour: { photo: 'liked58', bg: 1, phone: [.52, .5, 1], laptop: [.5, .8, 1.1], sky: [.845, .845], flat: [.2, .145], me: [.3, .875], friend: [.62, .87], meL: [.4, .885], friendL: [.53, .88], body: ['#06060a', '#0e0d14', '#ffae70'], num: 'lit', top: 'lit', low: 'lit', shade: [.1, .3] },
+    terrace: { photo: 'liked57', bg: 1, phone: [.45, .5, 1], laptop: [.45, 0.528, 1], sky: [.49, .49], flat: [.2, .145], me: [.32, .845], friend: [.76, .82], body: ['#0d0604', '#1f110b', '#ffc08a'], num: 'lit', top: 'lit', low: 'lit', shade: [.25, .3] },
+    /* A road that runs away from you: people get smaller with the way */
+    road: { photo: 'liked102', bg: 1, phone: [.52, .5, 1], laptop: [.5, 0.463, 1], sky: [.43, .43], yh: .425, eye: 1.5, me: [.32, .815], friend: [.74, .66], sun: [.25, .35], sh: ['#0c0a0a', .45], body: ['#0a0909', '#191615', '#d9c8c0'], num: '#5d4a4c', top: 'dim', low: 'lit', shade: [0, .3] },
+    bridge: { photo: 'liked45', bg: 1, phone: [.48, .5, 1], laptop: [.48, 0.524, 1], sky: [.5, .5], yh: .49, eye: 1.6, me: [.32, .83], friend: [.7, .69], sun: [-.5, .5], sh: ['#0a1420', .55], body: ['#070b10', '#111922', '#dfeaf2'], num: '#16283a', top: 'dim', low: 'lit', shade: [0, .35] },
+    crossing: { photo: 'liked38', bg: 1, phone: [.45, .5, 1], laptop: [.45, 0.404, 1], sky: [.39, .39], yh: .37, eye: 1.6, me: [.32, .83], friend: [.74, .67], sun: [.3, .5], sh: ['#050505', .6], body: ['#070707', '#141312', '#f0dccb'], num: 'lit', top: 'lit', low: 'lit', shade: [.3, .35] },
+    /* A real wall in the evening sun, two crops of it */
+    tiles: { photo: 'liked42', bg: 1, phone: [.8, .42, 1.05], laptop: [.6, .42, 1.05], wall: 1, me: [.36, .8], friend: [.74, .705], m: [.235, .17], sh: ['#120803', .86], ledge: '#120904', num: 'lit', top: 'lit', low: 'lit' },
+    stripes: { photo: 'liked42', bg: 1, phone: [.24, .4, 1.05], laptop: [.34, .4, 1.3], wall: 1, me: [.36, .8], friend: [.74, .705], m: [.235, .17], sh: ['#0d0502', .88], ledge: '#0f0703', num: 'lit', top: 'lit', low: 'lit' }
   };
   K.places = PLACES;
 
@@ -238,7 +241,9 @@ App.moveKit = (() => {
       mount(ctx) {
         // the workout itself (time, moves, voice) runs in src/workout/session.ts. This screen only shows it.
         const e = ctx.session, hud = { tones: App.kit.tones(ctx), friend: e.friend, me: ctx.me || 'You', tone: (s) => e.tone(s.top === 'dim' ? 'dim' : 'lit', s.low === 'dim' ? 'dim' : 'lit') }, list = o.places;
-        let k = (opens[o.id] = opens[o.id] === undefined ? 0 : opens[o.id] + 1), P = null;
+        const asked = list.indexOf(trial('scene'));
+        // every workout begins at another place
+        let k = opens[o.id] = asked >= 0 ? asked : opens[o.id] === undefined ? Math.floor(Math.random() * 12) : opens[o.id] + 1, P = null;
         const open = (first) => {
           const was = P, host = ctx.el('<div class="pl"></div>');
           ctx.root.append(host);

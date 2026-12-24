@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCompanion, withPerson, withSample } from '../app/companion';
+import { NAME } from '../app/name';
 import { go } from '../app/nav';
 import { useStore } from '../app/store';
 import { together, type RoomView } from '../together';
@@ -52,7 +53,7 @@ export function Room({ arg }: { arg: string }) {
 
   const others = room?.people.filter((p) => !p.me && p.here) ?? [];
   const share = async () => {
-    const data = { title: 'Even', text: `${room?.minutes ?? minutes} minutes, you and me?`, url: linkTo(code) };
+    const data = { title: NAME, text: `${room?.minutes ?? minutes} minutes, you and me?`, url: linkTo(code) };
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share(data);
       await navigator.clipboard.writeText(data.url);

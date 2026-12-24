@@ -28,7 +28,7 @@ import { App } from '../../stage/app';
     if (s.W < 120) return;
     const back = b.querySelector('.fx-back'), front = b.querySelector('.fx-front');
     // the picture is a piece in the button's shape: the photo is its "colour"
-    back.innerHTML = shape(b, 'ph', `--pop:${url(ctx, 'pair02').replace(/"/g, "'")} 0% 33%/170% auto no-repeat var(--dark)`) + shape(b, 'sd');
+    back.innerHTML = shape(b, 'ph', `--pop:${url(ctx, 'liked75').replace(/"/g, "'")} 0% 33%/170% auto no-repeat var(--dark)`) + shape(b, 'sd');
     front.innerHTML = `<i class="dr">${shape(b)}${shape(b, 'in')}<span class="wd" style="left:${s.x}px;top:${s.y}px"></span></i>`;
     front.querySelector('.wd').textContent = b.querySelector('.old').textContent;
     back.setAttribute('aria-hidden', 'true');

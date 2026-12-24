@@ -6,10 +6,10 @@ App.add('wall', 'onesky', {
   mount(ctx) {
     const K = App.wallKit, W = ctx.W, lap = ctx.device === 'laptop';
     // photo point on the horizon, how much of the photo is seen, where the words may stand (x, width)
-    const SKY = { ridge: [[.336, .786], .42, .36, .52, .66], 'open-road': [[.34, .655], .46, .32, .4, .95], 'low-sun': [[.5, .43], .52, .8, .5, 1], roof: [[.53, .345], .55, .74, .6, .9], 'evening-street': [[.6, .47], .56, .3, .62, .6] };
+    const SKY = { ridge: [[.336, .786], .42, .36, .52, .66], 'open-road': [[.34, .655], .46, .32, .4, .95], 'low-sun': [[.5, .43], .52, .8, .5, 1], liked10: [[.5, .665], .5, .95, .5, 1], liked20: [[.55, .665], .55, .95, .5, 1] };
     let grab = 0;
     return K.deck(ctx, 'onesky', {
-      order: [['p5', 'ridge'], ['p6', 'open-road'], ['p3', 'low-sun'], ['p4', 'roof', 1], ['p2', 'evening-street']], end: 'forest-road', hint: 'Pull it up', side: 'r', ms: 900, skip: Object.keys(SKY),
+      order: [['p5', 'ridge'], ['p6', 'open-road'], ['p3', 'low-sun'], ['p4', 'liked10', 1], ['p2', 'liked20']], end: 'forest-road', hint: 'Pull it up', side: 'r', ms: 900, skip: Object.keys(SKY),
       hh: (D) => D.top + (D.H - D.top) * .82,
       build(g) {
         const [at, sx, part, lx, lpart] = SKY[g.it.scene], y = Math.round(lap ? g.D.H * .72 : Math.min(g.floor - 14, g.D.top + (g.D.H - g.D.top) * .56));

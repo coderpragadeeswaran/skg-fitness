@@ -2,6 +2,11 @@
 :root { --c0: #ff9f2e; --c1: #f4efe2; --c2: #5fa8ff; --c3: #ff5d4d; --c4: #c9df4a; --c5: #ff7bb0; --c6: #8fd9c4; }
 [data-theme='skg'] { --c0: #b7ff00; --c1: #f4f7f2; --c2: #8fc21a; --c3: #a4aea5; --c4: #d8ff7a; --c5: #cfd8cd; --c6: #7fae1a; }
 
+/* the photo at the top of the page */
+[data-device] [data-scene='people'] .hero { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.hero ~ .head { position: relative; padding-top: max(290px, 46vh); pointer-events: none; }
+.hero ~ .head > * { pointer-events: auto; }
+
 /* bands: printed in dots, their sky now */
 .bands { margin-top: 14px; }
 .person-band { position: relative; display: block; width: 100%; height: 160px; overflow: hidden; text-align: left; color: #15110b; background-size: cover; background-position: 50% 0; }

@@ -18,21 +18,24 @@ App.wallKit = (() => {
   /* Phone: photo point p stands on s, `part` of its width is seen, words in box b. s and b are parts of the free room above the text (0..1). hh = the photo ends there, the ground goes on in black */
   const L = (p, s, part, b, tone, more) => Object.assign({ p, s, part, b, tone: tone || 'light' }, more);
   const LOOK = {
-    'roof': L([.53, .56], [.55, .82], .9, [.05, 0, .9, .5]), 'roof-close': L([.53, .27], [.55, .6], .55, [.05, 0, .9, .5]),
-    'low-sun': L([.5, .6], [.52, .92], .8, [.05, .02, .9, .5], 'dark'), 'corridor': L([.5, .4], [.5, .42], .74, [.06, 0, .88, .46]),
-    'by-the-window': L([.69, .39], [.6, .5], .36, [.05, 0, .9, .4]), 'bricks': L([.465, .4], [.22, .56], .32, [.05, 0, .9, .44]),
-    'stone-arch': L([.415, .3], [.5, .6], .3, [.06, .1, .5, .4], 'dark', { head: 'mix' }), 'teal-stairs': L([.47, .32], [.32, .6], .32, [.05, 0, .9, .46]),
-    'on-the-mat': L([.55, .5], [.5, .72], .36, [.05, 0, .9, .46]), 'handlebar': L([.45, .5], [.5, .8], .86, [.08, .02, .84, .46], 'dark'),
-    'bare-feet': L([.5, .62], [.5, .88], .75, [.06, .02, .88, .46]), 'pavement': L([.46, .52], [.5, .62], .35, [.05, 0, .9, .4]),
-    'bowl-close': L([.6, .43], [.72, .25], .43, [.05, .42, .78, .4], 'dark', { head: 'light' }), 'morning': L([.53, .45], [.52, .9], .88, [.06, 0, .88, .36], 'dark'),
-    'red-wall': L([.56, .56], [.56, 1], .36, [.05, 0, .9, .46]), 'city-lights': L([.32, .38], [.42, .62], .78, [.05, 0, .9, .42]),
-    'ridge': L([.336, .786], [.42, .88], .36, [.05, .04, .9, .7], 'dark', { hh: 1.4 }), 'open-road': L([.34, .655], [.46, .9], .31, [.05, .06, .9, .84], 'dark'),
-    'evening-street': L([.6, .3], [.55, .52], .29, [.05, 0, .9, .46]), 'night-ride': L([.51, .3], [.5, .56], .32, [.05, 0, .9, .4]),
-    'carpet': L([.55, .5], [.5, .76], .36, [.05, 0, .9, .44]), 'forest-lamp': L([.6, .47], [.56, .58], .34, [.05, .06, .9, .42]),
-    'dog-walk': L([.66, .42], [.62, .74], .36, [.05, 0, .9, .46]), 'dancer': L([.5, .34], [.5, .52], .86, [.05, 0, .9, .44]),
-    'sunday-room': L([.46, .38], [.5, .62], .35, [.05, 0, .9, .4]), 'track-shadow': L([.46, .21], [.46, .24], .78, [.05, .1, .9, .6]),
-    'from-above': L([.45, .33], [.5, .34], .86, [.06, .5, .88, .46]), 'light-stairs': L([.78, .4], [.6, .6], .35, [.06, .04, .88, .5]),
-    'bare-tree': L([.78, .5], [.5, .6], .36, [.06, .02, .88, .5], 'dark'), 'forest-road': L([.35, .6], [.5, .7], .3, [.06, .1, .88, .5]), 'night-track': L([.6, .3], [.6, .6], .36, [.05, 0, .9, .5])
+    'low-sun': L([.5, .6], [.52, .92], .8, [.05, .02, .9, .5], 'dark'),
+    'on-the-mat': L([.55, .5], [.5, .72], .36, [.05, 0, .9, .46]),
+    'pavement': L([.46, .52], [.5, .62], .35, [.05, 0, .9, .4]),
+    'bowl-close': L([.6, .43], [.72, .25], .43, [.05, .42, .78, .4], 'dark', { head: 'light' }),
+    'ridge': L([.336, .786], [.42, .88], .36, [.05, .04, .9, .7], 'dark', { hh: 1.4 }),
+    'open-road': L([.34, .655], [.46, .9], .31, [.05, .06, .9, .84], 'dark'),
+    'sunday-room': L([.46, .38], [.5, .62], .35, [.05, 0, .9, .4]),
+    'track-shadow': L([.46, .21], [.46, .24], .78, [.05, .1, .9, .6]),
+    'forest-road': L([.35, .6], [.5, .7], .3, [.06, .1, .88, .5]),
+    'liked10': L([.5, .57], [.5, .74], .9, [.05, 0, .9, .46]),
+    'liked12': L([.5, .52], [.5, .78], .8, [.05, 0, .9, .46], 'dark'),
+    'liked20': L([.55, .55], [.5, .7], .9, [.05, 0, .9, .36]),
+    'liked23': L([.5, .45], [.5, .62], .5, [.05, 0, .9, .36]),
+    'liked25': L([.52, .5], [.5, .72], .8, [.05, 0, .9, .4]),
+    'liked32': L([.35, .6], [.42, .8], .75, [.05, 0, .9, .46], 'dark'),
+    'liked35': L([.6, .74], [.55, .86], .9, [.05, 0, .9, .46], 'dark'),
+    'liked72': L([.5, .55], [.5, .78], .4, [.05, 0, .9, .42]),
+    'liked82': L([.53, .45], [.5, .58], .62, [.05, 0, .9, .4]),
   };
   const state = { up: {}, gone: {}, mine: [], at: {}, bag: {} };
   const clamp = (v, a, b) => Math.min(b === undefined ? 1 : b, Math.max(a || 0, v)), mix = (a, b, t) => a + (b - a) * t;
@@ -92,7 +95,7 @@ App.wallKit = (() => {
         l.unshift({ ...p, cut: short(p.text), scene: free[n % free.length], real: true });   // posts of real people come first
       }
       for (const m of state.mine) { if (state.gone[m.id]) continue; const i = l.findIndex((x) => x.id === m.after); l.splice(i < 0 ? 0 : i, 0, Object.assign({}, m, { mine: true })); }
-      l.push({ id: 'end', end: true, cut: ctx.say('wall.end'), scene: o.end || 'light-stairs' });
+      l.push({ id: 'end', end: true, cut: ctx.say('wall.end'), scene: o.end || 'liked20' });
       return l;
     };
     let items = list();
@@ -140,7 +143,7 @@ App.wallKit = (() => {
       /** The photo with the words in it. more: options of kit.picture, box in px of the page */
       g.picture = (text, more) => {
         const m = Object.assign({}, more), v = lap ? s.laptop : null, k = lap || !look ? { zoom: (v || s.phone).zoom, pos: (v || s.phone).pos } : kit.aim(s.photo, W, hh, { p: look.p, s: [look.s[0], g.y(look.s[1]) / hh], part: look.part });
-        const t = lap ? s.laptop.text : null, b = m.box || (t ? [t.x * W, Math.max(top, t.y * hh), t.w * W, t.h * hh] : [look.b[0] * W, g.y(look.b[1]), look.b[2] * W * .95, look.b[3] * R]);
+        const t = lap ? s.laptop.text : null, b = m.box || (t ? [t.x * W, Math.max(top + 26, t.y * hh), t.w * W, t.h * hh] : [look.b[0] * W, g.y(look.b[1]), look.b[2] * W * .95, look.b[3] * R]);
         if (lap && !m.box) {                                // laptop: the words give way to the text
           const x = low.classList.contains('r') ? W - 444 : 44, end = b[0] < x + 420 && b[0] + b[2] > x - 20 ? g.lowTop - 14 : H - 18;
           if (b[1] + b[3] > end) { b[1] = clamp(end - Math.min(b[3], H * .5), top, b[1]); b[3] = end - b[1]; }
@@ -239,7 +242,7 @@ App.wallKit = (() => {
       if (ctx.T.id === 'cinema') field.parentNode.style.padding = '12px 0';          // this theme only has a line, the text may use the full width
       const send = () => {
         const text = field.value.trim().replace(/\s+/g, ' '); if (!text) { field.focus(); return; }
-        const used = new Set(items.map((x) => x.scene)), s = kit.scene(ctx, 'any', (x) => LOOK[x.id] && !used.has(x.id) && !(o.skip || []).includes(x.id)), now = items[D.at];
+        const used = new Set(items.map((x) => x.scene)), s = kit.scene(ctx, 'wall', (x) => LOOK[x.id] && !used.has(x.id) && !(o.skip || []).includes(x.id)), now = items[D.at];
         state.mine.push({ id: 'm' + (state.mine.length + 1), who: ctx.me || 'You', city: '', text, cut: short(text), scene: s.id, after: now.id });
         shut(); const m = state.mine[state.mine.length - 1]; if (App.onWall) App.onWall('post', m); items = list(); jump(items.findIndex((x) => x.id === m.id));
       };

@@ -11,11 +11,14 @@ import './_kit';
     const a = -Math.PI / 2 + t * Math.PI, c = Math.cos(a);
     return [side * w * c, h * Math.sin(a) * c * 2 * side];
   };
+  // sand and a wet road. line = where the ground begins in the photo. It is put near the top, so every step is on the ground
+  const FLOORS = [{ photo: 'liked53', line: 0.44, x: 0.3 }, { photo: 'liked14', line: 0.5, x: 0.5 }];
+  let turn = Math.floor(Math.random() * 2);
   App.add('load', 'steps', {
     css: `${P} .floor{position:absolute;inset:0;overflow:hidden}${P} svg{position:absolute;inset:0;width:100%;height:100%}${P} .step{fill:#fff;opacity:0;transition:opacity 180ms}`,
     mount(ctx) {
       const { W, H, root } = ctx, floor = ctx.el('<div class="floor"></div>'), w = W * 0.37, h = Math.min(H * 0.2, W * 0.42), size = Math.max(1.6, Math.min(2.1, W / 215));
-      floor.append(L.photo(ctx, 'ride04', '100%', '100%'));
+      floor.append(L.level(ctx, FLOORS[turn++ % FLOORS.length], H * 0.14));
       root.append(floor);
       const steps = [];
       for (const side of [-1, 1]) for (let i = 0; i < STEPS; i++) {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { App } from '../stage';
 import { CHOICES, type ChoiceKey } from '../app/choices';
+import { hasMouse } from '../app/cursor';
 import { canBeWide, reopen } from '../app/screen';
 import { go } from '../app/nav';
 import { useStore } from '../app/store';
@@ -41,6 +42,7 @@ export function Settings() {
       </section>
 
       {canBeWide() && <Choice title="On a laptop" name="screen" hint="The app opens again in the other size." after={reopen} />}
+      {hasMouse() && <Choice title="Mouse" name="cursor" hint="Move it and you see it. The fog lies on the big photos." />}
       <Choice title="Button press" name="click">
         <MainButton small text="Try it" onPress={() => {}} />
       </Choice>

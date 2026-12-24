@@ -26,6 +26,13 @@ export const CHOICES = {
     { id: 'phone', name: 'Like on a phone' },
     { id: 'wide', name: 'The whole window' },
   ],
+  cursor: [
+    { id: 'bob', name: 'Elastic bob' },
+    { id: 'comet', name: 'Comet trail' },
+    { id: 'sparkles', name: 'Sparkles' },
+    { id: 'fog', name: 'Fog you can wipe' },
+    { id: 'plain', name: 'Just the arrow' },
+  ],
   click: [
     { id: 'slug', name: 'Pushed out' },
     { id: 'buckle', name: 'Clicks shut' },
@@ -73,6 +80,7 @@ export type Choices = Record<ChoiceKey, string>;
 export const START: Choices = {
   theme: 'cinema',
   screen: 'phone',
+  cursor: 'bob',
   click: 'slug',
   change: 'places',
   greats: 'each',
@@ -83,7 +91,8 @@ export const START: Choices = {
 };
 
 /** One of these on each visit. */
-export const LANDINGS = ['ridge', 'forest', 'gap', 'open', 'lane', 'cracks', 'reel'];
+// 'reel' is the one with all the photos, so it comes between the others
+export const LANDINGS = ['ridge', 'reel', 'gap', 'reel', 'open', 'reel', 'lane', 'reel', 'forest', 'reel', 'cracks', 'reel'];
 export const FINISHES = ['behind', 'floor', 'horizon', 'twoplaces', 'contact'];
 
 /** 'each' gives the next one of the list on every call and remembers where it was. */

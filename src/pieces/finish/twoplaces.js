@@ -4,7 +4,7 @@ import './_kit';
 (() => {
   const FK = App.finishKit, P = '.v-finish-twoplaces', S = FK.scene;
   /* where a person stands from behind: head = middle of the head, h = head to feet, parts of the photo */
-  const WHO = { walk02: { head: [.503, .405], h: .45, fx: 'sun' }, tall01: { head: [.538, .252], h: .345, fx: 'water' }, ride01: { head: [.466, .377], h: .5, fx: 'dust' }, pair02: { head: [.372, .325], h: .575, fx: 'sun', dark: true } };
+  const WHO = { liked09: { head: [.735, .385], h: .5, fx: 'none' }, liked38: { head: [.46, .345], h: .5, fx: 'none' }, liked102: { head: [.557, .43], h: .39, fx: 'none' }, liked84: { head: [.525, .43], h: .39, fx: 'none' } };
   const pair = (you, friend) => S(you + '+' + friend, { photo: you, friend, phone: { tone: 'light' }, laptop: { tone: 'light' } });
   App.add('finish', 'twoplaces', {
     css: FK.css('twoplaces') + `
@@ -17,15 +17,15 @@ ${P} .who2{display:flex;justify-content:space-between;gap:24px}${P} .who2 span:l
       const place = ctx.device === 'phone' ? { x: .5, home: .5 } : { x: .42, home: .42 }, page = FK.page(ctx, {
         id: 'twoplaces', kind: 'walk', line: '{me} and {friend}, done', big: (d) => d.to,
         meta: (d) => `<span class="who2"><span><b>${ctx.esc(App.me || 'You')} ${ctx.esc(d.me)}</b><br>${ctx.esc(d.what)}, ${d.min} min</span><span><b>${ctx.esc(d.friend)} ${ctx.esc(d.friendDid)}</b><br>${ctx.esc(d.friendCity)} (sample)</span></span>`,
-        scenes: { walk: [pair('walk02', 'ride01'), pair('tall01', 'ride01'), pair('pair02', 'ride01')] },
+        scenes: { home: [pair('liked09', 'liked102'), pair('liked38', 'liked84'), pair('liked38', 'liked102')] },
         make(e) {
-          const { W, H } = e, X = place.home * W, headY = e.phone ? .375 : .37, T = App.kit.tones(ctx), left = [0, e.phone ? W : W * .6], right = e.phone ? [0, W] : [W * .3, W], two = [[e.s.photo, left], [e.s.friend || 'ride01', right]];
+          const { W, H } = e, X = place.home * W, headY = e.phone ? .375 : .37, T = App.kit.tones(ctx), left = [0, e.phone ? W : W * .6], right = e.phone ? [0, W] : [W * .3, W], two = [[e.s.photo, left], [e.s.friend || 'liked102', right]];
           const facts = (photo) => WHO[photo] || { head: [.5, .4], h: .6, fx: 'none' };
           // both bodies as tall as each other, the heads on one line, and no photo ever ends inside the screen
           const tall = Math.max(H * (e.phone ? .53 : .62), ...two.map(([n, [x0, x1]]) => { const f = App.photos[n], p = facts(n); return p.h * f.h * 1.05 * Math.max((X - x0) / (p.head[0] * f.w), (x1 - X) / ((1 - p.head[0]) * f.w), headY * H / (p.head[1] * f.h), (1 - headY) * H / ((1 - p.head[1]) * f.h)); }));
           /** One half: its own place, its own copy of the time behind the person. */
           const half = ([photo, [x0, x1]], c) => {
-            const w = x1 - x0, f = App.photos[photo], p = facts(photo), k = tall / (p.h * f.h), box = ctx.el(`<div class="half" style="left:${x0}px;width:${w}px"><div class="in"></div></div>`), time = ctx.el('<div style="position:absolute;inset:0"><p class="d time" aria-hidden="true"></p></div>'); e.host.append(box);
+            const w = x1 - x0, f = App.photos[photo], p = facts(photo), k = tall / (p.h * f.h), box = ctx.el(`<div class="half" style="left:${x0}px;width:${w}px"><div class="in"></div></div>`), time = ctx.el('<div style="position:absolute;inset:0;background:linear-gradient(rgba(20,14,16,.5),rgba(20,14,16,.36) 26%,rgba(20,14,16,0) 48%)"><p class="d time" aria-hidden="true"></p></div>'); e.host.append(box);
             const live = c.live(box.firstChild, { photo, zoom: k / Math.max(w / f.w, H / f.h), pos: [p.head[0] + (.5 - (X - x0) / w) * w / (k * f.w), p.head[1] + (.5 - headY) * H / (k * f.h)], fx: p.fx, drift: 'none', depth: 0, text: time });
             return { box, live, x0, w, time: time.firstChild };
           };

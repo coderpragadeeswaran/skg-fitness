@@ -6,12 +6,10 @@ import './_kit';
   /* q = straight piece of the ground in the photo that carries the paint (tl tr br bl), keep = paint that stays where the ground is dark */
   const G = {
     det04: { keep: .42, phone: { pos: [.46, .5], zoom: 1, q: [[.305, .072], [.60, .072], [.725, .545], [.175, .545]] }, laptop: { pos: [.45, .32], zoom: 1, q: [[.215, .12], [.665, .12], [.78, .44], [.10, .44]] } },
-    tall01: { keep: .72, phone: { pos: [.53, .5], zoom: 1, q: [[.345, .37], [.715, .37], [.765, .575], [.295, .575]] }, laptop: { pos: [.53, .42], zoom: 1, q: [[.31, .355], [.75, .355], [.82, .545], [.235, .545]] } },
     walk05: { keep: .72, phone: { pos: [.515, .5], zoom: 1, q: [[.455, .42], [.625, .455], [.618, .72], [.402, .69]] }, laptop: { pos: [.5, .55], zoom: 1, q: [[.45, .40], [.66, .44], [.63, .80], [.28, .74]] } },
     wide06: { keep: .6, phone: { pos: [.47, .6], zoom: 1.12, q: [[.405, .50], [.525, .50], [.545, .712], [.305, .712]] }, laptop: { pos: [.45, .72], zoom: 1.04, q: [[.345, .545], [.515, .545], [.475, .8], [.12, .8]] } },
     ride03: { keep: .5, dark: true, phone: { pos: [.47, .42], zoom: 1, q: [[.19, .06], [.76, .06], [.80, .44], [.15, .44]] }, laptop: { pos: [.5, .36], zoom: 1, q: [[.20, .17], [.77, .17], [.80, .40], [.17, .40]] } },
-    ride04: { keep: .6, phone: { pos: [.47, .5], zoom: 1, q: [[.20, .42], [.72, .42], [.74, .68], [.18, .68]] }, laptop: { pos: [.5, .5], zoom: 1, q: [[.08, .42], [.72, .42], [.74, .66], [.06, .66]] } },
-    home04: { keep: .5, phone: { pos: [.5, .42], zoom: 1, q: [[.19, .10], [.81, .10], [.85, .52], [.15, .52]] }, laptop: { pos: [.5, .42], zoom: 1, q: [[.12, .26], [.88, .26], [.92, .54], [.08, .54]] } }
+    liked53: { keep: .6, phone: { pos: [.38, .75], zoom: 1.25, q: [[.265, .605], [.495, .605], [.505, .765], [.255, .765]] }, laptop: { pos: [.5, .6], zoom: 1, q: [[.42, .40], [.86, .40], [.90, .82], [.38, .82]] } }
   };
   const spot = (photo, fx) => S('g-' + photo, { photo, fx: fx || 'none', ground: G[photo], phone: { ...G[photo].phone, tone: 'light' }, laptop: { ...G[photo].laptop, tone: 'light' } });
   App.add('finish', 'floor', {
@@ -21,7 +19,7 @@ ${P} .paint{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;white-s
     mount(ctx) {
       const page = FK.page(ctx, {
         id: 'floor', kind: 'walk', line: 'Took\nthe long way', big: (d) => `${d.min}\nmin`,
-        scenes: { walk: [spot('det04', 'sun'), spot('tall01', 'water'), spot('walk05'), spot('wide06', 'glow')], ride: [spot('ride04'), spot('ride03')], home: [spot('home04', 'sun')] },
+        scenes: { home: [spot('det04', 'sun'), spot('walk05'), spot('wide06', 'glow'), spot('ride03'), spot('liked53')] },
         make(e) {
           const dev = e.phone ? 'phone' : 'laptop', g = e.s.ground, cam = e.s[dev], live = e.ctx.live(e.host, { photo: e.s.photo, pos: cam.pos, zoom: cam.zoom, fx: e.s.fx, hand: false });
           const T = App.kit.tones(ctx), L = FK.paper(e, live, g ? g.keep : .6), color = (g ? g.dark : cam.tone === 'dark') ? T.dim : T.lit;

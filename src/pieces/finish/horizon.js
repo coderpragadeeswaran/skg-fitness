@@ -9,13 +9,13 @@ import './_kit';
       const page = FK.page(ctx, {
         id: 'horizon', kind: 'walk', line: 'Done by {to}', big: (d) => String(d.min),
         scenes: {
-          walk: [
+          home: [
             S('ridge', { line: .7875, phone: { pos: [.292, .5], zoom: 1, ...foot(.03, .12, .94, .66) }, laptop: { pos: [.4, .5], ...foot(.05, .1, .62, .69) } }),
             S('horizon', { phone: { pos: [.36, .6], zoom: 1.2, ...foot(.04, .1, .92, .495) }, laptop: foot(.2, .12, .6, .48) }),
-            S('roof', { at: .64, phone: { pos: [.53, .4], zoom: 1.12, ...foot(.03, .07, .94, .30) }, laptop: { pos: [.53, .33], ...foot(.24, .06, .56, .38) } }),
-            S('low-sun', { at: .56, phone: { pos: [.52, .42], zoom: 1.15, ...foot(.04, .07, .92, .36) }, laptop: { pos: [.52, .4], ...foot(.14, .06, .72, .5) } })
+            S('low-sun', { at: .56, phone: { pos: [.52, .42], zoom: 1.15, ...foot(.04, .07, .92, .36) }, laptop: { pos: [.52, .4], ...foot(.14, .06, .72, .5) } }),
+            S('liked77', { line: .478, at: .52, phone: { pos: [.36, .5], ...foot(.04, .1, .92, .4) }, laptop: { pos: [.5, .5], ...foot(.1, .08, .8, .4) } }),
+            S('liked84', { line: .432, at: .5, phone: { pos: [.55, .5], ...foot(.04, .1, .92, .4) }, laptop: { pos: [.5, .5], ...foot(.1, .08, .8, .4) } }),
           ],
-          ride: [S('horizon', { phone: foot(.04, .1, .92, .495) }), S('open-road', {})], home: [S('morning', {}), S('dancer', {})]
         },
         make(e) {
           // the horizon stands above the small text on every phone, and the number stands on the horizon

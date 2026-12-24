@@ -38,8 +38,9 @@ const own = 'Life was full. It happens.';
     you.style.transform = go(a);
     they.style.transform = go(b);
 
-    const dark = phone ? { pos: [.42, .86], zoom: 1.5 } : { pos: [.4, .78], zoom: 1.4 }, light = phone ? { pos: [.6, .44], zoom: 1.12 } : { pos: [.44, .46], zoom: 1.2 };
-    const live = ctx.live(stairs, Object.assign({ photo: 'road01', drift: 'slow', depth: 1, fx: 'sun' }, ctx.reduced ? light : dark));
+    // the lamp in the fog, the sun between the trees: you walk towards the light
+    const at = App.kit.scene(ctx, 'greats', (s) => ['liked22', 'liked33', 'liked14'].includes(s.photo)), view = at[phone ? 'phone' : 'laptop'], dark = { pos: [view.pos[0], .8], zoom: 1.35 }, light = { pos: view.pos, zoom: 1.05 };
+    const live = ctx.live(stairs, Object.assign({ photo: at.photo, drift: 'slow', depth: 1, layers: false, fx: 'none' }, ctx.reduced ? light : dark));
     const lift = Math.round(H * .24);
     K.move(ctx, ui.box, [{ opacity: 0 }, { opacity: 1 }], 380);
     K.move(ctx, you, [{ transform: go(a, lift) }, { transform: go(a) }], 1500, 'io', 900);

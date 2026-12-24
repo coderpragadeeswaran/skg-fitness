@@ -6,10 +6,10 @@ import { trial } from '../app/trial';
 
 /* A big photo at the top of a page, with the words behind the person. It fades into the page below. */
 const BY_TIME = {
-  morning: ['liked52', 'liked32', 'liked02', 'liked58', 'low-sun'],
-  day: ['liked42', 'liked52', 'liked35', 'corridor', 'liked50'],
-  evening: ['liked12', 'liked21', 'liked11', 'liked10', 'liked20', 'liked05'],
-  night: ['liked22', 'liked37', 'liked20', 'evening-street', 'city-lights'],
+  morning: ['liked64', 'liked50', 'liked43'],
+  day: ['liked43', 'liked50', 'liked64'],
+  evening: ['liked75', 'liked21', 'liked64', 'liked43'],
+  night: ['liked37', 'liked75', 'liked21'],
 };
 const HEIGHT = 0.63; // of the screen
 const BAR = 60; // on a wide window the photo ends behind the bar
@@ -28,7 +28,8 @@ export function sceneNow(): string {
   return list[useStore.getState().visits % list.length];
 }
 
-export function Hero({ scene, words }: { scene: string; words: string }) {
+/** high = how much of the screen the photo takes on a phone, line = where the words end in it (both 0 to 1) */
+export function Hero({ scene, words, high: part = HEIGHT, line }: { scene: string; words: string; high?: number; line?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const theme = useStore((s) => s.choices.theme);
   const size = useSize((s) => s.size);
@@ -36,14 +37,15 @@ export function Hero({ scene, words }: { scene: string; words: string }) {
     const wide = App.device === 'laptop';
     const host = box.current!;
     const ctx = App.makeCtx(host, 'hero');
-    const high = wide ? ctx.H - BAR : Math.round(ctx.H * HEIGHT);
+    const high = wide ? ctx.H - BAR : Math.round(ctx.H * part);
     host.style.height = high + 'px';
     const s = App.sceneList.find((x: { id: string }) => x.id === scene);
-    ctx.kit.picture(ctx, host, s, words, { W: ctx.W, H: high, device: App.device, zoom: 1, box: wide ? WIDE_WORDS : PHONE_WORDS });
+    const place = wide ? WIDE_WORDS : PHONE_WORDS;
+    ctx.kit.picture(ctx, host, s, words, { W: ctx.W, H: high, device: App.device, zoom: 1, box: { ...place, h: line ?? place.h } });
     return () => {
       ctx.end();
       host.replaceChildren();
     };
-  }, [scene, words, theme, size]);
+  }, [scene, words, part, line, theme, size]);
   return <div className="hero" ref={box} />;
 }

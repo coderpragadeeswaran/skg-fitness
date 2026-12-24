@@ -1,6 +1,7 @@
 /* Loads the stage once, in the right order. */
 import { App } from './app';
 import './photoList';
+import './photoPlan';
 import './newPhotos';
 import './sceneList';
 import './lines';

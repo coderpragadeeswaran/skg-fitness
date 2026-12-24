@@ -1,4 +1,5 @@
 import { App } from '../../stage/app';
+import { trial } from '../../app/trial';
 /* App.finishKit: what all ten finish cards share: the 24 daily lines, the small text, Share, Another photo, Use mine, Done, the name.
    A version says: FK.page(ctx, { id, kind, line, scenes:{walk:[..],ride:[..],home:[..]}, make(e) -> pic, .. })
      e   = { ctx, host, s: scene, text, done, W, H, phone, near:[scene before, scene after], first, foot: y where the small text begins }
@@ -147,11 +148,11 @@ ${P} .acts{grid-column:2;gap:26px}${P} .demo{left:auto;width:300px}}`; };
   K.page = (ctx, o) => {
     const { root, W, H } = ctx, phone = ctx.device === 'phone', t = App.kit.tones(ctx), done = K.day(o.kind), again = ctx.pageRec && ctx.pageRec.again && ctx.pageRec.again.length;
     const every = [...(o.scenes.home || []), ...(o.scenes.walk || []), ...(o.scenes.ride || [])];
-    const list = (done.kind !== 'home' && o.scenes[done.kind] ? o.scenes[done.kind] : every).map((s) => (typeof s === 'string' ? K.scene(s) : s));
+    const list = (done.kind !== 'home' && o.scenes[done.kind] ? o.scenes[done.kind] : every).map((s) => (typeof s === 'string' ? K.scene(s) : s)), asked = list.findIndex((s) => s.id === trial('scene'));
     const lines = K.lines.filter((l) => (l.kind === 'any' || l.kind === done.kind) && (done.friend || !l.n.includes('{friend}')));
-    const m = mem[o.id] = mem[o.id] || { p: Math.floor(Math.random() * list.length) - 1, l: Math.max(0, lines.findIndex((l) => l.n === o.line)) - 1 };
+    const m = mem[o.id] = mem[o.id] || { p: (asked >= 0 ? asked : Math.floor(Math.random() * list.length)) - 1, l: Math.max(0, lines.findIndex((l) => l.n === o.line)) - 1 };
     const po = ctx.el(`<div class="po"><div class="pic"><div class="dusk"></div></div><h1 class="read"></h1>
-      <div class="top"><b>Even</b></div>
+      <div class="top"><b>${App.name}</b></div>
       <div class="foot"><div class="say"><p class="d line" hidden></p><p class="meta"></p></div><div class="acts"></div><p class="demo" aria-live="polite"></p></div></div>`);
     const $ = (s) => po.querySelector(s), pic = $('.pic'), say = $('.say'), dusk = $('.dusk'), acts = $('.acts'), line = $('.line'), up = o.lineTop && ctx.el('<div class="high"></div>');
     po.style.setProperty('--lit', t.lit); po.style.setProperty('--dim', t.dim);

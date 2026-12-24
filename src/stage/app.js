@@ -5,10 +5,14 @@
    ctx gives a piece everything it needs (size, theme, photos, words, buttons, animation frames), and everything
    that was started through ctx stops by itself when the piece leaves the screen. */
 
+import { NAME } from '../app/name';
+import { trial } from '../app/trial';
+
 const html = document.documentElement;
 const BASE = import.meta.env.BASE_URL;
 
 export const App = {
+  name: NAME,
   W: 390, // size of the screen, set by measure()
   H: 780,
   device: 'phone', // or 'laptop' when the app fills a wide window (src/app/screen.ts)
@@ -253,11 +257,11 @@ App.setName = (name) => {
 
 // ---------------------------------------------------------------- photos
 const TAIL = { full: '', cut: '_cut', bg: '_bg', thumb: '_s' };
-/** Address of a photo. kind: full | cut (the person alone) | bg (the place without the person) | thumb */
+/** Address of a photo. kind: full | cut (the person alone) | bg (the place without the person) */
 App.img = (name, kind = 'full') => {
   const info = App.photos[name];
   if (!info) console.warn('No photo named ' + name);
-  else if ((kind === 'bg' && !info.bg) || (kind === 'cut' && !info.cut) || (kind === 'thumb' && info.plain)) kind = 'full';
+  else if ((kind === 'bg' && !info.bg) || (kind === 'cut' && !info.cut)) kind = 'full';
   return `${BASE}photos/${name}${TAIL[kind]}.webp`;
 };
 
@@ -268,6 +272,8 @@ App.nextScene = (filter) => {
       ? filter
       : (s) => !filter || [].concat(filter).some((t) => s.id === t || (s.tags || []).includes(t));
   let list = App.sceneList.filter(fits);
+  const asked = list.find((s) => s.id === trial('scene'));
+  if (asked) return asked;
   if (!list.length) list = App.sceneList;
   let seen = [];
   try {

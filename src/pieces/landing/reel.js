@@ -13,7 +13,7 @@ import './_kit';
       function next() {
         if (busy) return;
         busy = true;
-        const shot = ctx.el('<div class="shot"></div>'), old = now, s = App.kit.scene(ctx, 'any');
+        const shot = ctx.el('<div class="shot"></div>'), old = now, s = App.kit.scene(ctx, 'landing');
         page.pic.append(shot);
         if (old) shot.style.opacity = 0;
         const pic = App.kit.picture(ctx, shot, s, words(), { W: ctx.W, H: ctx.H });

@@ -21,15 +21,15 @@ ${P} .note{position:absolute;z-index:3;margin:0;font-family:'F-BethEllen',cursiv
       const page = FK.page(ctx, {
         id: 'contact', kind: 'ride', line: 'Took the bike',
         scenes: {
-          ride: [frame('city-lights', { x: .05, y: .03, w: .9, h: .24 }), frame('night-ride', { x: .05, y: .035, w: .9, h: .3 }, {}, { text: { x: .04, y: .1, w: .33, h: .6 } }), frame('passage', { x: .05, y: .04, w: .9, h: .26 }, { pos: [.44, .5], small: { y: .8 } }), frame('handlebar', { x: .06, y: .05, w: .88, h: .3 })],
-          walk: ['evening-street', 'corridor', 'roof'], home: ['liked56', 'liked11', 'liked58', 'red-wall', 'carpet', 'dancer']
+          home: [frame('night-ride', { x: .05, y: .035, w: .9, h: .3 }, {}, { text: { x: .04, y: .1, w: .33, h: .6 } }), frame('handlebar', { x: .06, y: .05, w: .88, h: .3 }),
+            ...['liked06', 'liked09', 'liked42', 'liked43', 'liked45', 'liked65', 'liked75', 'liked102', 'liked119', 'liked51', 'liked38'].filter((p) => App.plan.finish.includes(p))]
         },
         make(e) {
           const w = W - left - (phone ? 8 : 40), dev = phone ? 'phone' : 'laptop', set = (n, y) => Object.assign(n.style, { left: left + 'px', top: y + 'px', width: w + 'px', height: fh + 'px' });
           const shot = ctx.el('<div class="shot"><div class="lay"></div></div>'); set(shot, y0); e.host.append(shot);
           e.near.forEach((s, i) => { const n = ctx.el('<div class="near"><img alt=""></div>'), pos = s[dev].pos || [.5, .5]; n.firstChild.src = ctx.img(s.photo, 'full'); n.firstChild.style.objectPosition = `${pos[0] * 100}% ${pos[1] * 100}%`; set(n, y0 + (i ? step : -step)); e.host.append(n); });
           const edge = ctx.el('<div class="edge" aria-hidden="true"><i></i></div>'), no = 12 + (e.first ? 0 : Math.round(Math.random() * 20)); Object.assign(edge.style, { top: y0 - step + 'px', height: step * 3 + 'px' });
-          for (let i = 0; i < 6; i++) edge.append(Object.assign(ctx.el('<span></span>'), { textContent: i % 2 ? `${no + (i >> 1)}A` : `Even 400   ${no + (i >> 1)}`, style: `top:${(i * step / 2 + 30).toFixed(0)}px` }));
+          for (let i = 0; i < 6; i++) edge.append(Object.assign(ctx.el('<span></span>'), { textContent: i % 2 ? `${no + (i >> 1)}A` : `${App.name} 400   ${no + (i >> 1)}`, style: `top:${(i * step / 2 + 30).toFixed(0)}px` }));
           e.host.append(edge);
           const pic = FK.picture({ ...e, host: shot.firstChild }, { W: w, H: fh, device: dev, max: 3 });
           // the ring: once around and a bit more, as a hand does it

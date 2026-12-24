@@ -18,7 +18,9 @@ App.add('greats', 'overnight', {
     const ui = K.open(ctx, `<div class="sky"></div><div class="fill low"></div><p class="clock num"></p>
       <div class="half a"><p class="q d"></p></div><div class="half b">${two ? '<p class="q d"></p>' : ''}${K.by(g)}</div>`, leave);
     const sky = ui.$('.sky'), clock = ui.$('.clock'), a = ui.$('.a'), b = ui.$('.b'), qa = a.querySelector('.q'), qb = b.querySelector('.q'), by = ui.$('.by');
-    const pic = phone ? K.place(ctx, 'tall01', [.21, .366], 1.4) : K.place(ctx, 'road02', [.44, .673], 1.45);
+    // the line between land and sky lies in the middle: [x, y] in the photo
+    const LINE = { road02: [.4, .76], liked77: [.55, .48], liked94: [.45, .57], liked05: [.4, .37], liked37: [.4, .47] };
+    const s = App.kit.scene(ctx, 'greats', (x) => LINE[x.photo]), pic = K.place(ctx, s.photo, LINE[s.photo], 1.4);
     const dark = ctx.el('<div class="dark"></div>');
     sky.append(pic, dark);
 

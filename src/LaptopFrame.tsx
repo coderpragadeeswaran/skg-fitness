@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { NAME } from './app/name';
 
 const sizeNow = () => ({ w: 390, h: Math.min(844, window.innerHeight - 40) });
 
@@ -14,10 +15,10 @@ export function LaptopFrame() {
   return (
     <main className="table">
       <p className="table-word" aria-hidden="true">
-        Even
+        {NAME}
       </p>
       <div className="phone" style={{ width: size.w, height: size.h }}>
-        <iframe src={src} title="Even, the app" allow="autoplay; clipboard-write; web-share; screen-wake-lock; camera" />
+        <iframe src={src} title={NAME} allow="autoplay; clipboard-write; web-share; screen-wake-lock; camera" />
       </div>
     </main>
   );

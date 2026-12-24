@@ -175,15 +175,13 @@ function Slices({ people }: { people: Face[] }) {
 type Sky = { until: number; id: string; ink: 'dark' | 'light' };
 const SKIES: Sky[] = [
   { until: 5, id: 'night', ink: 'light' },
-  { until: 7, id: 'pink', ink: 'light' },
-  { until: 8, id: 'dawn', ink: 'dark' },
-  { until: 10, id: 'clouds', ink: 'light' },
-  { until: 13, id: 'day', ink: 'dark' },
-  { until: 15, id: 'noon', ink: 'dark' },
-  { until: 17, id: 'late', ink: 'dark' },
-  { until: 19, id: 'gold', ink: 'light' },
-  { until: 20, id: 'red', ink: 'light' },
-  { until: 24, id: 'blue', ink: 'light' },
+  { until: 7, id: 'gold', ink: 'dark' },
+  { until: 9, id: 'dawn', ink: 'dark' },
+  { until: 12, id: 'clouds', ink: 'dark' },
+  { until: 16, id: 'day', ink: 'dark' },
+  { until: 19, id: 'red', ink: 'dark' },
+  { until: 20, id: 'dusk', ink: 'dark' },
+  { until: 24, id: 'night', ink: 'light' },
 ];
 /** The clock and the sky: in the city of a sample now, for a friend at the hour when you moved together. */
 function skyOf(sample?: Sample, at?: number) {

@@ -152,3 +152,6 @@ section + section.part, .part { margin-top: 34px; }
   .bar .to.here .w { animation: none; }
   .time button .d, .live .lv > img { transition: none; }
 }
+
+/* what follows the mouse (src/app/cursor.ts) */
+.cursor { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 400; pointer-events: none; }

@@ -5,12 +5,17 @@ import './_kit';
 (() => {
   const K = App.landKit, FK = App.finishKit, P = '.v-landing-lane';
   /* q = a straight piece of the ground in the photo (top left, top right, bottom right, bottom left) that carries the paint.
-     pos = the photo point in the middle of the screen. keep = how much paint stays where the ground is dark. */
+     pos = the photo point in the middle of the screen, wide = the same for a wide window. keep = how much paint stays where the ground is dark. */
   const GROUNDS = [
     { photo: 'det04', pos: [0.45, 0.5], zoom: 1, keep: 0.5, q: [[0.315, 0.085], [0.578, 0.085], [0.735, 0.61], [0.155, 0.61]] },
     { photo: 'ride03', pos: [0.47, 0.42], zoom: 1, keep: 0.6, dark: true, top: 'dark', q: [[0.215, 0.1], [0.725, 0.1], [0.765, 0.44], [0.165, 0.44]] },
-    { photo: 'home04', pos: [0.5, 0.42], zoom: 1, keep: 0.6, q: [[0.19, 0.14], [0.81, 0.14], [0.85, 0.5], [0.15, 0.5]] },
+    { photo: 'walk05', pos: [0.515, 0.5], zoom: 1, wide: { pos: [0.53, 0.58], zoom: 1.9 }, keep: 0.72, q: [[0.455, 0.42], [0.625, 0.455], [0.618, 0.72], [0.402, 0.69]] },
   ];
+  /** A wide window shows less of the ground: keep only the part of the painted piece that you can see. */
+  const seen = ([a, b, c, d], top, low) => {
+    const on = (p, q, y) => { const k = Math.min(1, Math.max(0, (y - p[1]) / (q[1] - p[1]))); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+    return [on(a, d, top), on(b, c, top), on(c, b, low), on(d, a, low)];
+  };
   let turn = Math.floor(Math.random() * GROUNDS.length);
 
   App.add('landing', 'lane', {
@@ -20,8 +25,8 @@ ${P} .sun{position:absolute;left:0;top:0;width:260vw;height:260vh;margin:-130vh 
     mount(ctx) {
       const { W, H } = ctx, g = GROUNDS[turn++ % GROUNDS.length];
       const page = K.page(ctx, { hint: 'Move the light', top: g.top, line: K.sub() });
-      const live = ctx.live(page.pic, { photo: g.photo, pos: g.pos, zoom: g.zoom });
-      const layer = FK.paper({ ctx, s: g }, live, g.keep), ground = FK.onto(1, 1, g.q.map(layer.at));
+      const live = ctx.live(page.pic, { photo: g.photo, pos: g.pos, zoom: g.zoom, ...(ctx.device === 'laptop' && g.wide) });
+      const layer = FK.paper({ ctx, s: g }, live, g.keep), ground = FK.onto(1, 1, seen(g.q.map(layer.at), layer.y(H * 0.09), layer.y(H * 0.74)));
       const words = K.line([['Start here,\n{me}', 'Start\nhere'], ['{me},\nthis way', 'This\nway'], ['Shoes on,\n{me}?', 'Shoes\non?']]).split('\n');
       const paint = ctx.el('<div style="position:absolute;inset:0"></div>');
       layer.wrap.append(paint);

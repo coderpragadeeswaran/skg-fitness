@@ -66,7 +66,7 @@ async function paint({ photo, cut, focus = [0.5, 0.5], text, done }) {
   x.fillText(done.withWhom, 60, H - 64);
   x.textAlign = 'right';
   x.font = `700 44px ${small}`;
-  x.fillText('Even', W - 60, H - 64);
+  x.fillText(App.name, W - 60, H - 64);
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('no picture'))), 'image/jpeg', 0.92));
 }
 function halves(line) {
@@ -78,7 +78,7 @@ function halves(line) {
 /** -> what happened, in words for the person ('' = the share menu was closed) */
 App.shareCard = async (card) => {
   const blob = await paint(card);
-  const file = new File([blob], 'even.jpg', { type: 'image/jpeg' });
+  const file = new File([blob], App.name.toLowerCase() + '.jpg', { type: 'image/jpeg' });
   const phone = window.matchMedia('(pointer: coarse)').matches; // a laptop saves the picture instead
   if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
@@ -90,7 +90,7 @@ App.shareCard = async (card) => {
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'even.jpg';
+  a.download = App.name.toLowerCase() + '.jpg';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   return 'Saved as a picture';

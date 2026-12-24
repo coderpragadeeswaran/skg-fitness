@@ -86,12 +86,8 @@ import './_kit';
   /** part, p, s: the crop (photo point p on screen point s). box: the words, in parts of the screen. wall: its colour (to choose the colour for the cracks).
       own: the cracks are in the photo itself. If not, only the letters are cracked. */
   const SPOTS = {
-    wide08: { own: true, wall: '#C8452B', tone: 'light', o: { dodge: .52, lift: .06, wear: .2, open: .75 },
-      phone: { part: .31, p: [.555, .4], s: [.5, .44], box: [.05, .075, .9, .27] }, laptop: { part: 1, p: [.5, .6], s: [.5, .6], box: [.03, .1, .94, .36] } },
-    walk03: { wall: '#4F6F6E', tone: 'light', o: { dodge: .6, lift: .3, wear: .16, open: .8 },
-      phone: { part: .29, p: [.59, .3], s: [.5, .33], box: [.27, .185, .66, .215], short: true }, laptop: { part: 1, p: [.5, .3], s: [.5, .32], box: [.565, .19, .21, .26], short: true } },
-    road01: { wall: '#0E5D5C', tone: 'light', o: { dodge: .6, lift: .3, wear: .2, open: .8 },
-      phone: { part: .31, p: [.68, .35], s: [.5, .38], box: [.05, .085, .9, .33] }, laptop: { part: 1, p: [.5, .4], s: [.5, .42], box: [.24, .1, .5, .46] } }
+    cut09: { wall: '#DAD8D4', tone: 'dark', o: { dodge: 0, lift: 0, wear: .16, open: .8 },
+      phone: { part: .36, p: [.33, .5], s: [.5, .5], box: [.05, .1, .9, .3] }, laptop: { part: 1, p: [.5, .66], s: [.5, .62], box: [.04, .1, .92, .3] } },
   };
   App.add('landing', 'cracks', {
     css: K.css(P, `${P} .rub{position:absolute;inset:0;z-index:4;touch-action:none}`),
@@ -110,7 +106,7 @@ import './_kit';
       }).sort((a, b) => b.s - a.s)[0].c;
 
       function wall(name) {
-        const all1 = SPOTS[name], spot = all1.phone, box = ctx.el('<div class="pic"></div>');
+        const all1 = SPOTS[name], spot = all1[ctx.device], box = ctx.el('<div class="pic"></div>');
         page.pic.before(box);
         const live = ctx.live(box, { photo: name, ...aim(name, W, H, spot) });
         const room = { x: spot.box[0] * W, y: spot.box[1] * H, w: spot.box[2] * W, h: spot.box[3] * H }, pad = 12, area = { x: room.x - pad, y: room.y - pad, w: room.w + 2 * pad, h: room.h + 2 * pad };

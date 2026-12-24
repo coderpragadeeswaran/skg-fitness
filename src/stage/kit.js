@@ -3,7 +3,7 @@ import { App } from './app';
    kit.picture(ctx, host, scene, text, opts)  a living photo with the big words BEHIND the person, painted with the photo's own light
    kit.big(ctx, node, text, w, h)             real text, 1 to 3 lines, as big as the box allows
    kit.tones(ctx)                             { lit, dim } the lightest and the darkest colour of the theme, for words on photos
-   kit.scenes(kind)                           the best scenes for 'walk' | 'ride' | 'home' | 'any' (never repeats: kit.scene(ctx, kind))
+   kit.scenes(page)                           a scene for every photo of a page (never repeats: kit.scene(ctx, page))
    kit.aim(photo, W, H, {p, s, part})         camera: photo point p stands on screen point s, `part` of the photo's width is seen
    kit.pick(ctx, fn)                          lets the person choose an own photo or a selfie; stays on the phone; fn(address)
    kit.onPhoto(ctx, live, node)               node lies ON the photo and moves with it */
@@ -49,12 +49,9 @@ App.kit = (() => {
     return { zoom: k / cover, pos: [spec.p[0] + (.5 - spec.s[0]) * W / (k * f.w), spec.p[1] + (.5 - spec.s[1]) * H / (k * f.h)] };
   };
 
-  /** Scenes that are strong enough for a full screen, by what somebody did. */
-  const WALK = ['liked02', 'liked03', 'liked05', 'liked10', 'liked11', 'liked12', 'liked14', 'liked20', 'liked22', 'liked25', 'liked32', 'liked33', 'liked35', 'liked37', 'liked38', 'liked49', 'liked50', 'liked51', 'liked52', 'liked53', 'loud-laugh', 'roof', 'peak', 'arm-in-arm', 'big-stride', 'track-shadow', 'evening-street', 'corridor', 'teal-stairs', 'dog-walk', 'pavement', 'bowl', 'ridge', 'low-sun', 'stone-arch', 'forest-lamp', 'open-road', 'roof-close', 'bowl-close', 'night-track', 'long-shadow'];
-  const RIDE = ['liked06', 'liked21', 'liked42', 'blue-wall', 'night-ride', 'passage', 'handlebar', 'from-above', 'city-lights', 'bricks'];
-  const HOME = ['liked56', 'liked57', 'liked58', 'liked60', 'head-back', 'carpet', 'on-the-mat', 'sunday-room', 'morning', 'red-wall', 'bare-heel', 'by-the-window', 'dancer', 'bare-feet'];
-  kit.scenes = (kind) => { const ids = kind === 'walk' ? WALK : kind === 'ride' ? RIDE : kind === 'home' ? HOME : [...WALK, ...RIDE, ...HOME]; return ids.map((id) => App.sceneList.find((s) => s.id === id)).filter(Boolean); };
-  kit.scene = (ctx, kind, ok) => { const set = new Set(kit.scenes(kind).map((s) => s.id)); return ctx.nextScene((s) => set.has(s.id) && (!ok || ok(s))); };
+  /** One scene for every photo that belongs to a page: landing | home | finish | wall ... (photoPlan.js) */
+  kit.scenes = (page) => App.plan[page].map((photo) => App.sceneList.find((s) => s.photo === photo)).filter(Boolean);
+  kit.scene = (ctx, page, ok) => { const set = new Set(kit.scenes(page).map((s) => s.id)); return ctx.nextScene((s) => set.has(s.id) && (!ok || ok(s))); };
 
   /** The letters take a little of the photo's own light: painted, not pasted. Only light words. */
   kit.paint = (ctx, live, node, photo) => {
