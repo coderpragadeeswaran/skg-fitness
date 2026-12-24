@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { LaptopFrame } from './LaptopFrame';
+import { stayFresh } from './app/fresh';
 import './css/frame.css';
 
 /* On a wide window the app opens inside a phone (an iframe of itself with ?phone), so every screen is only made for one size.
@@ -9,3 +10,4 @@ const root = createRoot(document.getElementById('root')!);
 
 if (!inPhone && window.innerWidth >= 600) root.render(<LaptopFrame />);
 else void import('./App').then(({ App }) => root.render(<App />));
+if (import.meta.env.PROD && !inPhone) stayFresh();
