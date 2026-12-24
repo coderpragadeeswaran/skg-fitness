@@ -90,17 +90,25 @@ App.kit = (() => {
     }, () => {});
     return pic;
   };
+  /** How light the photo is in one part of the screen: 144 numbers from 0 (black) to 1 (white), the darkest at the start. */
+  kit.lights = (live, left, top, w, h) => {
+    const img = live.bg.firstChild, b = live.box, k = img.naturalWidth / b.w, n = 12, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+    c.width = c.height = n;
+    if (!k) return null;
+    try { x.drawImage(img, (left - b.x) * k, (top - b.y) * k, w * k, h * k, 0, 0, n, n); } catch { return null; }
+    const d = x.getImageData(0, 0, n, n).data, v = [];
+    for (let i = 0; i < d.length; i += 4) v.push((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255);
+    return v.sort((p, q) => p - q);
+  };
+  /** The middle light behind one small thing on the page. */
+  kit.bright = (ctx, live, el) => {
+    const r = el.getBoundingClientRect(), o = ctx.root.getBoundingClientRect(), z = o.width / ctx.W || 1, v = kit.lights(live, (r.left - o.left) / z, (r.top - o.top) / z, r.width / z, r.height / z);
+    return v && v[72];
+  };
   /** Looks at the photo behind the words. Light words on a light place get a soft dark veil (dark words a light one), so they can always be read. */
   kit.readable = (ctx, pic, photo) => {
-    const img = pic.live.bg.firstChild, b = pic.live.box, el = pic.big, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), n = 12;
-    c.width = c.height = n;
-    const k = img.naturalWidth / b.w, left = parseFloat(el.style.left) || 0, top = parseFloat(el.style.top) || 0;
-    if (!k) return;
-    let d;
-    try { x.drawImage(img, (left - b.x) * k, (top - b.y) * k, el.offsetWidth * k, el.offsetHeight * k, 0, 0, n, n); d = x.getImageData(0, 0, n, n).data; } catch { return; }
-    const v = [];
-    for (let i = 0; i < d.length; i += 4) v.push((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255);
-    v.sort((p, q) => p - q);
+    const el = pic.big, left = parseFloat(el.style.left) || 0, top = parseFloat(el.style.top) || 0, v = kit.lights(pic.live, left, top, el.offsetWidth, el.offsetHeight);
+    if (!v) return;
     const bright = v[Math.floor(v.length * .8)], dark = v[Math.floor(v.length * .2)], need = pic.tone === 'dark' ? Math.max(0, .5 - dark) : Math.max(0, bright - .42);
     if (need < .03) return;
     const veil = pic.words.firstElementChild, tone = pic.tone === 'dark' ? '255,255,255' : '0,0,0', a = Math.min(.62, need * 1.15).toFixed(2), mid = top + el.offsetHeight / 2;

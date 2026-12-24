@@ -16,16 +16,16 @@ import './_kit';
     const on = (p, q, y) => { const k = Math.min(1, Math.max(0, (y - p[1]) / (q[1] - p[1]))); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
     return [on(a, d, top), on(b, c, top), on(c, b, low), on(d, a, low)];
   };
-  let turn = Math.floor(Math.random() * GROUNDS.length);
 
   App.add('landing', 'lane', {
     css: K.css(P, `
 ${P} .paint{position:absolute;left:0;top:0;margin:0;transform-origin:0 0;white-space:nowrap;text-align:center}
 ${P} .sun{position:absolute;left:0;top:0;width:260vw;height:260vh;margin:-130vh 0 0 -130vw;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0) 40%,rgba(0,0,0,.45) 85%)}`),
     mount(ctx) {
-      const { W, H } = ctx, g = GROUNDS[turn++ % GROUNDS.length];
+      const { W, H } = ctx, shown = App.kit.scene(ctx, 'landing', (s) => GROUNDS.some((g) => g.photo === s.photo)), g = GROUNDS.find((x) => x.photo === shown.photo);
       const page = K.page(ctx, { hint: 'Move the light', top: g.top, line: K.sub() });
       const live = ctx.live(page.pic, { photo: g.photo, pos: g.pos, zoom: g.zoom, ...(ctx.device === 'laptop' && g.wide) });
+      page.seenOn(live);
       const layer = FK.paper({ ctx, s: g }, live, g.keep), ground = FK.onto(1, 1, seen(g.q.map(layer.at), layer.y(H * 0.09), layer.y(H * 0.74)));
       const words = K.line([['Start here,\n{me}', 'Start\nhere'], ['{me},\nthis way', 'This\nway'], ['Shoes on,\n{me}?', 'Shoes\non?']]).split('\n');
       const paint = ctx.el('<div style="position:absolute;inset:0"></div>');

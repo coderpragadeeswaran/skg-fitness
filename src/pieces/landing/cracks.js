@@ -114,6 +114,7 @@ import './_kit';
         const holder = ctx.el('<div></div>'), top = cv(area.w * q, area.h * q), x = top.getContext('2d');
         // the colour in the cracks: C = all of it, R = where it has come to, F = what is seen
         const F = cv(W, H), fx = F.getContext('2d'), C = cv(W, H), cx = C.getContext('2d'), R = cv(W / 2, H / 2), rx = R.getContext('2d');
+        page.seenOn(live);
         const me = { live, box, gone: false };
         let net = null, map = null, layer = null, front = [], seen = null, rows = 1, rowH = 0, running = false;
         const img = new Image(), crack = new Image(); img.crossOrigin = crack.crossOrigin = 'anonymous';

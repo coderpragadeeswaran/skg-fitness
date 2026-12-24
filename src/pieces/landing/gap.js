@@ -10,6 +10,7 @@ import './_kit';
       const cam = App.kit.aim('tall03', W, H, phone ? { p: [.572, .372], s: [.5, .4], part: .62 } : { p: [.572, .372], s: [.5, .42], part: .9 });
       const words = K.line([['Ready,|{me}?', 'Right|now?'], ['Right now,|{me}?', 'Same|time?'], ['Coming,|{me}?', 'Ready|or not']]).split('|');
       const live = ctx.live(page.pic, { photo: 'tall03', ...cam, fx: 'sun', drift: 'none', depth: 0, hand: false });
+      page.seenOn(live);
       const run = live.rect ? live.rect('person') : { x: W * .4, w: W * .2 }, tall = H * (phone ? .54 : .7), y = H * (phone ? .115 : .07);
       // each word stands upright along its own edge, from the ground up
       const make = (text, right) => {

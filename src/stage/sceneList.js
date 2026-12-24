@@ -23,7 +23,7 @@ App.sceneList = [
     phone:{pos:[.46,.4], zoom:1.45, text:{x:.05,y:.42,w:.9,h:.26}, tone:'light', small:{x:.06,y:.065,w:.86,tone:'dark'}, shade:{all:.24,c:'120,20,0'}},
     laptop:{pos:[.6,.3], zoom:1.25, text:{x:.44,y:.16,w:.5,h:.46}, tone:'light', small:{x:.62,y:.7,w:.3,tone:'dark'}, shade:{all:.24,c:'120,20,0'}}},
   {id:'ridge', photo:'wide05', fx:'none', tags:['sky','walk','sun','faceless'],
-    phone:{pos:[.36,.5], zoom:1, text:{x:.05,y:.5,w:.9,h:.29,at:'bottom'}, tone:'dark', small:{x:.06,y:.08,w:.8}},
+    phone:{pos:[.36,.5], zoom:1, text:{x:.05,y:.4,w:.9,h:.29,at:'bottom'}, tone:'dark', small:{x:.06,y:.08,w:.8}},
     laptop:{pos:[.5,.5], zoom:1, text:{x:.04,y:.34,w:.5,h:.46,at:'bottom'}, tone:'dark', small:{x:.05,y:.115,w:.3}}},
   {id:'bare-tree', photo:'wide05', fx:'none', tags:['sky','street','faceless'],
     phone:{pos:[.78,.5], zoom:1, text:{x:.06,y:.12,w:.88,h:.32}, tone:'dark', small:{x:.06,y:.72,w:.8,tone:'light'}},

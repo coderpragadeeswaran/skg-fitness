@@ -24,6 +24,10 @@ ${P} .dusk{height:38%}}
     low.append(ctx.btn({ text: ctx.data.goWords || 'Go', wide: ctx.device === 'phone', act: (from) => { if (gone) return; gone = true; Promise.resolve(o.go && !ctx.reduced ? o.go() : 0).then(() => ctx.go('workout', { from })); } }), ctx.link('Look around', 'go:today'));
     ctx.root.append(me);
     return { me, t, pic: q('.pic'), low, hint: q('.top span'), top: q('.top'),
+      /** The two small texts at the top get dark or light, whatever is seen best on this photo. */
+      seenOn(live) { return Promise.resolve(live.ready).then(() => { for (const el of [q('.top b'), q('.top span')]) { const light = App.kit.bright(ctx, live, el); el.style.color = light == null ? '' : light > .5 ? t.dim : t.lit; } }, () => {}); },
+      /** Where the big words must end, so they never stand under the sentence or the button. */
+      end: () => low.offsetTop - 16,
       /** fn(dx, dy, x, y, phase): the whole picture is the handle. */
       drag(fn) {
         let on = null; me.style.touchAction = 'none';
