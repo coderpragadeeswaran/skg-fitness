@@ -1,0 +1,47 @@
+import { expect, test } from 'vitest';
+import { afterWorkout, addDays, firstPlan, flow, later } from '../src/app/week';
+import { FAMILIES, versionsFor, type Family } from '../src/workout/moves';
+import { lengthOf, momentAt, type Minutes } from '../src/workout/plan';
+
+const today = '2026-12-24';
+
+test('a new person gets three days with a free day between them', () => {
+  expect(firstPlan(today)).toEqual(['2026-12-24', '2026-12-26', '2026-12-28']);
+});
+test('days that did not happen slide to today, nothing is lost', () => {
+  const plan = flow(['2026-12-20', '2026-12-22', '2026-12-24'], today, false);
+  expect(plan).toHaveLength(3);
+  expect(plan[0]).toBe(today);
+  expect(new Set(plan).size).toBe(3); // never two on one day
+});
+test('"Not today" moves the plan to tomorrow', () => {
+  expect(later(firstPlan(today), today)[0]).toBe(addDays(today, 1));
+});
+test('after a workout today is used up and the week has three days again', () => {
+  const plan = afterWorkout(firstPlan(today), today);
+  expect(plan).toHaveLength(3);
+  expect(plan[0] > today).toBe(true);
+});
+
+test('10, 6 and 3 minutes really take that long', () => {
+  for (const m of [10, 6, 3] as Minutes[]) expect(Math.abs(lengthOf(m) - m * 60)).toBeLessThanOrEqual(10);
+});
+test('two phones with the same start are in the same move at every second', () => {
+  for (let t = 0; t < lengthOf(6); t++) expect(momentAt(6, t)).toEqual(momentAt(6, t));
+  expect(momentAt(6, 0)).toMatchObject({ block: 0, resting: true });
+  expect(momentAt(6, 11)).toMatchObject({ block: 0, resting: false });
+  expect(momentAt(6, lengthOf(6)).done).toBe(true);
+});
+
+test('every room always leaves a move for every family', () => {
+  const yes = [true, false];
+  for (const quiet of yes)
+    for (const standing of yes)
+      for (const clothes of yes)
+        for (const family of Object.keys(FAMILIES) as Family[]) {
+          const list = versionsFor(family, { quiet, standing, clothes });
+          expect(list.length).toBeGreaterThan(0);
+          if (quiet) expect(list.some((v) => v.loud)).toBe(false);
+          if (standing) expect(list.some((v) => v.floor)).toBe(false);
+        }
+});

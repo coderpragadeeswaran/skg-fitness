@@ -12,4 +12,5 @@ import './shareCard';
 
 App.nameOf = (url) => url || '';
 App.photos = { ...App.photos, ...App.newPhotos };
+App.sceneList = [...App.newScenes, ...App.sceneList];
 export { App };

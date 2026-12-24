@@ -31,7 +31,7 @@ ${P} .who2{display:flex;justify-content:space-between;gap:24px}${P} .who2 span:l
           };
           const a = half(two[0], e.ctx), b = half(two[1], ctx);
           const write = (t) => { for (const h of [a, b]) {     // the colon stands exactly on the cut
-            const [l, r] = t.split(':'), n = h.time, wide = W * (e.phone ? .47 : .27); n.innerHTML = `<span>${ctx.esc(l)}</span><span style="display:inline-block;text-align:center">:</span><span>${ctx.esc(r)}</span>`; n.style.fontSize = '100px'; n.style.color = h === a && (facts(e.s.photo).dark || (e.s.own && e.s.phone.tone === 'dark')) ? T.dim : T.lit;
+            const [l, r] = t.split(':'), n = h.time, wide = W * (e.phone ? .43 : .27); n.innerHTML = `<span>${ctx.esc(l)}</span><span style="display:inline-block;text-align:center">:</span><span>${ctx.esc(r)}</span>`; n.style.fontSize = '100px'; n.style.color = h === a && (facts(e.s.photo).dark || (e.s.own && e.s.phone.tone === 'dark')) ? T.dim : T.lit;
             const c = [...n.children].map((x) => x.offsetWidth || 60), size = Math.min(100 * wide / (Math.max(c[0], c[2]) + c[1] / 2), H * .32); n.style.fontSize = size + 'px';
             Object.assign(n.style, { left: X - h.x0 - (c[0] + c[1] / 2) * size / 100 + 'px', top: H * (e.phone ? .075 : .1) + 'px' }); } };
           write(e.text);

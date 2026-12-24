@@ -1,6 +1,6 @@
 /* What can lie over a page for a moment: the loading picture and the words of a great. */
 import { create } from 'zustand';
-import { App } from '../stage';
+import greats from '../app/greats.json'; // real words, each with its source
 import { pick } from '../app/choices';
 import { daysAway, today, useStore } from '../app/store';
 import { Piece } from './Piece';
@@ -20,11 +20,11 @@ const show = (kind: 'load' | 'greats', id: string, great?: Great) => useOver.set
 
 export const showLoad = (id?: string) => id !== 'off' && show('load', id && id !== 'each' ? id : pick('load', 'each'));
 
-/** After days away a line about coming back, else one for the morning. The next one on every day. */
+/** After days away a line about coming back, after a day that slipped one for a bad day, else one for the morning. The next one on every day. */
 function greatOfTheDay(): Great {
-  const { log, visits } = useStore.getState();
-  const moment = daysAway(log) > 3 ? 'missed_days' : 'morning';
-  const list = (App.lines.greats as Great[]).filter((g) => g.moment === moment);
+  const { log, visits, moved } = useStore.getState();
+  const moment = daysAway(log) > 3 ? 'missed_days' : moved ? 'bad_day' : 'morning';
+  const list = (greats as Great[]).filter((g) => g.moment === moment);
   return { ...list[(visits + log.length) % list.length], moment: moment.replace('_', ' ') };
 }
 export function showGreat(id?: string) {

@@ -13,11 +13,10 @@ import './_kit';
             S('evening-street', { phone: big(.06, .075, .88, .37), laptop: big(.03, .12, .8, .66) }),
             S('roof-close', { phone: { pos: [.53, .4], zoom: 1.5, ...big(.06, .075, .88, .36) }, laptop: big(.04, .1, .8, .6) }),
             S('corridor-close', { phone: { zoom: 1.75, ...big(.06, .075, .88, .36) }, laptop: big(.36, .12, .6, .6) }),
-            S('stone-arch', { phone: big(.2, .07, .62, .3), laptop: big(.4, .12, .56, .56) }),
             S('low-sun', { phone: { zoom: 1.4, pos: [.52, .45], ...big(.06, .075, .88, .34) }, laptop: big(.1, .1, .8, .6) })
           ],
-          ride: [S('night-ride', { phone: big(.06, .075, .88, .36) }), S('bricks', { phone: big(.3, .075, .66, .34) }), 'handlebar', 'city-lights'],
-          home: [S('dancer', { phone: big(.06, .075, .88, .4) }), S('red-wall', { phone: big(.06, .075, .88, .3) }), S('morning', { phone: big(.06, .075, .88, .34) }), 'on-the-mat', 'carpet']
+          ride: [S('night-ride', { phone: big(.06, .075, .6, .22) }), S('bricks', { phone: big(.3, .075, .66, .34) }), 'handlebar', 'city-lights'],
+          home: ['liked56', 'liked58', 'liked60', 'liked21', 'liked11', 'liked12', S('dancer', { phone: big(.06, .075, .88, .4) }), S('red-wall', { phone: big(.06, .075, .88, .3) }), S('morning', { phone: big(.06, .075, .88, .2) }), 'on-the-mat', 'carpet']
         },
         make(e) {
           const pic = FK.picture(e, { max: 4 }), H = e.H;

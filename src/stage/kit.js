@@ -50,9 +50,9 @@ App.kit = (() => {
   };
 
   /** Scenes that are strong enough for a full screen, by what somebody did. */
-  const WALK = ['loud-laugh', 'roof', 'peak', 'arm-in-arm', 'big-stride', 'track-shadow', 'evening-street', 'corridor', 'teal-stairs', 'dog-walk', 'pavement', 'bowl', 'ridge', 'low-sun', 'stone-arch', 'forest-lamp', 'open-road', 'roof-close', 'bowl-close', 'night-track', 'long-shadow'];
-  const RIDE = ['blue-wall', 'night-ride', 'passage', 'handlebar', 'from-above', 'city-lights', 'bricks'];
-  const HOME = ['head-back', 'carpet', 'on-the-mat', 'sunday-room', 'morning', 'red-wall', 'bare-heel', 'by-the-window', 'dancer', 'bare-feet'];
+  const WALK = ['liked02', 'liked03', 'liked05', 'liked10', 'liked11', 'liked12', 'liked14', 'liked20', 'liked22', 'liked25', 'liked32', 'liked33', 'liked35', 'liked37', 'liked38', 'liked49', 'liked50', 'liked51', 'liked52', 'liked53', 'loud-laugh', 'roof', 'peak', 'arm-in-arm', 'big-stride', 'track-shadow', 'evening-street', 'corridor', 'teal-stairs', 'dog-walk', 'pavement', 'bowl', 'ridge', 'low-sun', 'stone-arch', 'forest-lamp', 'open-road', 'roof-close', 'bowl-close', 'night-track', 'long-shadow'];
+  const RIDE = ['liked06', 'liked21', 'liked42', 'blue-wall', 'night-ride', 'passage', 'handlebar', 'from-above', 'city-lights', 'bricks'];
+  const HOME = ['liked56', 'liked57', 'liked58', 'liked60', 'head-back', 'carpet', 'on-the-mat', 'sunday-room', 'morning', 'red-wall', 'bare-heel', 'by-the-window', 'dancer', 'bare-feet'];
   kit.scenes = (kind) => { const ids = kind === 'walk' ? WALK : kind === 'ride' ? RIDE : kind === 'home' ? HOME : [...WALK, ...RIDE, ...HOME]; return ids.map((id) => App.sceneList.find((s) => s.id === id)).filter(Boolean); };
   kit.scene = (ctx, kind, ok) => { const set = new Set(kit.scenes(kind).map((s) => s.id)); return ctx.nextScene((s) => set.has(s.id) && (!ok || ok(s))); };
 

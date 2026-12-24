@@ -22,7 +22,7 @@ ${P} .note{position:absolute;z-index:3;margin:0;font-family:'F-BethEllen',cursiv
         id: 'contact', kind: 'ride', line: 'Took the bike',
         scenes: {
           ride: [frame('city-lights', { x: .05, y: .03, w: .9, h: .24 }), frame('night-ride', { x: .05, y: .035, w: .9, h: .3 }, {}, { text: { x: .04, y: .1, w: .33, h: .6 } }), frame('passage', { x: .05, y: .04, w: .9, h: .26 }, { pos: [.44, .5], small: { y: .8 } }), frame('handlebar', { x: .06, y: .05, w: .88, h: .3 })],
-          walk: ['evening-street', 'corridor', 'roof', 'stone-arch'], home: ['red-wall', 'carpet', 'dancer']
+          walk: ['evening-street', 'corridor', 'roof'], home: ['liked56', 'liked11', 'liked58', 'red-wall', 'carpet', 'dancer']
         },
         make(e) {
           const w = W - left - (phone ? 8 : 40), dev = phone ? 'phone' : 'laptop', set = (n, y) => Object.assign(n.style, { left: left + 'px', top: y + 'px', width: w + 'px', height: fh + 'px' });

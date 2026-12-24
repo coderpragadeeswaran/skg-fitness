@@ -1,0 +1,254 @@
+[
+ {
+  "id": "M01",
+  "moment": "morning",
+  "who": "Eliud Kipchoge",
+  "line": "Self discipline is doing what’s right instead of doing what you feel like doing.",
+  "when": "2017",
+  "where": "talk at the Oxford Union",
+  "url": "https://citiusmag.com/articles/eliud-kipchoge-quotes-oxford-speech"
+ },
+ {
+  "id": "M04",
+  "moment": "morning",
+  "who": "Kathrine Switzer",
+  "line": "Try to do something every day; you want to get your body used to moving all the time.",
+  "when": "no year given",
+  "where": "NBC News, tips for new runners",
+  "url": "https://www.nbcnews.com/news/amp/wbna14588045"
+ },
+ {
+  "id": "M05",
+  "moment": "morning",
+  "who": "Roger Federer",
+  "line": "... discipline is also a talent.",
+  "when": "2024",
+  "where": "speech at Dartmouth College",
+  "url": "https://home.dartmouth.edu/news/2024/06/2024-commencement-address-roger-federer"
+ },
+ {
+  "id": "M06",
+  "moment": "morning",
+  "who": "Bruce Lee",
+  "line": "I am happy because I am daily growing ...",
+  "when": "about 1973",
+  "where": "own notes, “In My Own Process”",
+  "url": "https://www.themarginalian.org/2017/02/22/in-my-own-process-bruce-lee/"
+ },
+ {
+  "id": "M07",
+  "moment": "morning",
+  "who": "Tatyana McFadden",
+  "line": "I became stronger by working a little bit at it each day.",
+  "when": "2021",
+  "where": "CNBC Make It interview",
+  "url": "https://www.nbcboston.com/news/business/money-report/growing-up-disabled-in-a-russian-orphanage-how-tatyana-mcfadden-became-one-of-the-fastest-women-in-the-world/2476637/?amp=1"
+ },
+ {
+  "id": "M08",
+  "moment": "morning",
+  "who": "Junko Tabei",
+  "line": "Only if you walk, will you reach.",
+  "when": "2015",
+  "where": "talk in Lukla, Nepal",
+  "url": "https://english.onlinekhabar.com/walk-will-reach-said-tabei.html"
+ },
+ {
+  "id": "M11",
+  "moment": "morning",
+  "who": "Oleksandr Usyk",
+  "line": "Motivation is good, but discipline is better.",
+  "when": "2025",
+  "where": "press conference, London",
+  "url": "https://www.thestar.com.my/sport/boxing/2025/07/20/boxing-motivation-overrated-discipline-the-key-for-undisputed-champion-usyk"
+ },
+ {
+  "id": "M15",
+  "moment": "morning",
+  "who": "Eliud Kipchoge",
+  "line": "Self-discipline is like building your muscle. It’s like going to the gym.",
+  "when": "2017",
+  "where": "talk at the Oxford Union",
+  "url": "https://citiusmag.com/articles/eliud-kipchoge-quotes-oxford-speech"
+ },
+ {
+  "id": "M16",
+  "moment": "morning",
+  "who": "Katie Ledecky",
+  "line": "You don’t have to win the race. You just need to win your race.",
+  "when": "2025",
+  "where": "speech at Stanford University",
+  "url": "https://news.stanford.edu/stories/2025/06/commencement-address-katie-ledecky"
+ },
+ {
+  "id": "M18",
+  "moment": "morning",
+  "who": "Sathish Sivalingam",
+  "line": "The road ahead was long and hard, but at least the journey had begun.",
+  "when": "2018",
+  "where": "own story in The Bridge",
+  "url": "https://thebridge.in/night-before-commonwealth-games-event-held-together-tapes-sathish-sivalingam"
+ },
+ {
+  "id": "M19",
+  "moment": "morning",
+  "who": "Kathrine Switzer",
+  "line": "You are probably the worst judge of your capabilities.",
+  "when": "no year given",
+  "where": "NBC News, tips for new runners",
+  "url": "https://www.nbcnews.com/news/amp/wbna14588045"
+ },
+ {
+  "id": "M21",
+  "moment": "morning",
+  "who": "Kilian Jornet",
+  "line": "Don’t rush and enjoy it.",
+  "when": "2026",
+  "where": "Associated Press interview",
+  "url": "https://www.adn.com/outdoors-adventure/2026/01/07/trail-running-legend-kilian-jornet-advises-beginners-to-enjoy-the-view-and-go-easy/"
+ },
+ {
+  "id": "M24",
+  "moment": "morning",
+  "who": "Eliud Kipchoge",
+  "line": "Discipline is not a one-time event.",
+  "when": "2017",
+  "where": "talk at the Oxford Union",
+  "url": "https://citiusmag.com/articles/eliud-kipchoge-quotes-oxford-speech"
+ },
+ {
+  "id": "B01",
+  "moment": "bad_day",
+  "who": "Arnold Schwarzenegger",
+  "line": "One bad day happens to everybody.",
+  "when": "no year given",
+  "where": "Arnold’s Pump Club newsletter",
+  "url": "https://arnoldspumpclub.com/blogs/newsletter/the-20-minute-insurance-policy-arnold-schwarzenegger-s-simple-system-to-never-miss-a-workout-again"
+ },
+ {
+  "id": "B03",
+  "moment": "bad_day",
+  "who": "Saori Yoshida",
+  "line": "Your efforts never come to waste, even if you lost.",
+  "when": "after Rio 2016",
+  "where": "Play True 2020, page in English",
+  "url": "https://www.playtrue2020-sp4t.jp/ptrelay/13_yoshida/"
+ },
+ {
+  "id": "B04",
+  "moment": "bad_day",
+  "who": "Roger Federer",
+  "line": "It’s only a point.",
+  "when": "2024",
+  "where": "speech at Dartmouth College",
+  "url": "https://home.dartmouth.edu/news/2024/06/2024-commencement-address-roger-federer"
+ },
+ {
+  "id": "B07",
+  "moment": "bad_day",
+  "who": "Wilma Rudolph",
+  "line": "Nobody goes undefeated all the time.",
+  "when": "1977",
+  "where": "own book “Wilma”",
+  "url": "https://quoteinvestigator.com/2021/02/15/champion/"
+ },
+ {
+  "id": "B10",
+  "moment": "bad_day",
+  "who": "Bruce Lee",
+  "line": "Be water, my friend.",
+  "when": "1971",
+  "where": "interview with Pierre Berton",
+  "url": "https://brucelee.com/podcast-blog/2018/10/10/119-the-nature-of-water"
+ },
+ {
+  "id": "B12",
+  "moment": "bad_day",
+  "who": "Avani Lekhara",
+  "line": "I think highs don’t teach you that much but the lows teach you a lot",
+  "when": "2025",
+  "where": "The Tribune, India",
+  "url": "https://www.tribuneindia.com/news/sports/para-shooter-avani-lekhara-reflects-on-her-journey-says-she-learnt-from-setbacks/amp"
+ },
+ {
+  "id": "B14",
+  "moment": "bad_day",
+  "who": "Giannis Antetokounmpo",
+  "line": "There’s good days, bad days, some days you are able to be successful, some days you’re not",
+  "when": "2023",
+  "where": "press conference after losing",
+  "url": "https://www.npr.org/2023/05/01/1173137368/giannis-antetokounmpo-reporter-milwaukee-bucks-nba-playoffs"
+ },
+ {
+  "id": "D01",
+  "moment": "missed_days",
+  "who": "Arnold Schwarzenegger",
+  "line": "You are not starting over. You are picking back up.",
+  "when": "2026",
+  "where": "Arnold’s Pump Club newsletter",
+  "url": "https://arnoldspumpclub.com/blogs/newsletter/the-what-the-hell-effect-and-how-to-bounce-back-faster-when-you-struggle-with-fitness-and-diet-plans"
+ },
+ {
+  "id": "D02",
+  "moment": "missed_days",
+  "who": "Kathrine Switzer",
+  "line": "If you miss a workout, don’t beat yourself up over it, just start in again.",
+  "when": "no year given",
+  "where": "NBC News, tips for new runners",
+  "url": "https://www.nbcnews.com/news/amp/wbna14588045"
+ },
+ {
+  "id": "D05",
+  "moment": "missed_days",
+  "who": "Simone Biles",
+  "line": "I’m just going to come back another day, another day.",
+  "when": "2023",
+  "where": "Olympics.com interview",
+  "url": "https://olympics.com/en/news/exclusive-simone-biles-letting-go-twisting-again-no-regrets-success-gymnastics-paris"
+ },
+ {
+  "id": "D07",
+  "moment": "missed_days",
+  "who": "Rafael Nadal",
+  "line": "I slowly became myself again.",
+  "when": "2024",
+  "where": "letter in The Players’ Tribune",
+  "url": "https://olympics.com/en/news/rafael-nadal-legacy-mental-challenges-tennis"
+ },
+ {
+  "id": "D08",
+  "moment": "missed_days",
+  "who": "Arnold Schwarzenegger",
+  "line": "Your mission is the next step in front of you today.",
+  "when": "no year given",
+  "where": "Arnold’s Pump Club newsletter",
+  "url": "https://arnoldspumpclub.com/blogs/newsletter/5-lessons-arnold-bouncing-back-challenges"
+ },
+ {
+  "id": "D10",
+  "moment": "missed_days",
+  "who": "Petra Kvitova",
+  "line": "I’m just trying to do what I can with what I have right now",
+  "when": "2017",
+  "where": "WTA",
+  "url": "https://www.wtatennis.com/news/1417358/kvitova-talks-about-her-miracle-recovery"
+ },
+ {
+  "id": "D11",
+  "moment": "missed_days",
+  "who": "Mary Kom",
+  "line": "It was tough to pull myself up but then I could tell myself that I can pull myself up.",
+  "when": "2014",
+  "where": "Morung Express, India",
+  "url": "https://morungexpress.com/i-do-think-quitting-says-mary-kom"
+ },
+ {
+  "id": "D12",
+  "moment": "missed_days",
+  "who": "Nawal El Moutawakel",
+  "line": "Sometimes you fall, but you pick yourself up, dust yourself and continue running",
+  "when": "no year given",
+  "where": "Gulf News interview",
+  "url": "https://gulfnews.com/amp/story/sport%2Fmoroccan-athlete-nawal-al-moutawakel-traces-how-she-set-her-goals-in-going-from-zero-to-hero-over-the-hurdles-1.920176"
+ }
+]
