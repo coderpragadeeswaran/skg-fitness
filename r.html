@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#444;overflow:hidden}#z{transform-origin:0 0;display:flex;gap:8px}iframe{width:390px;height:812px;border:0}pre{color:#ff8;font:18px monospace}</style><div id=z></div><pre id=p></pre><script>
+const q=new URLSearchParams(location.search),stop=q.get('stop')||'start',Z=document.getElementById('z');Z.style.transform='scale(.9)';
+const nap=ms=>new Promise(r=>setTimeout(r,ms)),say=x=>p.append(x+'\n'),add=h=>{const f=document.createElement('iframe');f.src='index.html?phone&load=off&greats=off'+(q.get('o')||'')+h;Z.append(f);return f};
+const tap=(f,t)=>{const b=[...f.contentDocument.querySelectorAll('button')].find(b=>b.textContent.includes(t));say(t+': '+!!b);b&&b.click()};
+const named=n=>{const s=JSON.parse(localStorage.even||'{"state":{},"version":0}');s.state.name=n;s.state.muted=true;localStorage.even=JSON.stringify(s)};
+(async()=>{sessionStorage['even-key']='one-1234';named('Sam');const a=add('#/room/new');await nap(4000);const h=a.contentWindow.location.hash;say(h);
+sessionStorage['even-key']='two-5678';named('Maya');const b=add(h);await nap(4000);if(stop=='room')return;tap(b,'Start together');await nap(+q.get('t')||12000);if(stop=='start')return;tap(b,'Pause');await nap(3000)})();
+</script>
