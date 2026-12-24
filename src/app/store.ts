@@ -1,0 +1,108 @@
+/* What the app remembers about this person. It stays on this phone (localStorage), nobody has to sign in. */
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { NO_LIMITS, type Family, type Room } from '../workout/moves';
+import type { Minutes } from '../workout/plan';
+import { START, type ChoiceKey, type Choices } from './choices';
+import { afterWorkout, dayOf, daysBetween, firstPlan, flow, later, type Day } from './week';
+
+export interface Done {
+  at: number; // ms
+  day: Day;
+  minutes: number;
+  what: string;
+  with?: string;
+  levels: Partial<Record<Family, number>>;
+}
+export interface Friend {
+  id: string; // how the shared rooms know them
+  name: string;
+  room: string; // the last room you had together
+  at: number;
+}
+
+interface State {
+  name: string;
+  choices: Choices;
+  minutes: Minutes;
+  room: Room;
+  levels: Partial<Record<Family, number>>;
+  muted: boolean;
+  plan: Day[];
+  moved: boolean; // the plan slid since the last visit
+  log: Done[];
+  friends: Friend[];
+  visits: number;
+  greatDay: Day; // the last day with words of a great
+  factDay: Day; // the last day with a fact
+  factNo: number;
+
+  visit(): void;
+  setName(name: string): void;
+  choose(key: ChoiceKey, value: string): void;
+  set(part: Partial<Pick<State, 'minutes' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo'>>): void;
+  finish(done: Omit<Done, 'at' | 'day'>): void;
+  notToday(): void;
+  meet(friend: Friend): void;
+  forget(): void;
+}
+
+const fresh = () => ({
+  name: '',
+  choices: START,
+  minutes: 10 as Minutes,
+  room: NO_LIMITS,
+  levels: {},
+  muted: false,
+  plan: firstPlan(dayOf(new Date())),
+  moved: false,
+  log: [] as Done[],
+  friends: [] as Friend[],
+  visits: 0,
+  greatDay: '',
+  factDay: '',
+  factNo: Math.floor(Math.random() * 100),
+});
+
+export const today = () => dayOf(new Date());
+
+export const useStore = create<State>()(
+  persist(
+    (set) => ({
+      ...fresh(),
+      visit: () =>
+        set((s) => {
+          const plan = flow(s.plan, today(), s.log.some((d) => d.day === today()));
+          return { visits: s.visits + 1, plan, moved: plan[0] !== s.plan[0] };
+        }),
+      setName: (name) => set({ name }),
+      choose: (key, value) => set((s) => ({ choices: { ...s.choices, [key]: value } })),
+      set: (part) => set(part),
+      finish: (done) =>
+        set((s) => {
+          const day = today();
+          const first = !s.log.some((d) => d.day === day);
+          return { log: [...s.log, { ...done, at: Date.now(), day }], levels: { ...s.levels, ...done.levels }, plan: first ? afterWorkout(s.plan, day) : s.plan, moved: false };
+        }),
+      notToday: () => set((s) => ({ plan: later(s.plan, today()), moved: true })),
+      meet: (friend) => set((s) => ({ friends: [friend, ...s.friends.filter((f) => f.id !== friend.id)].slice(0, 200) })),
+      forget: () => set(fresh()),
+    }),
+    {
+      name: 'even',
+      version: 1,
+      // a new setting that an older visit did not know gets its start value
+      merge: (saved, now) => {
+        const old = (saved ?? {}) as Partial<State>;
+        return { ...now, ...old, choices: { ...now.choices, ...old.choices } };
+      },
+    },
+  ),
+);
+
+// ------------------------------------------------------------ small questions to the store
+export const doneToday = (log: Done[]) => log.some((d) => d.day === today());
+/** Minutes of the last seven days. */
+export const weekMinutes = (log: Done[]) => log.filter((d) => daysBetween(d.day, today()) < 7).reduce((n, d) => n + d.minutes, 0);
+/** Days since the last workout, or -1 when there was none yet. */
+export const daysAway = (log: Done[]) => (log.length ? daysBetween(log[log.length - 1].day, today()) : -1);

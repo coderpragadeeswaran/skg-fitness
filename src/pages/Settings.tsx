@@ -1,0 +1,101 @@
+import { useState } from 'react';
+import { App } from '../stage';
+import { CHOICES, type ChoiceKey } from '../app/choices';
+import { go } from '../app/nav';
+import { useStore } from '../app/store';
+import { showGreat, showLoad } from '../ui/Over';
+import { Big, Link, MainButton, Toggle } from '../ui/parts';
+
+/** All switches. The names and the list come from src/app/choices.ts. */
+export function Settings() {
+  const { choices, choose, muted, set, forget } = useStore();
+  const [sure, setSure] = useState(false);
+  return (
+    <>
+      <header className="head">
+        <Link onPress={() => go('you')}>Back</Link>
+        <Big text="Make it yours" height={64} />
+      </header>
+
+      <section className="pad part set">
+        <h2 className="d">Look</h2>
+        <div className="looks" role="radiogroup" aria-label="Look">
+          {CHOICES.theme.map((t) => {
+            const c = App.themes[t.id].colors;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={choices.theme === t.id}
+                className="look"
+                style={{ background: c.bg, color: c.ink, boxShadow: `inset 0 0 0 1px ${c.line}`, ['--dot' as string]: c.pop }}
+                onClick={() => choose('theme', t.id)}
+              >
+                <span className="d">{t.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <Choice title="Button press" name="click">
+        <MainButton small text="Try it" onPress={() => {}} />
+      </Choice>
+      <Choice title="Page change" name="change" hint="You see it every time you change the page." />
+      <Choice title="Workout screen" name="move" hint="You see it in the next workout." />
+      <Choice title="The wall" name="wall">
+        <Link onPress={() => go('wall')}>Open the wall</Link>
+      </Choice>
+      <Choice title="Words of the greats" name="greats">{choices.greats !== 'off' && <Link onPress={() => showGreat()}>Try it</Link>}</Choice>
+      <Choice title="Loading" name="load">
+        <Link onPress={() => showLoad(choices.load)}>Try it</Link>
+      </Choice>
+
+      <section className="pad part set">
+        <h2 className="d">Sound</h2>
+        <Toggle on={!muted} onPress={() => set({ muted: !muted })}>
+          Voice and beat, so the phone can lie down
+        </Toggle>
+      </section>
+      <section className="pad part set">
+        <h2 className="d">Start fresh</h2>
+        <p className="small">Everything the app knows is on this phone only.</p>
+        {sure ? (
+          <div className="row">
+            <Link
+              onPress={() => {
+                forget();
+                go('today');
+              }}
+            >
+              Yes, forget it all
+            </Link>
+            <Link onPress={() => setSure(false)}>No</Link>
+          </div>
+        ) : (
+          <Link onPress={() => setSure(true)}>Forget everything</Link>
+        )}
+      </section>
+      <div className="end" />
+    </>
+  );
+}
+
+function Choice({ title, name, hint, children }: { title: string; name: ChoiceKey; hint?: string; children?: React.ReactNode }) {
+  const { choices, choose } = useStore();
+  return (
+    <section className="pad part set">
+      <h2 className="d">{title}</h2>
+      <div className="opts" role="radiogroup" aria-label={title}>
+        {CHOICES[name].map((o) => (
+          <button key={o.id} type="button" role="radio" aria-checked={choices[name] === o.id} className="opt" onClick={() => choose(name, o.id)}>
+            <i />
+            {o.name}
+          </button>
+        ))}
+      </div>
+      {children ?? <p className="small">{hint}</p>}
+    </section>
+  );
+}

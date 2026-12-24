@@ -1,0 +1,870 @@
+{
+ "leadIns": [
+  {
+   "named": "{name}, that's {minutes} minutes this week. Here's something for the break.",
+   "plain": "That's {minutes} minutes this week. Here's something for the break."
+  },
+  {
+   "named": "Okay {name}, {minutes} minutes this week. You have to hear this one.",
+   "plain": "Okay, {minutes} minutes this week. You have to hear this one."
+  },
+  {
+   "named": "Gotcha, {name}. {minutes} minutes so far. Quick one for you.",
+   "plain": "Gotcha. {minutes} minutes so far. Quick one for you."
+  },
+  {
+   "named": "Hey {name}, {minutes} minutes this week. Did you know this?",
+   "plain": "Hey, {minutes} minutes this week. Did you know this?"
+  },
+  {
+   "named": "{name}, we're at {minutes} minutes this week. Random, but true.",
+   "plain": "We're at {minutes} minutes this week. Random, but true."
+  },
+  {
+   "named": "{minutes} minutes, {name}. Sit for a second, this one's good.",
+   "plain": "{minutes} minutes. Sit for a second, this one's good."
+  },
+  {
+   "named": "{name}, {minutes} minutes went by this week. I kept this one for you.",
+   "plain": "{minutes} minutes went by this week. I kept this one for you."
+  },
+  {
+   "named": "{minutes} minutes this week, {name}. Tell this one to a friend.",
+   "plain": "{minutes} minutes this week. Tell this one to a friend."
+  },
+  {
+   "named": "Bet you didn't know this, {name}. {minutes} minutes in, so here it is.",
+   "plain": "Bet you didn't know this. {minutes} minutes in, so here it is."
+  },
+  {
+   "named": "You and me, {name}, {minutes} minutes this week. Now a fun one.",
+   "plain": "You and me, {minutes} minutes this week. Now a fun one."
+  },
+  {
+   "named": "Feet up, {name}. {minutes} minutes this week, and one true story.",
+   "plain": "Feet up. {minutes} minutes this week, and one true story."
+  },
+  {
+   "named": "{minutes} minutes this week, {name}. No quiz, just a small fact.",
+   "plain": "{minutes} minutes this week. No quiz, just a small fact."
+  },
+  {
+   "named": "Before you go, {name}. {minutes} minutes this week, and this.",
+   "plain": "Before you go. {minutes} minutes this week, and this."
+  },
+  {
+   "named": "{name}, {minutes} minutes this week. Sounds made up, but it's real.",
+   "plain": "{minutes} minutes this week. Sounds made up, but it's real."
+  },
+  {
+   "named": "Still here, {name}? {minutes} minutes this week. Then listen to this.",
+   "plain": "Still here? {minutes} minutes this week. Then listen to this."
+  }
+ ],
+ "facts": [
+  {
+   "id": "F001",
+   "text": "The paths that two astronauts walked on the Moon in 1969 can still be seen in photos taken from orbit.",
+   "source": "Space.com",
+   "url": "https://www.space.com/12846-apollo-moon-landing-sites-flags-footprints.html"
+  },
+  {
+   "id": "F002",
+   "text": "In India's early space days, the nose of a rocket travelled to its launch on a bicycle.",
+   "source": "India's odyssey into space began on bicycle, bullock cart, The Pioneer, 2013",
+   "url": "https://livehistoryindia.com/story/eras/isro-its-not-rocket-science"
+  },
+  {
+   "id": "F003",
+   "text": "Emil Zatopek won the Olympic marathon in 1952, and he had never run a marathon before that day.",
+   "source": "EBSCO Research Starters, Emil Zatopek",
+   "url": "https://www.ebsco.com/research-starters/sports-and-leisure/emil-zatopek"
+  },
+  {
+   "id": "F004",
+   "text": "In 2007 Sunita Williams ran a marathon on a treadmill in space and went around the Earth at least twice meanwhile.",
+   "source": "Race From Space: Suni Williams Runs Boston Marathon, phys.org (NASA)",
+   "url": "https://phys.org/news/2007-04-space-suni-williams-boston-marathon.html"
+  },
+  {
+   "id": "F005",
+   "text": "In a 2007 study, pairs of girls walking side by side matched their steps almost half the time, without being asked.",
+   "source": "Journal article on PubMed Central",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1973071"
+  },
+  {
+   "id": "F006",
+   "text": "In a single week of 1992, more than 70,000 women in Pudukkottai, Tamil Nadu, showed off their cycling in public.",
+   "source": "Where there is a wheel, by P. Sainath, People's Archive of Rural India",
+   "url": "https://ruralindiaonline.org/articles/where-there-is-a-wheel"
+  },
+  {
+   "id": "F007",
+   "text": "The rule sheet of the first Ironman race ended with the words: brag for the rest of your life.",
+   "source": "Stars and Stripes, Ironman competition co-founded by Navy officer in 1978",
+   "url": "https://www.stripes.com/news/2008-10-11/ironman-competition-co-founded-by-navy-officer-in-1978-1900929.html"
+  },
+  {
+   "id": "F008",
+   "text": "Human towers in Catalonia stand on a big crowd below, and anyone is welcome to join it.",
+   "source": "UNESCO, Human towers",
+   "url": "https://ich.unesco.org/en/RL/castells-human-towers-00364"
+  },
+  {
+   "id": "F009",
+   "text": "In Swahili, safari can mean any journey, so a walk to the shop counts too.",
+   "source": "Christian Science Monitor",
+   "url": "https://proof.csmonitor.com/The-Culture/In-a-Word/2022/0815/Taking-a-safari-through-Swahili-inspired-words"
+  },
+  {
+   "id": "F010",
+   "text": "In 2021 two Italian riders set a record for going slow, just 918 metres in an hour without stopping.",
+   "source": "Formolo, Sperotto set novelty 'slowest hour' record at 918 metres, Cyclingnews",
+   "url": "https://www.cyclingnews.com/news/formolo-sperotto-set-novelty-slowest-hour-record-at-918-metres"
+  },
+  {
+   "id": "F011",
+   "text": "Wimbledon held its first tennis tournament in 1877 mostly to pay for a lawn roller pulled by a pony.",
+   "source": "Smithsonian Magazine, A Brief History of Wimbledon",
+   "url": "https://www.smithsonianmag.com/history/a-brief-history-of-wimbledon-156205892/"
+  },
+  {
+   "id": "F012",
+   "text": "In 1966 Bobbi Gibb hid behind bushes in her brother's shorts, then jumped into the Boston Marathon and finished it.",
+   "source": "First Race, Tufts University",
+   "url": "https://now.tufts.edu/2016/04/11/first-race"
+  },
+  {
+   "id": "F013",
+   "text": "For years, the little green man on some crossings in Taiwan started running in the last few seconds.",
+   "source": "Taiwan News",
+   "url": "https://english.ftvnews.com.tw/news/2026312W02EA"
+  },
+  {
+   "id": "F014",
+   "text": "In 1919 the rider who got the new yellow Tour de France jersey complained that the colour looked silly.",
+   "source": "The Original Tour de France Yellow Jersey Was Made of Wool, Smithsonian Magazine",
+   "url": "https://www.smithsonianmag.com/history/original-tour-de-france-yellow-jersey-was-made-wool-180972664/"
+  },
+  {
+   "id": "F015",
+   "text": "When Lionel Messi was 13, Barcelona's promise to sign him was written on a napkin at lunch.",
+   "source": "NPR, Napkin securing Lionel Messi's first contract sold at auction",
+   "url": "https://www.npr.org/2024/05/18/1252319131/lionel-messi-first-contract-barcelona-auction-soccer-napkin"
+  },
+  {
+   "id": "F016",
+   "text": "At the Tokyo Olympics in 2021, high jumper Mutaz Barshim asked, \"Can we have two golds?\" and shared first place with his friend.",
+   "source": "World Athletics, Aug 2021",
+   "url": "https://worldathletics.org/competitions/olympic-games/news/barshim-tamberi-friendship-tokyo-olympics-gold"
+  },
+  {
+   "id": "F017",
+   "text": "In Tanzania, scientists found footprints from a walk that happened 3.6 million years ago.",
+   "source": "Smithsonian Human Origins",
+   "url": "https://humanorigins.si.edu/evidence/behavior/footprints/laetoli-footprint-trails"
+  },
+  {
+   "id": "F018",
+   "text": "In 1894 Annie Londonderry left to cycle around the world, just days after she rode a bike for the first time.",
+   "source": "Annie Londonderry Barely Knew How to Ride a Bike When She Set Off Around the World, Atlas Obscura",
+   "url": "https://www.atlasobscura.com/articles/annie-kopchovsky-londonderry-cyclist"
+  },
+  {
+   "id": "F019",
+   "text": "Abebe Bikila won the Olympic marathon barefoot in 1960, then won it again in 1964, this time in shoes.",
+   "source": "Abebe Bikila, 1960 Olympic marathon victory, World Athletics Heritage",
+   "url": "https://worldathletics.org/heritage/news/abebe-bikila-1960-olympic-marathon-victory"
+  },
+  {
+   "id": "F020",
+   "text": "A man in Assam planted trees almost every day for nearly 40 years, and now wild elephants visit his forest.",
+   "source": "NPR, A Lifetime of Planting Trees on a Remote River Island",
+   "url": "https://www.npr.org/sections/parallels/2017/12/26/572421590/hed-take-his-own-life-before-killing-a-tree-meet-india-s-forest-man"
+  },
+  {
+   "id": "F021",
+   "text": "In Meghalaya, India, Khasi villagers don't build some bridges, they grow them from living tree roots.",
+   "source": "UNESCO World Heritage Centre",
+   "url": "https://whc.unesco.org/fr/listesindicatives/6606"
+  },
+  {
+   "id": "F022",
+   "text": "In 2006 the Indian state of Bihar gave girls in class 9 money for a bicycle, and more girls joined school.",
+   "source": "Cycling to School, Gender Action Portal, Harvard Kennedy School",
+   "url": "https://gap.hks.harvard.edu/cycling-school-increasing-secondary-school-enrollment-girls-india"
+  },
+  {
+   "id": "F023",
+   "text": "Man Kaur from India started athletics at 93, and at 101 she ran 100 metres and did a victory dance.",
+   "source": "SBS News, 101-year-old Indian athlete wins 100m at World Masters Games",
+   "url": "https://www.sbs.com.au/news/article/101-year-old-indian-athlete-wins-100m-at-world-masters-games/z1sp934qu"
+  },
+  {
+   "id": "F024",
+   "text": "Eric Moussambani saw a 50 metre pool for the first time at the 2000 Olympics, and 17,000 people cheered him home.",
+   "source": "Remember Eric the Eel?, The Citizen (AFP)",
+   "url": "https://www.citizen.co.za/news/remember-eric-the-eel-how-a-lone-olympic-swim-20-years-ago-changed-one-mans-life/"
+  },
+  {
+   "id": "F025",
+   "text": "The famous 10,000 steps goal started as marketing for a step counter in Japan in 1965.",
+   "source": "Quartz",
+   "url": "https://qz.com/421326/your-wearables-step-goal-isnt-based-on-science-its-based-on-japanese-tradition-and-marketing"
+  },
+  {
+   "id": "F026",
+   "text": "In 1886 Thomas Stevens came through India on a bicycle whose front wheel was three times bigger than the back one.",
+   "source": "A land of colours: India through the eyes of the first cyclist to circumnavigate the world, Scroll.in",
+   "url": "https://scroll.in/global/1023115/a-land-of-colours-india-through-the-eyes-of-the-first-cyclist-to-circumnavigate-the-world"
+  },
+  {
+   "id": "F027",
+   "text": "In 2008 Danish sailors broke their mast before the Olympic final, so Croatians lent them a boat, and they won gold.",
+   "source": "Olympics.com, history of fair play",
+   "url": "https://olympics.com/news/a-brief-history-of-fair-play-at-the-olympics"
+  },
+  {
+   "id": "F028",
+   "text": "In 1980 two people in Wales argued about who is faster, man or horse, and a yearly race was born.",
+   "source": "Man versus horse race, CNN, 2016",
+   "url": "https://amp.cnn.com/cnn/2016/07/22/health/man-versus-horse-race-fit-nation"
+  },
+  {
+   "id": "F029",
+   "text": "In the 1870s, Americans filled big halls to watch people walk in circles for six days.",
+   "source": "NPR",
+   "url": "https://www.npr.org/2014/04/03/297327865/in-the-1870s-and-80s-being-a-pedestrian-was-anything-but"
+  },
+  {
+   "id": "F030",
+   "text": "Around 1992, so many women in Pudukkottai, Tamil Nadu, learned cycling that ladies' cycles ran short, and many rode gents' cycles instead.",
+   "source": "Where there is a wheel, by P. Sainath, People's Archive of Rural India",
+   "url": "https://ruralindiaonline.org/articles/where-there-is-a-wheel"
+  },
+  {
+   "id": "F031",
+   "text": "Emil Zatopek tried to hide in a library to avoid his first race, had to run anyway, and came second.",
+   "source": "EBSCO Research Starters, Emil Zatopek",
+   "url": "https://www.ebsco.com/research-starters/sports-and-leisure/emil-zatopek"
+  },
+  {
+   "id": "F032",
+   "text": "Before most people could buy an alarm clock, some British workers paid someone to shoot peas at their window.",
+   "source": "Snopes, Who Were the Knocker-Uppers? (citing the Journal of Victorian Culture)",
+   "url": "https://www.snopes.com/articles/439163/who-were-the-knocker-uppers/"
+  },
+  {
+   "id": "F033",
+   "text": "The Spanish city of Pontevedra has a map that looks like a metro map, but shows walking times.",
+   "source": "Euronews",
+   "url": "https://www.euronews.com/2022/09/20/how-pedestrianization-halted-a-spanish-citys-decline"
+  },
+  {
+   "id": "F034",
+   "text": "From 1912 to 1948 the Olympics also gave medals for music, painting, books and even town planning.",
+   "source": "When Olympic medals were awarded for architecture, music and literature, Olympics.com",
+   "url": "https://olympics.com/en/news/look-to-the-past-when-olympic-medals-were-awarded-for-architecture-music-and-lit"
+  },
+  {
+   "id": "F035",
+   "text": "A few dozen people standing up together can start a wave through a stadium of 50,000.",
+   "source": "Study on the Mexican wave, arXiv, 2002",
+   "url": "https://www.arxiv.org/pdf/cond-mat/0210073"
+  },
+  {
+   "id": "F036",
+   "text": "In 1896 two princes ran beside Spiridon Louis, a water carrier, to the finish line of the Olympic marathon.",
+   "source": "1896 Olympic marathon, Spiridon Louis 125th anniversary, World Athletics Heritage",
+   "url": "https://worldathletics.org/heritage/news/1896-olympic-marathon-spiridon-louis-125-anniversary-breal-cup"
+  },
+  {
+   "id": "F037",
+   "text": "In 1689 the Japanese poet Basho walked about 2,400 kilometres in five months, and turned it into poems.",
+   "source": "Nippon.com",
+   "url": "https://www.nippon.com/en/nipponblog/m00026/fish-tears-and-farewells-the-start-of-a-poetic-journey.html"
+  },
+  {
+   "id": "F038",
+   "text": "Of 53 tricks tested on 60,000 gym members, a nine cent reward for coming back after a miss worked best.",
+   "source": "Penn Today, Wharton study on the best ways to boost workout habits",
+   "url": "https://penntoday.upenn.edu/news/wharton-study-best-ways-boost-workout-habits"
+  },
+  {
+   "id": "F039",
+   "text": "Milkha Singh, later India's great runner, was picked for training after he came sixth in a race he had to run.",
+   "source": "ESPN, Milkha Singh ran the greatest race of all",
+   "url": "https://africa.espn.com/athletics/story/_/id/31661275/milkha-singh-ran-greatest-race-all"
+  },
+  {
+   "id": "F040",
+   "text": "In 1817 Karl Drais, a German forester, rode his new two wheeled machine and was faster than the stagecoach.",
+   "source": "200 years: patent for the original bicycle, German Patent and Trade Mark Office",
+   "url": "https://www.dpma.de/english/our_office/publications/news/milestones/200jahrepatentfuerdasur-fahrrad/index.html"
+  },
+  {
+   "id": "F041",
+   "text": "Charles Darwin made a path in his garden just for thinking, and he walked it every day.",
+   "source": "English Heritage",
+   "url": "https://www.english-heritage.org.uk/visit/places/home-of-charles-darwin-down-house/history/darwin-family/"
+  },
+  {
+   "id": "F042",
+   "text": "Two years before he played for India, Sachin Tendulkar fielded for Pakistan in Mumbai, just to help out.",
+   "source": "Dawn: Tendulkar recalls he fielded for Pakistan",
+   "url": "https://dawn.com/news/1626743/tendulkar-recalls-he-fielded-for-pakistan-before-his-india-debut"
+  },
+  {
+   "id": "F043",
+   "text": "In 2000, the Olympic flame went for a dive under the sea at Australia's Great Barrier Reef.",
+   "source": "The amazing story of the Olympic flame, Olympics.com",
+   "url": "https://olympics.com/en/news/the-amazing-story-of-the-olympic-flame"
+  },
+  {
+   "id": "F044",
+   "text": "The 1960 Olympic marathon in Rome ended after sunset, so hundreds of soldiers lit the road with torches.",
+   "source": "Abebe Bikila, 1960 Olympic marathon victory, World Athletics Heritage",
+   "url": "https://worldathletics.org/heritage/news/abebe-bikila-1960-olympic-marathon-victory"
+  },
+  {
+   "id": "F045",
+   "text": "In a 2009 study, people walking in a forest or desert went in circles once the sun and moon were hidden.",
+   "source": "Max Planck Society",
+   "url": "https://www.mpg.de/596269/pressRelease200908171"
+  },
+  {
+   "id": "F046",
+   "text": "In 1889 the Eiffel Tower opened before its lifts did, and almost 30,000 people took the stairs that first week.",
+   "source": "Eiffel Tower official site",
+   "url": "https://www.toureiffel.paris/en/the-monument/universal-exhibition"
+  },
+  {
+   "id": "F047",
+   "text": "Edmund Hillary met snow for the first time at 16, on a school trip, years before he climbed Everest.",
+   "source": "New Zealand History (government), Edmund Hillary: early years",
+   "url": "https://nzhistory.govt.nz/culture/edmund-hillary/early-years"
+  },
+  {
+   "id": "F048",
+   "text": "In 1936 two Japanese pole vaulters had their medals cut in half, so each friend got half silver, half bronze.",
+   "source": "Olympics.com, history of fair play",
+   "url": "https://olympics.com/news/a-brief-history-of-fair-play-at-the-olympics"
+  },
+  {
+   "id": "F049",
+   "text": "On the Japanese island of Shikoku, people have given food and small gifts to passing walkers for centuries.",
+   "source": "Japan Tourism Agency (MLIT)",
+   "url": "https://www.mlit.go.jp/tagengo-db/en/R2-01920.html"
+  },
+  {
+   "id": "F050",
+   "text": "In 2011 the whole country of Samoa went to bed on Thursday and woke up on Saturday.",
+   "source": "NPR, Fireworks, celebrations as Samoa skips Friday",
+   "url": "https://www.npr.org/sections/thetwo-way/2011/12/30/144475112/fireworks-celebrations-as-samoa-skips-friday"
+  },
+  {
+   "id": "F051",
+   "text": "Since 2019, Utrecht in the Netherlands has had a parking hall for 12,500 bicycles, and you can cycle right through it.",
+   "source": "Bicycle parking Stationsplein, City of Utrecht",
+   "url": "https://www.utrecht.nl/city-of-utrecht/mobility/cycling/bicycle-parking/bicycle-parking-stationsplein/bicycle-parking-stationsplein-utrecht-largest-in-the-world/"
+  },
+  {
+   "id": "F052",
+   "text": "In 2014 people played cricket in a crater high on Kilimanjaro, until clouds stopped play.",
+   "source": "Guinness World Records: Highest altitude cricket match",
+   "url": "https://www.guinnessworldrecords.com/world-records/highest-altitude-cricket-match"
+  },
+  {
+   "id": "F053",
+   "text": "At the Paris 2024 Olympics, a woman and a man shared one full marathon as a team, only by walking.",
+   "source": "Olympics.com",
+   "url": "https://olympics.com/en/news/all-you-need-to-know-about-race-walking"
+  },
+  {
+   "id": "F054",
+   "text": "Manipur has a game a bit like rugby, but the ball is a coconut soaked in oil.",
+   "source": "Bharatiya Khel, Ministry of Education, India: Yubi Lakpi",
+   "url": "https://bharatiyakhel.in/yubi-lakpi/"
+  },
+  {
+   "id": "F055",
+   "text": "In 1956, a Sydney student handed the mayor a fake Olympic torch made from a pudding tin and a chair leg.",
+   "source": "Flame prank, The Irish Times",
+   "url": "https://www.irishtimes.com/sport/flame-prank-1.280789"
+  },
+  {
+   "id": "F056",
+   "text": "Shizo Kanakuri started a marathon in 1912, finished it in 1967, and said he had ten grandchildren on the way.",
+   "source": "Longest marathon in history, Guinness World Records",
+   "url": "https://www.guinnessworldrecords.com/news/2019/8/longest-marathon-in-history-the-athlete-that-took-more-than-half-a-century"
+  },
+  {
+   "id": "F057",
+   "text": "A man left Montreal on foot in 2000, and by 2011 he had worn out 49 pairs of shoes.",
+   "source": "CBC News",
+   "url": "https://www.cbc.ca/news/canada/jean-b%C3%A9liveau-s-11-years-on-the-road-1.1070673"
+  },
+  {
+   "id": "F058",
+   "text": "The hill temple at Tiruttani in Tamil Nadu has 365 steps, and the steps have their own festival.",
+   "source": "Incredible India",
+   "url": "https://www.incredibleindia.gov.in/en/tamil-nadu/kanchipuram/tiruttani"
+  },
+  {
+   "id": "F059",
+   "text": "The famous running plan Couch to 5K was first written by a son for his mum.",
+   "source": "Josh Clark's own page about his BBC interview",
+   "url": "https://bigmedium.com/ideas/bbc-how-josh-clark-invented-couch-to-5k.html"
+  },
+  {
+   "id": "F060",
+   "text": "In Catalonia people build human towers up to ten levels high, and small children climb to the top.",
+   "source": "UNESCO, Human towers",
+   "url": "https://ich.unesco.org/en/RL/castells-human-towers-00364"
+  },
+  {
+   "id": "F061",
+   "text": "One Sunday in 1974 Bogotá closed 5 kilometres of road to cars, and by 2024 it was over 100 kilometres every Sunday.",
+   "source": "50 years of Ciclovía, World Economic Forum",
+   "url": "https://www.weforum.org/stories/urban-transformation/50-years-ciclovia-open-streets-cycling-cars/"
+  },
+  {
+   "id": "F062",
+   "text": "Nearly 6,000 years ago, people in England laid a two kilometre wooden path over wet ground, maybe in just one day.",
+   "source": "Historic England",
+   "url": "https://historicengland.org.uk/listing/the-list/list-entry/1014439"
+  },
+  {
+   "id": "F063",
+   "text": "The word procrastinate is built from two old Latin words, one for forward and one for tomorrow.",
+   "source": "Merriam-Webster, Word of the Day: procrastinate",
+   "url": "https://www.merriam-webster.com/word-of-the-day/procrastinate-2025-07-07"
+  },
+  {
+   "id": "F064",
+   "text": "Tug of war was an Olympic sport five times, and in 1920 the British team was mostly London police.",
+   "source": "Olympics.com: Antwerp 1920, tug of war",
+   "url": "https://olympics.com/en/news/antwerp-1920-tug-of-war-and-a-72-year-old-medallist"
+  },
+  {
+   "id": "F065",
+   "text": "Pickleball began in 1965 when a bored boy told his dad to go and make up a game, so he did.",
+   "source": "History of the game, USA Pickleball",
+   "url": "https://usapickleball.org/what-is-pickleball/history-of-the-game"
+  },
+  {
+   "id": "F066",
+   "text": "England has a world championship in charming worms out of the ground, and some people play guitars to them.",
+   "source": "The wild world of worm charming, Guinness World Records",
+   "url": "https://www.guinnessworldrecords.com/news/2026/10/the-wild-world-of-worm-charming-and-the-10-year-old-who-took-the-title-as-champion"
+  },
+  {
+   "id": "F067",
+   "text": "In 1976, the Olympic flame crossed the ocean as a satellite signal, and a laser lit it again in Canada.",
+   "source": "The amazing story of the Olympic flame, Olympics.com",
+   "url": "https://olympics.com/en/news/the-amazing-story-of-the-olympic-flame"
+  },
+  {
+   "id": "F068",
+   "text": "In 2026, 46,128 people danced garba together on one farm ground in Vadodara, India.",
+   "source": "Guinness World Records news, Oct 2026",
+   "url": "https://www.guinnessworldrecords.com/news/2026/10/more-than-46000-dancers-celebrate-the-indian-tradition-of-garba"
+  },
+  {
+   "id": "F069",
+   "text": "For one day in 2009, a metro stairway in Stockholm became a giant piano, and 66 percent more people took the stairs.",
+   "source": "Stanford Social Innovation Review",
+   "url": "https://ssir.org/articles/entry/what_works_fun_for_a_change"
+  },
+  {
+   "id": "F070",
+   "text": "In one study, students in a silly T-shirt guessed half the room would remember it, but only about a quarter did.",
+   "source": "NBC News, on Thomas Gilovich's Cornell University study",
+   "url": "https://www.nbcnews.com/better/pop-culture/psychological-case-being-less-self-conscious-ncna847591"
+  },
+  {
+   "id": "F071",
+   "text": "Kalaripayattu, a fighting art from Kerala, has eight animal poses, from elephant and lion to cat and fish.",
+   "source": "Kerala Tourism: Vadivu",
+   "url": "https://www.keralatourism.org/kalaripayattu/meythozhil/vadivu"
+  },
+  {
+   "id": "F072",
+   "text": "In Japan, children who join the summer morning exercises fill a card and swap it for snacks or stationery.",
+   "source": "Nippon.com, Japan Glances",
+   "url": "https://www.nippon.com/en/features/jg00068/"
+  },
+  {
+   "id": "F073",
+   "text": "When Sunita Williams ran the 2007 Boston Marathon in space, she still got a race number, 14,000.",
+   "source": "Race From Space: Suni Williams Runs Boston Marathon, phys.org (NASA)",
+   "url": "https://phys.org/news/2007-04-space-suni-williams-boston-marathon.html"
+  },
+  {
+   "id": "F074",
+   "text": "In 1960s Amsterdam, people painted old bicycles white and left them in the city for others to ride.",
+   "source": "Story of cities 30: Amsterdam invents bike sharing for the world, but not itself (The Guardian, on inkl)",
+   "url": "https://www.inkl.com/news/story-of-cities-30-amsterdam-invents-bike-sharing-for-the-world-but-not-itself"
+  },
+  {
+   "id": "F075",
+   "text": "Race walking probably began when English nobles bet on the servants who walked beside their coaches.",
+   "source": "Olympics.com",
+   "url": "https://olympics.com/en/news/all-you-need-to-know-about-race-walking"
+  },
+  {
+   "id": "F076",
+   "text": "The 21 day habit rule probably comes from one line in a 1960 book, and that line was not about habits.",
+   "source": "University College London, Busting the 21 days habit formation myth",
+   "url": "https://blogs.ucl.ac.uk/bsh/2012/06/29"
+  },
+  {
+   "id": "F077",
+   "text": "In 2022 a bird only five months old flew from Alaska to Tasmania in 11 days, without landing once.",
+   "source": "Guinness World Records: The bird that flew from Alaska to Australia",
+   "url": "https://www.guinnessworldrecords.com/news/2023/1/the-record-breaking-bird-that-flew-from-alaska-to-australia-731576"
+  },
+  {
+   "id": "F078",
+   "text": "The first cricket match between two countries was not in England but in New York, USA against Canada, in 1844.",
+   "source": "USA Cricket: The oldest sports international in the world",
+   "url": "https://usacricket.org/featured-news/the-oldest-sports-international-in-the-world/"
+  },
+  {
+   "id": "F079",
+   "text": "A tiny Scottish island holds a world championship in skimming stones, and a throw must bounce at least twice to count.",
+   "source": "About the championships, World Stone Skimming Championships",
+   "url": "https://www.stoneskimming.com/about/"
+  },
+  {
+   "id": "F080",
+   "text": "In 1971, an astronaut played golf on the moon with a club head stuck onto a tool for scooping rocks.",
+   "source": "Shepard's moon club, USGA Golf Museum",
+   "url": "https://www.usga.org/content/usga/home-page/articles/2021/02/shepard-moon-club-50th-anniversary-usga-museum.html"
+  },
+  {
+   "id": "F081",
+   "text": "Kenyan skier Philip Boit finished last in 1998, became friends with the champion, and named his son after him.",
+   "source": "A story of friendship between a Norwegian icon and a Kenyan, Olympics.com",
+   "url": "https://olympics.com/en/news/on-world-kindness-day-a-story-of-friendship-between-a-norwegian-icon-and-a-kenya"
+  },
+  {
+   "id": "F082",
+   "text": "A cockatoo named Snowball had 14 dance moves in a 2019 study, and nobody had trained him.",
+   "source": "Harvard Gazette, July 2019",
+   "url": "https://news.harvard.edu/gazette/story/2019/07/study-of-snowball-the-cockatoo-suggests-humans-arent-the-only-ones-who-can-dance/"
+  },
+  {
+   "id": "F083",
+   "text": "Since 1993, Hong Kong has had moving outdoor stairs that go downhill every morning, then turn uphill.",
+   "source": "Hong Kong Tourism Board",
+   "url": "https://www.discoverhongkong.com/us/place-to-go/central-mid-levels-escalator.html"
+  },
+  {
+   "id": "F084",
+   "text": "In one hour of play, babies learning to walk take around 2,400 steps and fall 17 times.",
+   "source": "Psychological Science, How do you learn to walk?",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3591461"
+  },
+  {
+   "id": "F085",
+   "text": "Modern polo grew out of sagol kangjei, a game that people in Manipur, India, played on local ponies.",
+   "source": "Manipur Tourism: Mapal Kangjeibung",
+   "url": "https://manipurtourism.gov.in/?p=1502"
+  },
+  {
+   "id": "F086",
+   "text": "After Gianmarco Tamberi had a bad day in 2017, his rival Mutaz Barshim knocked on his hotel door until he opened.",
+   "source": "World Athletics, Aug 2021",
+   "url": "https://worldathletics.org/competitions/olympic-games/news/barshim-tamberi-friendship-tokyo-olympics-gold"
+  },
+  {
+   "id": "F087",
+   "text": "In 2004 a runner in Wales finished a cross country race before the fastest horse.",
+   "source": "Man versus horse race, CNN, 2016",
+   "url": "https://amp.cnn.com/cnn/2016/07/22/health/man-versus-horse-race-fit-nation"
+  },
+  {
+   "id": "F088",
+   "text": "The Wright brothers' early planes were too big for their bicycle shop, so they sent them out in pieces, like kits.",
+   "source": "Museum Icons: Wright Cycle Shop, The Henry Ford museum",
+   "url": "https://www.thehenryford.org/explore/blog/museum-icons-wright-cycle-shop/"
+  },
+  {
+   "id": "F089",
+   "text": "In 2024 waiters raced through Paris with a full glass on a tray, and nobody was allowed to run.",
+   "source": "Smithsonian Magazine",
+   "url": "https://www.smithsonianmag.com/smart-news/waiters-and-waitresses-raced-through-the-streets-of-paris-180984025/"
+  },
+  {
+   "id": "F090",
+   "text": "In a step challenge, people who were allowed two emergency skips a week bounced back from a miss more often.",
+   "source": "UCLA Anderson Review, on emergency reserves",
+   "url": "https://anderson-review.ucla.edu/emergency-reserves/"
+  },
+  {
+   "id": "F091",
+   "text": "Desert ants seem to count their steps, so ants on tiny stilts walked right past their home.",
+   "source": "NPR transcript: Ants That Count",
+   "url": "https://www.npr.org/transcripts/120587095"
+  },
+  {
+   "id": "F092",
+   "text": "The name sepak takraw was a deal between neighbours, with a Malay word for kick and a Thai word for ball.",
+   "source": "AramcoWorld: Sepak Takraw Takes Flight",
+   "url": "https://www.aramcoworld.com/articles/2020/sepak-takraw-takes-flight"
+  },
+  {
+   "id": "F093",
+   "text": "At the 1936 table tennis World Championships, a single point lasted 2 hours and 12 minutes.",
+   "source": "The long and the longer of it: the 1936 Worlds, Table Tennis England",
+   "url": "https://www.tabletennisengland.co.uk/news/2026/the-long-and-the-longer-of-it-the-1936-worlds/"
+  },
+  {
+   "id": "F094",
+   "text": "The man who invented the modern trampoline showed it off by bouncing with a kangaroo in Central Park.",
+   "source": "How the trampoline came to be, Smithsonian Magazine",
+   "url": "https://www.smithsonianmag.com/innovation/how-trampoline-came-be-180974343/"
+  },
+  {
+   "id": "F095",
+   "text": "One 1904 Olympic event went like this: dive in, then glide for up to a minute without moving arms or legs.",
+   "source": "Plunge for distance, KSDK St. Louis",
+   "url": "https://www.ksdk.com/article/sports/olympics/1904-olympics/olympics-plunge-distance-st-louis-swimming-event/63-e047a725-3e3e-4a7c-923e-69c86ea4ed02"
+  },
+  {
+   "id": "F096",
+   "text": "In Kerala, the traditional hall for the martial art kalaripayattu is dug six feet into the ground, with a door facing east.",
+   "source": "Kerala Tourism: Kalari",
+   "url": "https://www.keralatourism.org/kalaripayattu/training/kalari"
+  },
+  {
+   "id": "F097",
+   "text": "Bhangra started as a spring harvest dance in Punjab, and now weddings are full of it all year.",
+   "source": "EBSCO Research Starters, Bhangra",
+   "url": "https://ebsco.com/research-starters/music/bhangra"
+  },
+  {
+   "id": "F098",
+   "text": "Baseball, basketball and volleyball all have their own story about who invented the high five.",
+   "source": "ESPN The Magazine, history of the high five",
+   "url": "https://www.espn.co.uk/espn/story/_/page/Mag15historyofthehighfive/who-invented-high-five"
+  },
+  {
+   "id": "F099",
+   "text": "Marathons had no fixed length for years, and the odd 42.195 kilometres became the rule only in 1921.",
+   "source": "Why Is a Marathon 26.2 Miles?, History.com",
+   "url": "https://www.history.com/news/why-is-a-marathon-26-2-miles"
+  },
+  {
+   "id": "F100",
+   "text": "In 1919 the Tour de France leader got a yellow jersey because the race's newspaper was printed on yellow paper.",
+   "source": "The Original Tour de France Yellow Jersey Was Made of Wool, Smithsonian Magazine",
+   "url": "https://www.smithsonianmag.com/history/original-tour-de-france-yellow-jersey-was-made-wool-180972664/"
+  },
+  {
+   "id": "F101",
+   "text": "Chand Baori in Rajasthan is a well with 3,500 steps, and it is over 1,000 years old.",
+   "source": "Incredible India",
+   "url": "https://incredibleindia.gov.in/en/rajasthan/jaipur/chand-baori"
+  },
+  {
+   "id": "F102",
+   "text": "On the Moon in 1969, Neil Armstrong never went more than 100 metres away from his spacecraft.",
+   "source": "Space.com",
+   "url": "https://www.space.com/10469-neil-armstrong-explains-famous-apollo-11-moonwalk.html"
+  },
+  {
+   "id": "F103",
+   "text": "The first Ironman race in 1978 came from an argument between friends, and only 15 people showed up.",
+   "source": "Stars and Stripes, Ironman competition co-founded by Navy officer in 1978",
+   "url": "https://www.stripes.com/news/2008-10-11/ironman-competition-co-founded-by-navy-officer-in-1978-1900929.html"
+  },
+  {
+   "id": "F104",
+   "text": "In one study, people who could hear an exciting audiobook only at the gym went there 51 percent more at first.",
+   "source": "Knowledge at Wharton, on the Hunger Games gym study",
+   "url": "https://knowledge.wharton.upenn.edu/article/researchers-used-hunger-games-encourage-healthier-choices/"
+  },
+  {
+   "id": "F105",
+   "text": "In a 2022 study one bumblebee rolled little wooden balls 117 times, and nobody gave it a reward.",
+   "source": "Queen Mary University of London: First-ever study shows bumble bees play",
+   "url": "https://www.qmul.ac.uk/news/latest-news/2022/se/first-ever-study-shows-bumble-bees-play.html"
+  },
+  {
+   "id": "F106",
+   "text": "The idea for football's yellow and red cards came to a referee at a traffic light on his drive home.",
+   "source": "Who invented the yellow card, Smithsonian Magazine",
+   "url": "https://www.smithsonianmag.com/arts-culture/who-invented-yellow-card-180951915/"
+  },
+  {
+   "id": "F107",
+   "text": "In 1998 Olympic ski champion Bjorn Daehlie did not go for his medal until the last skier had finished.",
+   "source": "A story of friendship between a Norwegian icon and a Kenyan, Olympics.com",
+   "url": "https://olympics.com/en/news/on-world-kindness-day-a-story-of-friendship-between-a-norwegian-icon-and-a-kenya"
+  },
+  {
+   "id": "F108",
+   "text": "In America, jump rope began as a boys' game in the 1600s, and girls took it up in the 1800s.",
+   "source": "The Strong National Museum of Play: Jump Rope",
+   "url": "https://www.museumofplay.org/?p=2159"
+  },
+  {
+   "id": "F109",
+   "text": "In kho kho, your first step decides your direction, and you can only turn back after touching the pole.",
+   "source": "Olympics.com: Kho kho, history and rules",
+   "url": "https://olympics.com/en/news/kho-kho-history-rules-how-to-play"
+  },
+  {
+   "id": "F110",
+   "text": "Finland has a yearly championship for riding stick horses, with show jumping, and many riders make their own horse.",
+   "source": "Finnish hobbyhorse phenomenon gains new ground at a gallop, finland.fi",
+   "url": "https://finland.fi/life-society/finnish-hobbyhorse-phenomenon-gains-new-ground-gallop/"
+  },
+  {
+   "id": "F111",
+   "text": "At the Glastonbury festival in 2005, people danced with headphones on because of the local noise rules.",
+   "source": "Times Colonist, newspaper, Canada",
+   "url": "https://www.timescolonist.com/entertainment/silent-discos-making-noise-4562381"
+  },
+  {
+   "id": "F112",
+   "text": "When a crowd claps in time, the most excited people break the rhythm because they want to be louder.",
+   "source": "American Physical Society, Physics magazine",
+   "url": "https://physics.aps.org/story/v5/st27"
+  },
+  {
+   "id": "F113",
+   "text": "A stadium wave rolls at about 20 seats a second, and it usually goes clockwise.",
+   "source": "Study on the Mexican wave, arXiv, 2002",
+   "url": "https://www.arxiv.org/pdf/cond-mat/0210073"
+  },
+  {
+   "id": "F114",
+   "text": "It was not a runner but a language expert from France who came up with the marathon race in 1894.",
+   "source": "1896 Olympic marathon, Spiridon Louis 125th anniversary, World Athletics Heritage",
+   "url": "https://worldathletics.org/heritage/news/1896-olympic-marathon-spiridon-louis-125-anniversary-breal-cup"
+  },
+  {
+   "id": "F115",
+   "text": "The Wright brothers paid for their flying experiments with the money from their bicycle shop.",
+   "source": "Museum Icons: Wright Cycle Shop, The Henry Ford museum",
+   "url": "https://www.thehenryford.org/explore/blog/museum-icons-wright-cycle-shop/"
+  },
+  {
+   "id": "F116",
+   "text": "The Empire State Building lift takes under a minute, but people have raced up its stairs since 1978.",
+   "source": "Baruch College, City University of New York",
+   "url": "https://www.baruch.cuny.edu/nycdata/uniquely_nyc/esb-runup.htm"
+  },
+  {
+   "id": "F117",
+   "text": "In 1861 Edward Weston lost a bet, so he walked from Boston to Washington in about ten days, in winter.",
+   "source": "NPR",
+   "url": "https://www.npr.org/2014/04/03/297327865/in-the-1870s-and-80s-being-a-pedestrian-was-anything-but"
+  },
+  {
+   "id": "F118",
+   "text": "On Christmas Day 1965, a father tied two children's skis together for his daughters, an early step toward the snowboard.",
+   "source": "Smithsonian National Museum of American History, Sherman Poppen, snurfing his way into history",
+   "url": "https://www.americanhistory.si.edu/explore/stories/inventor-sherman-poppen-snurfing-his-way-history"
+  },
+  {
+   "id": "F119",
+   "text": "In a 2011 study, people who usually eat popcorn at the cinema ate about the same amount when it was a week old.",
+   "source": "USC Today, Habit makes bad food too easy to swallow",
+   "url": "https://today.usc.edu/habit-makes-bad-food-too-easy-to-swallow/"
+  },
+  {
+   "id": "F120",
+   "text": "Scientists left running wheels outdoors, and wild mice came to run in them, and even frogs and slugs turned up.",
+   "source": "Science News: Mice really do like to run in wheels",
+   "url": "https://www.sciencenews.org/blog/wild-things/mice-really-do-run-wheels"
+  },
+  {
+   "id": "F121",
+   "text": "The 1900 Olympics had a swimming race where you climbed over a row of boats, then swam under another.",
+   "source": "200 metres Obstacle Course, Olympedia",
+   "url": "https://www.olympedia.org/results/4433"
+  },
+  {
+   "id": "F122",
+   "text": "The Rarámuri in Mexico have a race where men kick a wooden ball ahead and chase it for hours, sometimes days.",
+   "source": "Mexico News Daily: Rarámuri running traditions",
+   "url": "https://mexiconewsdaily.com/culture/raramuri-running-traditions-indigenous-people-hold-onto-tradition"
+  },
+  {
+   "id": "F123",
+   "text": "In 1936 an Indian team showed kabaddi in Berlin for 40 minutes, and the crowd wanted two more matches.",
+   "source": "Olympics.com: How kabaddi went from local to global",
+   "url": "https://olympics.com/en/news/kabaddi-in-olympics-berlin-1936-exhibition-sport"
+  },
+  {
+   "id": "F124",
+   "text": "Ultimate frisbee has no referees, not even at the World Championships, so players call their own fouls.",
+   "source": "Ultimate, World Flying Disc Federation",
+   "url": "https://wfdf.sport/disciplines/ultimate/"
+  },
+  {
+   "id": "F125",
+   "text": "Scientists gave a dancing parrot's moves real names, and one is the Headbang with Lifted Foot.",
+   "source": "Harvard Gazette, July 2019",
+   "url": "https://news.harvard.edu/gazette/story/2019/07/study-of-snowball-the-cockatoo-suggests-humans-arent-the-only-ones-who-can-dance/"
+  },
+  {
+   "id": "F126",
+   "text": "The founders of National High Five Day once made up a whole story about who did it first.",
+   "source": "ESPN The Magazine, history of the high five",
+   "url": "https://www.espn.co.uk/espn/story/_/page/Mag15historyofthehighfive/who-invented-high-five"
+  },
+  {
+   "id": "F127",
+   "text": "Parkrun began in 2004 with 13 runners in a London park, and by 2024 it was in over 2,500 places.",
+   "source": "Parkrun celebrates 20th anniversary, AP on ABC News",
+   "url": "https://abcnews.go.com/Sports/wireStory/parkrun-celebrates-20th-anniversary-weekly-race-grows-13-114456097"
+  },
+  {
+   "id": "F128",
+   "text": "In 1894 a sponsor paid cyclist Annie Kopchovsky 100 dollars, and she changed her surname to Londonderry for her world trip.",
+   "source": "Annie Londonderry Barely Knew How to Ride a Bike When She Set Off Around the World, Atlas Obscura",
+   "url": "https://www.atlasobscura.com/articles/annie-kopchovsky-londonderry-cyclist"
+  },
+  {
+   "id": "F129",
+   "text": "A mountain railway in Switzerland has a stairway beside its track with 11,674 steps.",
+   "source": "Guinness World Records",
+   "url": "https://www.guinnessworldrecords.com/world-records/68979-longest-stairway"
+  },
+  {
+   "id": "F130",
+   "text": "In a 2007 study with stopwatches in 32 cities, people in Singapore walked the fastest.",
+   "source": "Christian Science Monitor",
+   "url": "https://www.csmonitor.com/2007/0529/p03s02-nbgn.html"
+  },
+  {
+   "id": "F131",
+   "text": "The Special Olympics grew from a summer camp for 34 children on one woman's farm in Maryland.",
+   "source": "Special Olympics, The beginning of a worldwide movement: Camp Shriver",
+   "url": "https://www.specialolympics.org/about/history/camp-shriver"
+  },
+  {
+   "id": "F132",
+   "text": "In a giant study of runners, when friends ran one extra kilometre, people ran about 300 metres more too.",
+   "source": "Nature Communications, Exercise contagion in a global social network",
+   "url": "https://www.nature.com/articles/ncomms14753"
+  },
+  {
+   "id": "F133",
+   "text": "In a study of theatre crowds, clapping slowed to half speed the moment everybody fell into one rhythm.",
+   "source": "Study on rhythmic applause, arXiv, 2000",
+   "url": "https://arxiv.org/pdf/cond-mat/0003001"
+  },
+  {
+   "id": "F134",
+   "text": "In 1900 two Dutch rowers picked a boy from the crowd to steer, won, and Olympic records still don't know his name.",
+   "source": "'Unknown Boy' may be the youngest ever Olympic champion, VOA",
+   "url": "https://www.voanews.com/a/unknown-boy-may-be-the-youngest-ever-olympic-champion-/7737669.html"
+  }
+ ]
+}

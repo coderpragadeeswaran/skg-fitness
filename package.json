@@ -1,0 +1,29 @@
+{
+  "name": "even",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Do the same workout as a friend, each your own way, and finish together.",
+  "scripts": {
+    "dev": "vite",
+    "server": "convex dev",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "convex": "1.52.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

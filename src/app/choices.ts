@@ -1,0 +1,93 @@
+/* Everything a person can switch in Settings, and the value the app starts with.
+   To change how the app looks on the first open, change only START. */
+
+export interface Option {
+  id: string;
+  name: string;
+}
+const EACH: Option = { id: 'each', name: 'Another one each time' };
+
+export const CHOICES = {
+  theme: [
+    { id: 'cinema', name: 'Last row' },
+    { id: 'lamp', name: 'Red lamp' },
+    { id: 'backpage', name: 'Back page' },
+    { id: 'lane', name: 'Bike lane' },
+    { id: 'sheet', name: 'Seven am' },
+    { id: 'court', name: 'Painted court' },
+    { id: 'stencil', name: 'Spray mark' },
+    { id: 'truck', name: 'Painted truck' },
+    { id: 'night', name: 'Night ride' },
+    { id: 'skg', name: 'Black and lime' },
+  ],
+  click: [
+    { id: 'slug', name: 'Pushed out' },
+    { id: 'buckle', name: 'Clicks shut' },
+    { id: 'key', name: 'Stays down' },
+    { id: 'door', name: 'The door opens' },
+  ],
+  change: [
+    { id: 'places', name: 'Taking places' },
+    { id: 'walk', name: 'Walk past them' },
+    { id: 'zero', name: 'Through the 0' },
+  ],
+  greats: [
+    EACH,
+    { id: 'spoken', name: 'At talking speed' },
+    { id: 'water', name: 'Written in water' },
+    { id: 'subtitle', name: 'Subtitle' },
+    { id: 'between', name: 'Between two lines' },
+    { id: 'daybreak', name: 'Light on the wall' },
+    { id: 'reply', name: 'Two bad days' },
+    { id: 'underdoor', name: 'Under the door' },
+    { id: 'overnight', name: 'Half tonight' },
+    { id: 'off', name: 'No quotes' },
+  ],
+  move: [
+    { id: 'numeral', name: 'Behind you both' },
+    { id: 'shadow', name: 'Two shadows' },
+    { id: 'tworooms', name: 'Two rooms' },
+  ],
+  load: [EACH, { id: 'steps', name: 'Two walks' }, { id: 'horizon', name: 'Sun up' }, { id: 'fog', name: 'Wipe it' }],
+  wall: [
+    { id: 'knock', name: 'Knock twice' },
+    { id: 'onesky', name: 'One long sky' },
+    { id: 'trail', name: 'Stand next to them' },
+  ],
+} satisfies Record<string, Option[]>;
+
+export type ChoiceKey = keyof typeof CHOICES;
+export type Choices = Record<ChoiceKey, string>;
+
+export const START: Choices = {
+  theme: 'cinema',
+  click: 'slug',
+  change: 'places',
+  greats: 'each',
+  move: 'numeral',
+  load: 'each',
+  wall: 'knock',
+};
+
+/** One of these on each visit. */
+export const LANDINGS = ['ridge', 'forest', 'gap', 'open', 'lane', 'cracks', 'reel'];
+export const FINISHES = ['behind', 'floor', 'horizon', 'twoplaces', 'contact'];
+
+/** How a person is drawn on the People page (src/pieces/person). Still to be chosen, so it is only this one line. */
+export const PERSON_VIEW = 'dots';
+
+/** 'each' gives the next one of the list on every call and remembers where it was. */
+export function turnOf(name: string, list: string[]): string {
+  let n = 0;
+  try {
+    n = Number(localStorage.getItem('even-turn-' + name) ?? Math.floor(Math.random() * list.length));
+    localStorage.setItem('even-turn-' + name, String(n + 1));
+  } catch {
+    n = Math.floor(Math.random() * list.length);
+  }
+  return list[n % list.length];
+}
+export function pick(key: ChoiceKey, value: string): string {
+  if (value !== 'each') return value;
+  return turnOf(key, CHOICES[key].map((o) => o.id).filter((id) => id !== 'each' && id !== 'off'));
+}

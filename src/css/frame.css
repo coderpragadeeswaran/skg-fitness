@@ -1,0 +1,32 @@
+/* The table the phone lies on. Only on wide windows. */
+.table {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(60% 80% at 50% 45%, #2a2926, #131312 70%);
+}
+.table-word {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font: 750 min(62vw, 118vh) / 0.8 'F-StickNoBills', sans-serif;
+  color: #24231f;
+  user-select: none;
+}
+.phone {
+  position: relative;
+  border-radius: 46px;
+  overflow: hidden;
+  background: #0e0e0f;
+  box-shadow: 0 0 0 1px #4a4944, 0 0 0 9px #0a0a0a, 0 0 0 10px #3a3935, 0 40px 90px rgb(0 0 0 / 0.55);
+}
+.phone iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
