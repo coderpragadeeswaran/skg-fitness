@@ -48,7 +48,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 | Folder | What |
 |---|---|
 | `src/pages` | One file for each page |
-| `src/ui` | Buttons, the bar, loading and the words of the greats |
+| `src/ui` | Buttons, the bar, how people are shown (`Crew.tsx`), loading and the words of the greats |
 | `src/app` | Saved choices, the week, the addresses, facts and quotes |
 | `src/workout` | Moves, timeline, clock, voice and beat |
 | `src/together` | Rooms and wall: `live.ts` over the internet, `local.ts` without a server |

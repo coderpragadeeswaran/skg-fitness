@@ -1,7 +1,7 @@
 /* React on one side, the photo screens on the other. This file hands over: size, theme, name, words and data. */
 import { App } from '../stage';
 import '../pieces';
-import { PERSON_VIEW, type Choices } from './choices';
+import { type Choices } from './choices';
 import { SAMPLES } from './people';
 import { useStore, daysAway } from './store';
 import { go, type PageName } from './nav';
@@ -9,7 +9,6 @@ import { go, type PageName } from './nav';
 /** The start-up: css of the themes, fingers, letters. Called once. */
 export function startStage() {
   App.measure();
-  App.state.person = PERSON_VIEW;
   App.data = { people: SAMPLES, posts: App.lines.posts, session: { time: '10' }, done: null, friend: SAMPLES[0].name };
   App.go = (page: PageName | 'home', o?: { from?: HTMLElement }) => go(page === 'home' ? 'today' : page, '', o?.from ?? null);
   App.onName = (name: string) => useStore.getState().setName(name);

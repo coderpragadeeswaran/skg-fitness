@@ -193,7 +193,6 @@ App.makeCtx = (root, who) => {
     },
     live: (el, opts) => App.livePhoto(el, opts || {}, ctx),
     fig: (canvas, opts) => App.figure(canvas, opts || {}, ctx),
-    person: (id, opts) => App.person(id, opts || {}, ctx),
     btn: (opts) => App.button(opts || {}, ctx),
     end() {
       if (!alive) return;
@@ -288,24 +287,6 @@ App.nextScene = (filter) => {
     /* storage is off */
   }
   return pick;
-};
-
-// ---------------------------------------------------------------- people
-/** A person drawn by the chosen person view. The one line that decides which view: PERSON_VIEW in src/app/choices.ts */
-App.person = (p, opts, ctx) => {
-  const size = opts.size || 'm';
-  const w = opts.w || { s: 48, m: 112, l: 240 }[size];
-  const o = { size, state: p.state || 'now', hidden: !!p.hidden, ...opts, w, h: opts.h || Math.round(w * (size === 's' ? 1 : 1.25)) };
-  const view = App.state.person;
-  App.useCss('person', view);
-  const el = App.version('person', view).render(p, o, ctx);
-  el.classList.add('v-person-' + view);
-  Object.assign(el.dataset, { person: p.id, size: o.size, state: o.state, hidden: o.hidden ? '1' : '' });
-  if (!el.getAttribute('aria-label')) {
-    el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', p.name);
-  }
-  return el;
 };
 
 // ---------------------------------------------------------------- buttons

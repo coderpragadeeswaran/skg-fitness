@@ -51,6 +51,11 @@ export const CHOICES = {
     { id: 'tworooms', name: 'Two rooms' },
   ],
   load: [EACH, { id: 'steps', name: 'Two walks' }, { id: 'horizon', name: 'Sun up' }, { id: 'fog', name: 'Wipe it' }],
+  person: [
+    { id: 'dots', name: 'Printed in dots' },
+    { id: 'side', name: 'Side by side' },
+    { id: 'sky', name: 'Their sky now' },
+  ],
   wall: [
     { id: 'knock', name: 'Knock twice' },
     { id: 'onesky', name: 'One long sky' },
@@ -68,15 +73,13 @@ export const START: Choices = {
   greats: 'each',
   move: 'numeral',
   load: 'each',
+  person: 'dots',
   wall: 'knock',
 };
 
 /** One of these on each visit. */
 export const LANDINGS = ['ridge', 'forest', 'gap', 'open', 'lane', 'cracks', 'reel'];
 export const FINISHES = ['behind', 'floor', 'horizon', 'twoplaces', 'contact'];
-
-/** How a person is drawn on the People page (src/pieces/person). Still to be chosen, so it is only this one line. */
-export const PERSON_VIEW = 'dots';
 
 /** 'each' gives the next one of the list on every call and remembers where it was. */
 export function turnOf(name: string, list: string[]): string {

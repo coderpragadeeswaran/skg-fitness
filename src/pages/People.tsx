@@ -2,8 +2,20 @@ import { App } from '../stage';
 import { withSample } from '../app/companion';
 import { go } from '../app/nav';
 import { SAMPLES } from '../app/people';
-import { useStore } from '../app/store';
-import { Big, Link, MainButton, PersonView, useLine } from '../ui/parts';
+import { today, useStore } from '../app/store';
+import { dayName, dayOf, daysBetween } from '../app/week';
+import { Crew } from '../ui/Crew';
+import { Big, MainButton, useLine } from '../ui/parts';
+
+const ago = (at: number) => {
+  const day = dayOf(new Date(at));
+  const n = daysBetween(day, today());
+  return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? `on ${dayName(day, today())}` : `${n} days ago`;
+};
+const goWith = (id: string) => {
+  withSample(id);
+  go('workout');
+};
 
 /** Everybody you can move with: your own friends first, then people who did it earlier. */
 export function People() {
@@ -17,46 +29,24 @@ export function People() {
         <MainButton text="Invite a friend" onPress={(from) => go('room', 'new', from)} />
       </header>
       {friends.length > 0 && (
-        <section className="part pad">
-          <Big as="h2" text="Your people" width={230} height={34} />
-          <ul className="roomies">
-            {friends.map((f) => (
-              <li key={f.id}>
-                <span className="d">{f.name}</span>
-                <Link onPress={() => go('room', 'new')}>Again?</Link>
-              </li>
-            ))}
-          </ul>
+        <section className="part">
+          <div className="pad">
+            <Big as="h2" text="Your people" width={230} height={34} />
+          </div>
+          <Crew
+            people={friends.map((f) => ({ id: f.id, name: f.name, at: f.at, line: `together ${ago(f.at)}`, call: 'Again?', onGo: () => go('room', 'new') }))}
+          />
         </section>
       )}
-      <section className="part pad">
-        <Big as="h2" text="Nobody free?" width={250} height={34} />
-        <p className="fine" style={{ marginTop: 4 }}>
-          Go with someone who did it earlier today. These four are samples, not real people.
-        </p>
-        <ul className="people">
-          {SAMPLES.map((p) => (
-            <li key={p.id} className="card">
-              <PersonView id={p.id} name={p.name} photo={p.photo} state={p.state} w={112} />
-              <div>
-                <p className="d">{p.name}</p>
-                <p>
-                  {p.city}, {p.earlier}
-                </p>
-                <p className="fine">{p.doing}</p>
-                <Link
-                  onPress={() => {
-                    withSample(p.id);
-                    go('workout');
-                  }}
-                >
-                  Go with {p.name}
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className="fine" style={{ marginTop: 14 }}>
+      <section className="part">
+        <div className="pad">
+          <Big as="h2" text="Nobody free?" width={250} height={34} />
+          <p className="fine" style={{ marginTop: 4 }}>
+            Go with someone who did it earlier today. These four are samples, not real people.
+          </p>
+        </div>
+        <Crew people={SAMPLES.map((p) => ({ id: p.id, name: p.name, sample: p, line: `${p.earlier}, ${p.doing}`, call: `Go with ${p.name}`, onGo: () => goWith(p.id) }))} />
+        <p className="fine pad" style={{ marginTop: 14 }}>
           They see a figure that moves. Never your face, never your room.
         </p>
       </section>

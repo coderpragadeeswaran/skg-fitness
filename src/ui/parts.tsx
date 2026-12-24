@@ -38,21 +38,6 @@ export function MainButton({ text, onPress, small, carry }: { text: string; onPr
   return <div ref={box} className={small ? '' : 'main-btn'} />;
 }
 
-/** Somebody, drawn the way it is chosen in src/app/choices.ts. Never a real picture of a user. */
-export function PersonView({ id, name, photo, w = 112, state = 'now' }: { id: string; name: string; photo: string; w?: number; state?: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const theme = useStore((s) => s.choices.theme);
-  useLayoutEffect(() => {
-    const ctx = App.makeCtx(box.current, 'person');
-    box.current!.append(ctx.person({ id, name, photo, state }, { size: w < 70 ? 's' : 'm', w }));
-    return () => {
-      ctx.end();
-      box.current?.replaceChildren();
-    };
-  }, [id, name, photo, w, state, theme]);
-  return <div ref={box} style={{ flex: 'none' }} />;
-}
-
 /** Underlined words that do something. */
 export const Link = ({ children, onPress }: { children: ReactNode; onPress: () => void }) => (
   <button type="button" className="lnk" onClick={onPress}>

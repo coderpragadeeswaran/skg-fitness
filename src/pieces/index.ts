@@ -35,4 +35,3 @@ import './greats/overnight';
 import './wall/knock';
 import './wall/onesky';
 import './wall/trail';
-import './person/dots';

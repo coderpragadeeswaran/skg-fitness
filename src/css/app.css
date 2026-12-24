@@ -76,10 +76,6 @@ section + section.part, .part { margin-top: 34px; }
 .fact .d { font-size: calc(var(--k) * 25px); line-height: calc(var(--d-lh) + 0.14); text-wrap: balance; margin: 8px 0 10px; }
 
 /* ------------------------------------------------ people */
-.people li { position: relative; display: flex; gap: 16px; align-items: center; padding: 14px 0; }
-.people li > div:last-child { flex: 1; min-width: 0; }
-.people .d { font-size: calc(var(--k) * 38px); line-height: 0.95; }
-.people .lnk { margin-top: 2px; }
 .roomies li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; }
 .roomies .d { font-size: calc(var(--k) * 34px); line-height: 1; }
 .link-box { display: flex; align-items: center; min-height: 52px; padding: 0 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -147,7 +143,6 @@ section + section.part, .part { margin-top: 34px; }
 [data-theme='skg'] .card { padding: 18px; border-radius: 18px; background: linear-gradient(#151f16, #0e1410); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09); }
 [data-theme='skg'] .pad.card { margin-left: 16px; margin-right: 16px; }
 [data-theme='skg'] .pad .pad.card, [data-theme='skg'] .pad .card { margin-left: 0; margin-right: 0; }
-[data-theme='skg'] .people { display: grid; gap: 12px; }
 
 @media (max-height: 700px) {
   .time, .time button { height: 82px; }

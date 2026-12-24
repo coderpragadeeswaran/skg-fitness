@@ -9,7 +9,8 @@ import { trial } from '../app/trial';
 import { dayName } from '../app/week';
 import { Hero, sceneNow } from '../ui/Hero';
 import { showGreat } from '../ui/Over';
-import { Big, Link, MainButton, PersonView, Toggle, useLine } from '../ui/parts';
+import { PersonView } from '../ui/Crew';
+import { Big, Link, MainButton, Toggle, useLine } from '../ui/parts';
 import type { Minutes } from '../workout/plan';
 
 const TIMES: Minutes[] = [10, 6, 3];
@@ -98,10 +99,11 @@ function Start() {
 /** Who moves beside you. */
 function Beside() {
   const beside = useCompanion((s) => s.beside);
-  const person = SAMPLES.find((s) => s.name === beside?.name) ?? SAMPLES[0];
+  const friends = useStore((s) => s.friends);
+  const sample = SAMPLES.find((s) => s.name === beside?.name);
   return (
     <div className="with">
-      {beside && <PersonView id={person.id} name={person.name} photo={person.photo} state={beside.note === 'right now' ? 'now' : 'earlier'} w={60} />}
+      {beside && <PersonView name={beside.name} sample={sample} at={friends.find((f) => f.name === beside.name)?.at} />}
       <div>
         <b>{beside ? `with ${beside.name}` : 'Just you today'}</b>
         <span className="fine">{beside ? beside.note : 'You and a beat. Also good'}</span>

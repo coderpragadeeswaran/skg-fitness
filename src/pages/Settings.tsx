@@ -44,6 +44,9 @@ export function Settings() {
       </Choice>
       <Choice title="Page change" name="change" hint="You see it every time you change the page." />
       <Choice title="Workout screen" name="move" hint="You see it in the next workout." />
+      <Choice title="People" name="person">
+        <Link onPress={() => go('people')}>See them</Link>
+      </Choice>
       <Choice title="The wall" name="wall">
         <Link onPress={() => go('wall')}>Open the wall</Link>
       </Choice>

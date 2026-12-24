@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import './css/base.css';
 import './css/app.css';
+import './css/people.css';
 import { App as Stage, applyLook, lettersReady, startStage } from './app/bridge';
 import { useNav, type PageName, type Place } from './app/nav';
 import { useStore } from './app/store';
