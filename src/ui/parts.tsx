@@ -1,18 +1,23 @@
 /* Small parts that every page uses. */
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { App } from '../stage';
+import { useSize } from '../app/screen';
 import { useStore } from '../app/store';
 
+const WIDER = 1.5; // big letters on a wide window
 /** Big letters, as large as the width allows. A line break in the text is a new line. */
 export function Big({ text, width, height, as: Tag = 'h1' }: { text: string; width?: number; height: number; as?: 'h1' | 'h2' | 'p' }) {
   const el = useRef<HTMLHeadingElement>(null);
   const theme = useStore((s) => s.choices.theme);
+  const size = useSize((s) => s.size);
   useLayoutEffect(() => {
     const node = el.current!;
-    const fit = () => App.fit(node, width ?? node.parentElement!.clientWidth - 40, height);
+    const k = App.device === 'laptop' ? WIDER : 1;
+    const all = k > 1 ? node.parentElement!.clientWidth * 0.56 : node.parentElement!.clientWidth - 40;
+    const fit = () => App.fit(node, width ? width * k : all, height * k);
     fit();
     return App.listen('fonts', fit);
-  }, [text, width, height, theme]);
+  }, [text, width, height, theme, size]);
   return (
     <Tag ref={el} className="d big" style={{ whiteSpace: 'pre' }}>
       {text}

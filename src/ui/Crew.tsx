@@ -6,6 +6,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { App } from '../stage';
 import { SAMPLES, type Face, type Sample } from '../app/people';
+import { useSize } from '../app/screen';
 import { useStore } from '../app/store';
 import { MainButton } from './parts';
 
@@ -19,12 +20,16 @@ const colourOf = (id: string) => {
   return n % COLOURS;
 };
 const colour = (id: string) => `var(--c${colourOf(id)})`;
+/** Twice the size on a wide window, where two of them stand next to each other. */
+const scale = () => (App.device === 'laptop' ? Math.min(2.1, App.W / 660) : 1);
 /** As large as the room allows, measured in the letters of the theme, so a name always stays on one line. */
 function nameSize(name: string, most: number, room: number): CSSProperties {
   const css = getComputedStyle(document.documentElement);
   const pen = document.createElement('canvas').getContext('2d')!;
   pen.font = `${css.getPropertyValue('--d-w')} 100px ${css.getPropertyValue('--d')}`;
   const wide = pen.measureText(name).width; // at 100 px
+  most *= scale();
+  room *= scale();
   return { fontSize: Math.min(most * Number(css.getPropertyValue('--k')), (room / wide) * 100) + 'px' };
 }
 
@@ -32,6 +37,7 @@ function nameSize(name: string, most: number, room: number): CSSProperties {
 export function Crew({ people }: { people: Face[] }) {
   const way = useStore((s) => s.choices.person);
   useStore((s) => s.choices.theme); // other letters, other sizes
+  useSize();
   if (way === 'side') return <Slices people={people} />;
   return (
     <ul className={'bands ' + way}>
@@ -65,9 +71,9 @@ export function PersonView({ name, sample, at }: { name: string; sample?: Sample
 function DotBand({ id, name, sample, line, call, onGo, left, tall }: Face & { left: boolean; tall: boolean }) {
   return (
     <button type="button" className={'person-band' + (left ? ' left' : '') + (tall ? ' tall' : '')} style={{ background: colour(id) }} onClick={onGo}>
-      {sample ? <img className={'print ' + id} src={file(id)} alt="" /> : <DotLetter name={name} w={150} h={160} cell={5} />}
+      {sample ? <img className={'print ' + id} src={file(id)} alt="" /> : <DotLetter name={name} w={Math.round(150 * scale())} h={App.device === 'laptop' ? 300 : 160} cell={5 * scale()} />}
       <span className="who">
-        <span className="d" style={nameSize(name, tall ? 100 : 72, tall ? 192 : 180)}>
+        <span className="d" style={nameSize(name, tall ? 100 : 72, App.device === 'laptop' ? 145 : tall ? 192 : 180)}>
           {name}
         </span>
         <span>{line}</span>
@@ -114,14 +120,17 @@ function DotLetter({ name, w, h, cell }: { name: string; w: number; h: number; c
 }
 
 // ------------------------------------------------------------ side by side
-const TALL = 400; // height of the slices
+/** Height of the slices. */
+const tall = () => (App.device === 'laptop' ? Math.max(400, App.H - 270) : 400);
 
 /** The photo stands still behind its slice, so it does not move when the slice opens. */
 function Slice({ sample, h, w }: { sample: Sample; h: number; w?: number }) {
   const { id, x, y, zoom } = sample.photo;
   const p = App.photos[id];
-  const high = h * zoom;
-  const wide = (high * p.w) / p.h;
+  // on a wide window an open slice is broad, the photo has to fill it on both sides of the person
+  const open = App.device === 'laptop' && !w ? App.W / 3 + 110 : 0;
+  const wide = Math.max((h * zoom * p.w) / p.h, open / 2 / Math.min(x, 1 - x));
+  const high = (wide * p.h) / p.w;
   const box = w ?? h;
   const top = Math.max(box - high, Math.min(0, box / 2 - y * high));
   return <img src={App.img(id)} alt="" style={{ height: high, width: wide, top, left: `calc(50% - ${(x * wide).toFixed(1)}px)` }} />;
@@ -130,14 +139,16 @@ function Slice({ sample, h, w }: { sample: Sample; h: number; w?: number }) {
 function Slices({ people }: { people: Face[] }) {
   const [open, setOpen] = useState('');
   const one = people.find((p) => p.id === open);
+  const photos = people.some((p) => p.sample);
+  const low = App.device === 'laptop' ? 300 : 220; // without photos
   return (
-    <div className="side-by-side">
-      <ul className="slices" style={{ height: people.some((p) => p.sample) ? TALL : 220 }}>
+    <div className={'side-by-side' + (photos ? ' photos' : '')}>
+      <ul className="slices" style={{ height: photos ? tall() : low }}>
         {people.map((p) => (
           <li key={p.id} className={p.id === open ? 'open' : ''}>
             <button type="button" aria-pressed={p.id === open} aria-label={p.name} style={{ background: colour(p.id) }} onClick={() => setOpen(p.id === open ? '' : p.id)}>
-              {p.sample ? <Slice sample={p.sample} h={TALL} /> : null}
-              <span className={'d' + (p.sample ? '' : ' along')} style={p.sample ? undefined : nameSize(p.name, 74, 185)}>
+              {p.sample ? <Slice sample={p.sample} h={tall()} /> : null}
+              <span className={'d' + (p.sample ? '' : ' along')} style={p.sample ? undefined : nameSize(p.name, 74, App.device === 'laptop' ? 130 : 185)}>
                 {p.name}
               </span>
             </button>
@@ -185,7 +196,7 @@ function SkyBand({ name, sample, line, call, at, onGo }: Face) {
   return (
     <button type="button" className={'person-band ' + sky.ink} style={{ backgroundImage: `url(${file('sky-' + sky.id)})` }} onClick={onGo}>
       <span className="who">
-        <span className="d" style={nameSize(name, 88, 195)}>
+        <span className="d" style={nameSize(name, 88, App.device === 'laptop' ? 170 : 195)}>
           {name}
         </span>
         <span>{sample ? `${sample.city}, ${line}` : 'the sky when you two moved'}</span>

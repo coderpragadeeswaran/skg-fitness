@@ -47,7 +47,7 @@ export function People() {
         </div>
         <Crew people={SAMPLES.map((p) => ({ id: p.id, name: p.name, sample: p, line: `${p.earlier}, ${p.doing}`, call: `Go with ${p.name}`, onGo: () => goWith(p.id) }))} />
         <p className="fine pad" style={{ marginTop: 14 }}>
-          They see a figure that moves. Never your face, never your room.
+          When you move together, friends see a drawn figure. Nobody sees you or your room.
         </p>
       </section>
       <div className="end" />

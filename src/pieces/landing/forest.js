@@ -13,7 +13,7 @@ ${P} .mist{position:absolute;left:-60%;right:-60%;pointer-events:none;background
       const wood = ctx.el('<div class="wood"><div class="pic"></div><p class="d big"></p></div>'), big = wood.lastElementChild, mist = [ctx.el('<div class="mist"></div>'), ctx.el('<div class="mist"></div>')];
       page.pic.append(wood, ...mist);
       const live = ctx.live(wood.firstChild, { photo: 'forest1', pos: phone ? [.5, .52] : [.5, .42], zoom: 1, drift: 'none', depth: 0, hand: false });
-      const box = phone ? { y: .1, h: .43 } : { y: .06, h: .56 }, b = App.kit.big(ctx, big, K.line([['{me},\nyou in?', 'You\nin?'], ['Out here,\n{me}', 'Out\nhere'], ['Come on,\n{me}', 'Come\non']]), W * (phone ? .8 : .7), H * box.h);
+      const box = phone ? { y: .1, h: .43 } : { y: .15, h: .46 }, b = App.kit.big(ctx, big, K.line([['{me},\nyou in?', 'You\nin?'], ['Out here,\n{me}', 'Out\nhere'], ['Come on,\n{me}', 'Come\non']]), W * (phone ? .8 : .7), H * box.h);
       Object.assign(big.style, { left: (W - b.width) / 2 + 'px', top: H * box.y + (H * box.h - b.height) / 2 + 'px', textAlign: 'center', color: '#8A5B40' });
       Object.assign(mist[0].style, { top: H * .1 + 'px', height: H * .34 + 'px' }); Object.assign(mist[1].style, { top: H * .3 + 'px', height: H * .3 + 'px' });
       let aim = 0, at = ctx.reduced ? 0 : -.35, hold = 0;

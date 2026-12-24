@@ -11,7 +11,7 @@ ${P} .top b{font-size:18px}${P} .top span{transition:opacity 500ms}${P} .used .t
 ${P} .low{position:absolute;z-index:5;left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:none}${P} .low button{pointer-events:auto}
 ${P} .sub{font-size:calc(var(--t-s)*1.14);line-height:1.34;margin-bottom:18px;max-width:24em;text-wrap:pretty}
 ${P} .big{position:absolute;margin:0;white-space:nowrap}
-@media(min-width:800px){${P} .top{left:40px;right:40px;top:22px}${P} .low{left:40px;right:40px;bottom:36px;display:flex;align-items:center;gap:30px}${P} .sub{order:2;margin:0;max-width:27em}${P} .low .btn{min-width:240px}
+@media(min-width:800px){${P} .top{left:40px;right:40px;top:22px}${P} .low{left:40px;right:40px;bottom:36px;display:flex;align-items:center;gap:30px}${P} .sub{order:2;margin:0;max-width:27em}${P} .low .btn{min-width:240px;max-width:380px}
 ${P} .dusk{height:38%}}
 @media(max-height:620px){${P} .sub{margin-bottom:12px;line-height:1.26}${P} .low{bottom:calc(16px + env(safe-area-inset-bottom))}}${more || ''}`,
   /** One of the lines, with the name when we know it. list: [[with name, without], ...] */

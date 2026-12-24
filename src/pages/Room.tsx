@@ -67,7 +67,7 @@ export function Room({ arg }: { arg: string }) {
   };
 
   return (
-    <div className="one" style={{ overflow: 'auto' }}>
+    <div className="one room" style={{ overflow: 'auto' }}>
       <div className="row">
         <Link onPress={leave}>Back</Link>
         <span className="fine">{together.live ? '' : 'Test room, two windows'}</span>

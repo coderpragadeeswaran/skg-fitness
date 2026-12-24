@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from
 import './css/base.css';
 import './css/app.css';
 import './css/people.css';
+import './css/wide.css';
 import { App as Stage, applyLook, lettersReady, startStage } from './app/bridge';
 import { useNav, type PageName, type Place } from './app/nav';
 import { useStore } from './app/store';
@@ -51,9 +52,6 @@ export function App() {
   useEffect(() => {
     void lettersReady().then(() => setReady(true));
     showLoad(useStore.getState().choices.load);
-    const again = () => Stage.measure();
-    window.addEventListener('resize', again);
-    return () => window.removeEventListener('resize', again);
   }, []);
   return (
     <div id="app">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { App } from '../stage';
 import { CHOICES, type ChoiceKey } from '../app/choices';
+import { canBeWide, reopen } from '../app/screen';
 import { go } from '../app/nav';
 import { useStore } from '../app/store';
 import { showGreat, showLoad } from '../ui/Over';
@@ -39,6 +40,7 @@ export function Settings() {
         </div>
       </section>
 
+      {canBeWide() && <Choice title="On a laptop" name="screen" hint="The app opens again in the other size." after={reopen} />}
       <Choice title="Button press" name="click">
         <MainButton small text="Try it" onPress={() => {}} />
       </Choice>
@@ -85,14 +87,14 @@ export function Settings() {
   );
 }
 
-function Choice({ title, name, hint, children }: { title: string; name: ChoiceKey; hint?: string; children?: React.ReactNode }) {
+function Choice({ title, name, hint, after, children }: { title: string; name: ChoiceKey; hint?: string; after?: () => void; children?: React.ReactNode }) {
   const { choices, choose } = useStore();
   return (
     <section className="pad part set">
       <h2 className="d">{title}</h2>
       <div className="opts" role="radiogroup" aria-label={title}>
         {CHOICES[name].map((o) => (
-          <button key={o.id} type="button" role="radio" aria-checked={choices[name] === o.id} className="opt" onClick={() => choose(name, o.id)}>
+          <button key={o.id} type="button" role="radio" aria-checked={choices[name] === o.id} className="opt" onClick={() => (choose(name, o.id), after?.())}>
             <i />
             {o.name}
           </button>

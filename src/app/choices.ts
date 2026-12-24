@@ -22,6 +22,10 @@ export const CHOICES = {
     { id: 'night', name: 'Night ride' },
     { id: 'skg', name: 'Black and lime' },
   ],
+  screen: [
+    { id: 'phone', name: 'Like on a phone' },
+    { id: 'wide', name: 'The whole window' },
+  ],
   click: [
     { id: 'slug', name: 'Pushed out' },
     { id: 'buckle', name: 'Clicks shut' },
@@ -68,6 +72,7 @@ export type Choices = Record<ChoiceKey, string>;
 
 export const START: Choices = {
   theme: 'cinema',
+  screen: 'phone',
   click: 'slug',
   change: 'places',
   greats: 'each',

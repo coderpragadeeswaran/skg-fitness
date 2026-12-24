@@ -11,7 +11,7 @@ const BASE = import.meta.env.BASE_URL;
 export const App = {
   W: 390, // size of the screen, set by measure()
   H: 780,
-  device: 'phone', // the app is always a phone screen (see LaptopFrame.tsx)
+  device: 'phone', // or 'laptop' when the app fills a wide window (src/app/screen.ts)
   me: '', // the name of the user, '' until we know it
   T: null, // the theme in use
   joined: false,
@@ -111,10 +111,11 @@ App.fit = (el, width, maxHeight) => {
   return size;
 };
 
-App.measure = () => {
+App.measure = (wide) => {
   App.W = window.innerWidth;
   App.H = window.innerHeight;
-  html.dataset.device = 'phone';
+  App.device = wide ? 'laptop' : 'phone';
+  html.dataset.device = App.device;
 };
 
 // ---------------------------------------------------------------- ctx: what a piece gets

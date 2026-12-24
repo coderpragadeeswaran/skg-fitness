@@ -52,7 +52,7 @@ export function OneMove() {
     then();
   };
   return (
-    <div className="one">
+    <div className="one move">
       <Link onPress={() => (finished || round ? count(() => go('today')) : go('today'))}>Back</Link>
       <Big text={finished ? 'That counts' : move.name} height={62} />
       <p style={{ minHeight: 44, marginTop: 6 }}>{finished ? 'Five is more than zero. Five more, or enough?' : move.help}</p>
