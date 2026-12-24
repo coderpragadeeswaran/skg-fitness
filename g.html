@@ -1,5 +1,10 @@
-<!doctype html><meta charset=utf-8><style>body{margin:0;background:#444;overflow:hidden}#z{transform-origin:0 0;display:flex;gap:8px;flex-wrap:wrap}figure{margin:0;color:#fff;font:22px sans-serif}iframe{width:390px;height:812px;border:0;display:block}</style><div id=z></div><script>
-// ?z=0.55&common=load=off&hash=/today&v=theme=cinema|theme=lamp
-const q=new URLSearchParams(location.search),s=+q.get('z')||.5;z.style.transform=`scale(${s})`;z.style.width=innerWidth/s+'px';
-z.innerHTML=q.get('v').split('|').map(v=>`<figure>${v}<iframe src="index.html?phone&${q.get('common')||''}&${v.replace(/~.*/,'')}#${v.includes('~')?v.split('~')[1]:q.get('hash')||'/today'}"></iframe></figure>`).join('')
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#444;overflow:hidden}#z{transform-origin:0 0;display:flex;gap:8px;flex-wrap:wrap}figure{margin:0;color:#fff;font:22px sans-serif}iframe{width:390px;height:812px;border:0;display:block}pre{font:20px monospace;margin:0;white-space:pre-wrap;width:390px;color:#ff8}</style><div id=z></div><script>
+// ?z=0.55&common=load=off&hash=/today&v=theme=cinema|theme=lamp   &js=expression&t=ms
+const q=new URLSearchParams(location.search),s=+q.get('z')||.5,Z=document.getElementById('z');Z.style.transform=`scale(${s})`;Z.style.width=innerWidth/s+'px';
+Z.innerHTML=q.get('v').split('|').map(v=>`<figure>${v}<iframe></iframe><pre></pre></figure>`).join('');
+q.get('v').split('|').forEach((v,i)=>{const f=Z.children[i].querySelector('iframe'),p=Z.children[i].querySelector('pre'),say=(...a)=>p.append(a.map(x=>x&&x.message?x.message+' '+(x.stack||'').split('\n')[1]:String(x)).join(' ').slice(0,300)+'\n');
+f.src=`index.html?phone&${q.get('common')||''}&${v.replace(/~.*/,'')}#${v.includes('~')?v.split('~')[1]:q.get('hash')||'/today'}`;
+const hook=()=>{const w=f.contentWindow;if(!w||w.__h||w.location.href=='about:blank')return;w.__h=1;w.addEventListener('error',e=>say('E',e.message,e.filename?.slice(-20),e.lineno));w.addEventListener('unhandledrejection',e=>say('R',e.reason));w.console.error=say;};
+const t=setInterval(hook,1);setTimeout(()=>clearInterval(t),3000);f.addEventListener('load',hook);
+if(q.get('js'))setTimeout(async()=>{try{say('=',await f.contentWindow.eval(q.get('js')))}catch(e){say(e)}},+q.get('t')||4000)});
 </script>
