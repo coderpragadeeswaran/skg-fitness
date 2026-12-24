@@ -9,7 +9,7 @@ ${P} .glow{position:absolute;inset:0;background:radial-gradient(90% 46% at 44% 2
     mount(ctx) {
       const { W, H } = ctx, phone = ctx.device === 'phone', page = K.page(ctx, { hint: 'Pull it up', top: 'dark', line: K.sub(), go: () => rise(-H * .5, 520).then(() => 0) });
       const s = { id: 'ridge1', photo: 'ridge1', fx: 'none', phone: { pos: [.46, .5], zoom: 1, tone: 'dark', text: {}, small: { x: 0, y: .8, w: 1 } }, laptop: { pos: [.5, .25], zoom: 1, tone: 'dark', text: {}, small: { x: 0, y: .8, w: 1 } } };
-      const pic = App.kit.picture(ctx, page.pic, s, K.line([['Up for it,\n{me}?', 'Up\nfor it?'], ['Morning,\n{me}', 'Good\nmorning'], ['10 min,\n{me}?', '10 min?']]), { box: phone ? { x: .05, y: .055, w: .9, h: .19, at: 'bottom', align: 'center' } : { x: .05, y: .12, w: .9, h: .42, at: 'bottom', align: 'center' }, W, H, flat: true, drift: 'in' });
+      const pic = App.kit.picture(ctx, page.pic, s, K.line([['Up for it,\n{me}?', 'Up\nfor it?'], ...(new Date().getHours() < 11 ? [['Morning,\n{me}', 'Good\nmorning']] : []), ['10 min,\n{me}?', '10 min?']]), { box: phone ? { x: .05, y: .055, w: .9, h: .19, at: 'bottom', align: 'center' } : { x: .05, y: .12, w: .9, h: .42, at: 'bottom', align: 'center' }, W, H, flat: true, drift: 'in' });
       const big = pic.big, glow = ctx.el('<div class="glow"></div>');
       big.style.color = '#7A3208';
       page.pic.append(glow);
