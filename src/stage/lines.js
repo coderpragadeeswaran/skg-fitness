@@ -187,8 +187,8 @@ import { App } from './app';
 
   /* ---------- people ---------- */
   'people.title': {
-    n: ["{me}, look who’s on", "Your people, {me}", "With who today, {me}?"],
-    f: ["Look who’s on", "Your people", "With who today?"] },
+    n: ["Your people, {me}", "With who today, {me}?"],
+    f: ["Your people", "With who today?"] },
   'people.hidden': same("Photos open when you both say yes", "No photo until you both say yes", "You both say yes, then you see a photo"),
   'people.see': same("They see a moving figure, not you", "This is all they see. No face, no room", "Others see a figure that moves like you"),
 

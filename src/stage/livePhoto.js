@@ -115,7 +115,11 @@ function hover(live, words, info, ctx) {
     if (!cut || !shape || crowd) return false;
     const r = cut.getBoundingClientRect();
     if (!within(r, x, y)) return false;
-    return shape.getImageData(((x - r.left) / r.width) * 48, ((y - r.top) / r.height) * 48, 1, 1).data[3] > 90;
+    try {
+      return shape.getImageData(((x - r.left) / r.width) * 48, ((y - r.top) / r.height) * 48, 1, 1).data[3] > 90;
+    } catch {
+      return true; // pictures from another address may not be read: the frame around the person is good enough
+    }
   };
   const set = (next) => {
     if (next === mode) return;

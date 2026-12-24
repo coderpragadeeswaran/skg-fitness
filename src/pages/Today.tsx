@@ -41,7 +41,7 @@ export function Today() {
   return (
     <div className="today">
       <Hero scene={scene} words={words} />
-      <div className="pad" style={{ paddingTop: 'max(300px, 51.5vh)', position: 'relative' }}>
+      <div className="pad under">
         <p className="hello">{hello}</p>
         {done ? <After /> : <Start />}
         <Week done={done} />
@@ -104,7 +104,7 @@ function Beside() {
       {beside && <PersonView id={person.id} name={person.name} photo={person.photo} state={beside.note === 'right now' ? 'now' : 'earlier'} w={60} />}
       <div>
         <b>{beside ? `with ${beside.name}` : 'Just you today'}</b>
-        <span className="fine">{beside ? beside.note : 'You and a song. Also good'}</span>
+        <span className="fine">{beside ? beside.note : 'You and a beat. Also good'}</span>
       </div>
       <Link onPress={() => (beside ? alone() : withSample())}>{beside ? 'Go alone' : `With ${SAMPLES[0].name}`}</Link>
     </div>

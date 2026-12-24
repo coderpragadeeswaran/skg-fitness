@@ -29,14 +29,18 @@ export function You() {
         </div>
       </header>
       <section className="pad part card" style={{ marginTop: 14 }}>
-        <div className="sum">
-          <span className="d" dangerouslySetInnerHTML={{ __html: App.digits(week) }} />
-          <p>
-            minutes
-            <br />
-            in seven days
-          </p>
-        </div>
+        {week > 0 ? (
+          <div className="sum">
+            <span className="d" dangerouslySetInnerHTML={{ __html: App.digits(week) }} />
+            <p>
+              minutes
+              <br />
+              in seven days
+            </p>
+          </div>
+        ) : (
+          <Big as="h2" text={log.length ? 'New week' : 'Day one'} height={110} /> // never a big zero
+        )}
       </section>
       {grown && (
         <section className="pad part card then">

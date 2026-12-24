@@ -156,7 +156,7 @@ function finish(s: Session, from: Date) {
     friend: beside?.name ?? '',
     friendCity: sample?.city ?? '',
     friendDid: room ? 'there' : (beside?.note ?? ''),
-    withWhom: beside ? `with ${beside.name}${room ? '' : `, ${beside.note}`}` : 'just me and a song',
+    withWhom: beside ? `with ${beside.name}${room ? '' : `, ${beside.note}`}` : 'just me and a beat',
   };
   if (beside) App.data.friend = beside.name;
 }
