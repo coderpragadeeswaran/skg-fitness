@@ -18,7 +18,7 @@ const useOver = create<{ layer: Layer; next: Layer }>(() => ({ layer: null, next
 let count = 0;
 const show = (kind: 'load' | 'greats', id: string, great?: Great) => useOver.setState({ layer: { kind, id, great, n: ++count } });
 
-export const showLoad = (id?: string) => show('load', id && id !== 'each' ? id : pick('load', 'each'));
+export const showLoad = (id?: string) => id !== 'off' && show('load', id && id !== 'each' ? id : pick('load', 'each'));
 
 /** After days away a line about coming back, else one for the morning. The next one on every day. */
 function greatOfTheDay(): Great {
@@ -31,7 +31,10 @@ export function showGreat(id?: string) {
   const choice = id ?? useStore.getState().choices.greats;
   if (choice === 'off') return;
   useStore.getState().set({ greatDay: today() });
-  show('greats', pick('greats', choice), greatOfTheDay());
+  let picture = pick('greats', choice);
+  // "Two bad days" speaks about the last days, so it only comes by itself after some time away
+  if (choice === 'each' && picture === 'reply' && daysAway(useStore.getState().log) < 3) picture = pick('greats', 'each');
+  show('greats', picture, greatOfTheDay());
 }
 
 export function Over() {

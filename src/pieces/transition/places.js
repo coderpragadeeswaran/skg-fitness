@@ -17,6 +17,8 @@ import { App } from '../../stage/app';
         if (things.length > 26) return;
         const r = seen(k);
         if (!r) continue;
+        if (k.matches('.card.off,.jamb')) continue;        // the wall keeps the next photo ready behind the edge
+        if (k.matches('section.card')) { things.push({ el: k, r }); continue; }
         const name = key(k), inline = getComputedStyle(k).display === 'inline';
         if (name && !stay[name] && !inline) stay[name] = { el: k, r };
         else if (deep < 7 && k.querySelector('[data-person],[data-carry="time"],.btn')) look(k, deep + 1);

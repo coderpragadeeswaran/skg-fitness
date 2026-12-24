@@ -1,6 +1,8 @@
 /* Everything a person can switch in Settings, and the value the app starts with.
    To change how the app looks on the first open, change only START. */
 
+import { trial } from './trial';
+
 export interface Option {
   id: string;
   name: string;
@@ -78,6 +80,8 @@ export const PERSON_VIEW = 'dots';
 
 /** 'each' gives the next one of the list on every call and remembers where it was. */
 export function turnOf(name: string, list: string[]): string {
+  const asked = trial(name);
+  if (asked && list.includes(asked)) return asked;
   let n = 0;
   try {
     n = Number(localStorage.getItem('even-turn-' + name) ?? Math.floor(Math.random() * list.length));

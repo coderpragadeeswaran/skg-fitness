@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { go, useNav, ALONE, type PageName } from '../app/nav';
 
 const PLACES: { page: PageName; name: string; icon: string }[] = [
@@ -10,7 +11,9 @@ const PLACES: { page: PageName; name: string; icon: string }[] = [
 /** Where you are is the big word. The round button starts a workout from everywhere. */
 export function Bar() {
   const page = useNav((s) => s.page);
-  const here = page === 'settings' ? 'you' : page;
+  const last = useRef<PageName>('today'); // while the bar slides away it keeps its look
+  if (!ALONE.includes(page)) last.current = page === 'settings' ? 'you' : page;
+  const here = last.current;
   return (
     <nav id="bar" className={ALONE.includes(page) ? 'away' : ''} aria-label="Pages">
       <div className="bar">
@@ -26,7 +29,7 @@ export function Bar() {
             </button>
           ))}
         </div>
-        {page !== 'today' && (
+        {here !== 'today' && (
           <button type="button" className="go-now" data-main onClick={(e) => go('workout', '', e.currentTarget)}>
             Go
           </button>

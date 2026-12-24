@@ -8,7 +8,7 @@ import { speak } from '../workout/sound';
 import { Big, Link, MainButton, useAwake } from '../ui/parts';
 
 const TIMES = 5;
-const TURN: Family[] = ['legs', 'push', 'reach'];
+const TURN: Family[] = ['legs', 'reach'];
 
 /** For days when ten minutes are too much: one move, five times, in one go. */
 export function OneMove() {

@@ -70,7 +70,7 @@ export function Room({ arg }: { arg: string }) {
     <div className="one" style={{ overflow: 'auto' }}>
       <div className="row">
         <Link onPress={leave}>Back</Link>
-        <span className="small">{together.live ? '' : 'Test room: works in two windows of this browser'}</span>
+        <span className="fine">{together.live ? '' : 'Test room: works in two windows of this browser'}</span>
       </div>
       {room === null ? (
         <>
@@ -88,7 +88,7 @@ export function Room({ arg }: { arg: string }) {
             {room?.people.map((p) => (
               <li key={p.id}>
                 <span className="d">{p.me ? name || 'You' : p.name}</span>
-                <span className="small">{p.here ? (p.me ? 'you' : 'ready') : 'away for a moment'}</span>
+                <span className="fine">{p.here ? (p.me ? 'you' : 'ready') : 'away for a moment'}</span>
               </li>
             ))}
           </ul>
@@ -96,13 +96,13 @@ export function Room({ arg }: { arg: string }) {
           <div style={{ flex: 1, minHeight: 18 }} />
           {code && (
             <div className="row">
-              <span className="small" style={{ userSelect: 'text', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span className="fine" style={{ userSelect: 'text', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {linkTo(code).replace(/^https?:\/\//, '')}
               </span>
               <Link onPress={share}>{others.length ? 'Invite more' : 'Copy'}</Link>
             </div>
           )}
-          <p className="small" aria-live="polite" style={{ minHeight: 20, marginBottom: 6 }}>
+          <p className="fine" aria-live="polite" style={{ minHeight: 20, marginBottom: 6 }}>
             {note || (others.length ? '' : 'They can also join later, or do it tomorrow beside your run.')}
           </p>
           {others.length ? <MainButton key="start" text="Start together" onPress={() => void together.begin(code)} /> : <MainButton key="send" text="Send the link" onPress={() => void share()} />}

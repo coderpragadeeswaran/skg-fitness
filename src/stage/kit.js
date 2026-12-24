@@ -9,7 +9,7 @@ import { App } from './app';
    kit.onPhoto(ctx, live, node)               node lies ON the photo and moves with it */
 App.kit = (() => {
   const lum = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255; };
-  const kit = {};
+  const kit = { lum };
   kit.tones = (ctx) => { const T = ctx.T, t = [T.bg, T.bg2, T.ink, T.popInk, T.altInk, T.pop].sort((a, b) => lum(b) - lum(a));
     return { lit: lum(t[0]) > .8 ? t[0] : App.mix('#FFFFFF', t[0], .7), dim: t[t.length - 1] }; };
 
@@ -99,8 +99,9 @@ App.kit = (() => {
     c.width = c.height = n;
     const k = img.naturalWidth / b.w, left = parseFloat(el.style.left) || 0, top = parseFloat(el.style.top) || 0;
     if (!k) return;
-    try { x.drawImage(img, (left - b.x) * k, (top - b.y) * k, el.offsetWidth * k, el.offsetHeight * k, 0, 0, n, n); } catch { return; }
-    const d = x.getImageData(0, 0, n, n).data, v = [];
+    let d;
+    try { x.drawImage(img, (left - b.x) * k, (top - b.y) * k, el.offsetWidth * k, el.offsetHeight * k, 0, 0, n, n); d = x.getImageData(0, 0, n, n).data; } catch { return; }
+    const v = [];
     for (let i = 0; i < d.length; i += 4) v.push((d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255);
     v.sort((p, q) => p - q);
     const bright = v[Math.floor(v.length * .8)], dark = v[Math.floor(v.length * .2)], need = pic.tone === 'dark' ? Math.max(0, .5 - dark) : Math.max(0, bright - .42);

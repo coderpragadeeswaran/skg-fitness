@@ -5,6 +5,7 @@ import { alone, useCompanion, withSample } from '../app/companion';
 import { go } from '../app/nav';
 import { SAMPLES } from '../app/people';
 import { daysAway, doneToday, today, useStore, weekMinutes } from '../app/store';
+import { trial } from '../app/trial';
 import { dayName } from '../app/week';
 import { Hero, sceneNow } from '../ui/Hero';
 import { showGreat } from '../ui/Over';
@@ -24,7 +25,7 @@ export function Today() {
   const away = daysAway(log) > 3;
 
   useEffect(() => {
-    if (greatDay === today()) return;
+    if (greatDay === today() && !trial('greats')) return;
     const timer = setTimeout(() => showGreat(), 1400); // once a day, after the page has settled
     return () => clearTimeout(timer);
   }, []);
@@ -40,7 +41,7 @@ export function Today() {
   return (
     <div className="today">
       <Hero scene={scene} words={words} />
-      <div className="pad" style={{ paddingTop: 'max(290px, 44vh)', position: 'relative' }}>
+      <div className="pad" style={{ paddingTop: 'max(300px, 51.5vh)', position: 'relative' }}>
         <p className="hello">{hello}</p>
         {done ? <After /> : <Start />}
         <Week done={done} />
@@ -61,7 +62,7 @@ function Start() {
             <span className="d" data-carry={m === minutes ? 'time' : undefined} dangerouslySetInnerHTML={{ __html: App.digits(m) }} />
           </button>
         ))}
-        <span className="unit small">
+        <span className="unit fine">
           minutes,
           <br />
           you pick
@@ -75,7 +76,7 @@ function Start() {
       </div>
       <section className="part card">
         <Big as="h2" text="My room" width={190} height={34} />
-        <p className="small" style={{ margin: '4px 0 2px' }}>
+        <p className="fine" style={{ margin: '4px 0 2px' }}>
           Tick what is true. The moves change with it.
         </p>
         <div className="togs">
@@ -100,10 +101,10 @@ function Beside() {
   const person = SAMPLES.find((s) => s.name === beside?.name) ?? SAMPLES[0];
   return (
     <div className="with">
-      {beside && <PersonView id={person.id} name={person.name} photo={person.photo} w={48} />}
+      {beside && <PersonView id={person.id} name={person.name} photo={person.photo} state={beside.note === 'right now' ? 'now' : 'earlier'} w={60} />}
       <div>
         <b>{beside ? `with ${beside.name}` : 'Just you today'}</b>
-        <span className="small">{beside ? beside.note : 'You and a song. Also good'}</span>
+        <span className="fine">{beside ? beside.note : 'You and a song. Also good'}</span>
       </div>
       <Link onPress={() => (beside ? alone() : withSample())}>{beside ? 'Go alone' : `With ${SAMPLES[0].name}`}</Link>
     </div>
@@ -127,14 +128,14 @@ function After() {
         <div className="fact part">
           <p>{(name ? lead.named : lead.plain).replace('{name}', name).replace('{minutes}', String(week))}</p>
           <p className="d">{shown.text}</p>
-          <a className="small" href={shown.url} target="_blank" rel="noreferrer">
+          <a className="fine" href={shown.url} target="_blank" rel="noreferrer">
             {shown.source}
           </a>
         </div>
       ) : null}
       <div className="row" style={{ marginTop: 16 }}>
         <MainButton small text="One more" onPress={(from) => go('workout', '', from)} />
-        <Link onPress={() => go('people')}>Tell a friend</Link>
+        <Link onPress={() => go('wall')}>How did it go?</Link>
       </div>
     </>
   );
@@ -155,7 +156,7 @@ function Week({ done }: { done: boolean }) {
         ))}
       </div>
       <div className="row">
-        <span className="small">Life happens. The plan moves with you.</span>
+        <span className="fine">Life happens. The plan moves with you.</span>
         {free && <Link onPress={notToday}>Not today</Link>}
       </div>
     </section>

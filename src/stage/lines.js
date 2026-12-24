@@ -229,7 +229,7 @@ import { App } from './app';
   'wall.cheered': {
     n: ["Sent. They’ll see it", "Gotcha, {me}. It’s with them now", "They’ll see it. Thanks, {me}"],
     f: ["Sent. They’ll see it", "Gotcha. It’s with them now", "They’ll see it. Thanks"] },
-  'wall.move': same("Move with me", "10 min together?", "Join me?"),
+  'wall.move': same("Move with me"),
   'wall.report': same("Report"),            // one word, always the same, so everybody finds it
   'wall.report.ask': same("Report this?"),
   'wall.report.done': same("Ok, it’s hidden for you"),

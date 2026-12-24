@@ -3,7 +3,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { NO_LIMITS, type Family, type Room } from '../workout/moves';
 import type { Minutes } from '../workout/plan';
-import { START, type ChoiceKey, type Choices } from './choices';
+import { CHOICES, START, type ChoiceKey, type Choices } from './choices';
+import { trial } from './trial';
 import { afterWorkout, dayOf, daysBetween, firstPlan, flow, later, type Day } from './week';
 
 export interface Done {
@@ -94,7 +95,9 @@ export const useStore = create<State>()(
       // a new setting that an older visit did not know gets its start value
       merge: (saved, now) => {
         const old = (saved ?? {}) as Partial<State>;
-        return { ...now, ...old, choices: { ...now.choices, ...old.choices } };
+        const choices = { ...now.choices, ...old.choices };
+        for (const key of Object.keys(CHOICES) as ChoiceKey[]) choices[key] = trial(key) ?? choices[key];
+        return { ...now, ...old, choices };
       },
     },
   ),

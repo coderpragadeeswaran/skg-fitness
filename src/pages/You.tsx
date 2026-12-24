@@ -41,11 +41,11 @@ export function You() {
       {grown && (
         <section className="pad part card then">
           <div>
-            <p className="small">When you came</p>
+            <p className="fine">When you came</p>
             <p className="d">{grown.then}</p>
           </div>
           <div>
-            <p className="small">Now</p>
+            <p className="fine">Now</p>
             <p className="d">{grown.now}</p>
           </div>
         </section>
@@ -59,7 +59,7 @@ export function You() {
             </span>
           ))}
         </div>
-        <p className="small">Three easy days a week. If one does not happen, it moves.</p>
+        <p className="fine">Three easy days a week. If one does not happen, it moves.</p>
       </section>
       <section className="pad part card">
         <Big as="h2" text="What you did" width={230} height={34} />
@@ -73,7 +73,7 @@ export function You() {
                   <span>
                     <b>{new Date(d.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>
                     <br />
-                    <span className="small">
+                    <span className="fine">
                       {d.what}
                       {d.with ? `, with ${d.with}` : ''}
                     </span>
@@ -91,7 +91,7 @@ export function You() {
       </section>
       <section className="pad part card">
         <NameField label="Your name" />
-        <p className="small">All of this stays on your phone.</p>
+        <p className="fine">All of this stays on your phone.</p>
       </section>
       <div className="end" />
     </>

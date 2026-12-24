@@ -22,6 +22,7 @@ App.livePhoto = (el, opts, ctx) => {
     frame.className = 'lv lv-' + kind;
     frame.style.zIndex = z;
     const img = new Image();
+    img.crossOrigin = 'anonymous'; // so the app may measure how light the photo is, also when photos come from another server
     img.alt = '';
     img.draggable = false;
     img.decoding = 'async';

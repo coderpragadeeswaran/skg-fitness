@@ -5,7 +5,7 @@ const sizeNow = () => ({ w: 390, h: Math.min(844, window.innerHeight - 40) });
 /** The laptop view: a phone in the middle, the app inside it. */
 export function LaptopFrame() {
   const [size, setSize] = useState(sizeNow);
-  const [src] = useState(() => `${location.pathname}?phone${location.hash}`);
+  const [src] = useState(() => `${location.pathname}?phone${location.search.replace('?', '&')}${location.hash}`);
   useEffect(() => {
     const again = () => setSize(sizeNow());
     window.addEventListener('resize', again);

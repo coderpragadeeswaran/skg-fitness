@@ -46,8 +46,9 @@ document.addEventListener('click', function wake(e) {
 }, true);
 
 export function App() {
+  const [ready, setReady] = useState(false); // the pages measure their big letters, so the letters come first
   useEffect(() => {
-    void lettersReady();
+    void lettersReady().then(() => setReady(true));
     showLoad(useStore.getState().choices.load);
     const again = () => Stage.measure();
     window.addEventListener('resize', again);
@@ -55,7 +56,7 @@ export function App() {
   }, []);
   return (
     <div id="app">
-      <Pages />
+      {ready && <Pages />}
       <Bar />
       <Over />
       <p id="told" aria-live="polite" />

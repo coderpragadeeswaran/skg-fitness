@@ -31,19 +31,19 @@ export function People() {
       )}
       <section className="part pad">
         <Big as="h2" text="Nobody free?" width={250} height={34} />
-        <p className="small" style={{ marginTop: 4 }}>
+        <p className="fine" style={{ marginTop: 4 }}>
           Go with someone who did it earlier today. These four are samples, not real people.
         </p>
         <ul className="people">
           {SAMPLES.map((p) => (
             <li key={p.id} className="card">
-              <PersonView id={p.id} name={p.name} photo={p.photo} w={112} />
+              <PersonView id={p.id} name={p.name} photo={p.photo} state={p.state} w={112} />
               <div>
                 <p className="d">{p.name}</p>
                 <p>
                   {p.city}, {p.earlier}
                 </p>
-                <p className="small">{p.doing}</p>
+                <p className="fine">{p.doing}</p>
                 <Link
                   onPress={() => {
                     withSample(p.id);
@@ -56,7 +56,7 @@ export function People() {
             </li>
           ))}
         </ul>
-        <p className="small" style={{ marginTop: 14 }}>
+        <p className="fine" style={{ marginTop: 14 }}>
           They see a figure that moves. Never your face, never your room.
         </p>
       </section>

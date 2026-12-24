@@ -44,11 +44,9 @@ export function applyLook(c: Choices) {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.colors.bg);
 }
 
-/** Waits for the big letters, but not for ever. */
-export async function lettersReady(ms = 1500) {
-  const look = getComputedStyle(document.documentElement);
-  const load = (family: string, weight: string) => document.fonts.load(`${weight} 40px ${look.getPropertyValue(family)}`).catch(() => []);
-  await Promise.race([Promise.all([load('--d', look.getPropertyValue('--d-w')), load('--t', look.getPropertyValue('--t-w'))]), new Promise((ok) => setTimeout(ok, ms))]);
-  App.emit('fonts');
+/** Waits for the letters (Praga's stencil pair and the one of the black and lime theme), but not for ever. */
+export async function lettersReady(ms = 2500) {
+  const all = ['750 40px F-StickNoBills', '480 16px F-Gemunu', '700 16px F-Gemunu', '800 40px F-Manrope', '500 16px F-Manrope'];
+  await Promise.race([Promise.all(all.map((f) => document.fonts.load(f).catch(() => []))), new Promise((ok) => setTimeout(ok, ms))]);
 }
 export { App };

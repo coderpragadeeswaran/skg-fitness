@@ -7,12 +7,13 @@ const H = 1350;
 const load = (src) =>
   new Promise((ok, no) => {
     const i = new Image();
+    i.crossOrigin = 'anonymous';
     i.onload = () => ok(i);
     i.onerror = no;
     i.src = src;
   });
 
-async function paint({ photo, cut, focus, text, done }) {
+async function paint({ photo, cut, focus = [0.5, 0.5], text, done }) {
   const place = await load(photo);
   const c = document.createElement('canvas');
   c.width = W;
@@ -37,7 +38,9 @@ async function paint({ photo, cut, focus, text, done }) {
   const weight = look.getPropertyValue('--d-w');
   const lines = text.split('\n').flatMap((l) => (l.length > 14 ? halves(l) : [l]));
   x.font = `${weight} 100px ${family}`;
-  const size = Math.min(330, (100 * (W - 120)) / Math.max(...lines.map((l) => x.measureText(l).width)), 560 / lines.length);
+  // the words end where the person begins, so nobody hides them
+  const room = cut ? Math.min(560, Math.max(250, top + cut.at.y * h + 60)) : 560;
+  const size = Math.min(330, (100 * (W - 120)) / Math.max(...lines.map((l) => x.measureText(l).width)), room / lines.length);
   x.font = `${weight} ${size}px ${family}`;
   x.fillStyle = '#fff';
   x.textBaseline = 'alphabetic';
@@ -76,7 +79,8 @@ function halves(line) {
 App.shareCard = async (card) => {
   const blob = await paint(card);
   const file = new File([blob], 'even.jpg', { type: 'image/jpeg' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  const phone = window.matchMedia('(pointer: coarse)').matches; // a laptop saves the picture instead
+  if (phone && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], text: 'I finished this.' });
       return 'Sent';

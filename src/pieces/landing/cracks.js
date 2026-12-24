@@ -106,7 +106,7 @@ import './_kit';
       const away = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) / 441; };
       const pick = (wall, paint, own) => [T.pop, T.alt, T.bg, T.bg2, T.line, T.ink].map((c) => {
         const v = rgb(c), rich = (Math.max(...v) - Math.min(...v)) / 255 * .4, far = own ? away(c, wall) : Math.min(away(c, wall), away(c, paint));
-        return { c, s: far + rich - (lum(c) < .13 ? .3 : 0) };
+        return { c, s: far + rich - (App.kit.lum(c) < .13 ? .3 : 0) };
       }).sort((a, b) => b.s - a.s)[0].c;
 
       function wall(name) {
@@ -120,7 +120,7 @@ import './_kit';
         const F = cv(W, H), fx = F.getContext('2d'), C = cv(W, H), cx = C.getContext('2d'), R = cv(W / 2, H / 2), rx = R.getContext('2d');
         const me = { live, box, gone: false };
         let net = null, map = null, layer = null, front = [], seen = null, rows = 1, rowH = 0, running = false;
-        const img = new Image(), crack = new Image();
+        const img = new Image(), crack = new Image(); img.crossOrigin = crack.crossOrigin = 'anonymous';
         img.src = ctx.img(name, 'bg');
         crack.src = more(all1.own ? 'cracks-' + name : 'cracks');
         const got = (i) => (i.decode ? i.decode().catch(() => {}) : null);

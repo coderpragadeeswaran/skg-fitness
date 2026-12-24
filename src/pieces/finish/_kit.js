@@ -44,7 +44,7 @@ App.finishKit = (() => {
     const m = v.reduce((a, b) => a + b, 0) / v.length;
     return { light: m, calm: Math.sqrt(v.reduce((a, b) => a + (b - m) * (b - m), 0) / v.length) };
   }
-  const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const load = (src) => new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   K.load = load;
   /** Own picture -> a scene. Never leaves the phone. */
   async function mine(url, W, H, phone) {
@@ -191,8 +191,8 @@ ${P} .acts{grid-column:2;gap:26px}${P} .demo{left:auto;width:300px}}`; };
       if (!on) return;
       note.textContent = '';
       const open = () => { if (n === sent && b.isConnected && b.dataset.state === 'on') b.click(); };
-      App.shareCard({ photo: now.s.own ? now.s.src : ctx.img(now.s.photo), cut: now.s.own || !App.photos[now.s.photo].cut ? null : { src: ctx.img(now.s.photo, 'cut'), at: App.photos[now.s.photo].cut }, focus: now.s.phone.pos, text, done })
-        .then((how) => { note.textContent = how; ctx.after(how ? 2600 : 600, open); }, () => { note.textContent = 'That did not work. Try again?'; ctx.after(2600, open); });
+      App.shareCard({ photo: now.s.own ? now.s.src : ctx.img(now.s.photo), cut: now.s.own || !App.photos[now.s.photo].cut ? null : { src: ctx.img(now.s.photo, 'cut'), at: App.photos[now.s.photo].cut }, focus: now.s.phone.pos || (App.photos[now.s.photo] || {}).focus || undefined, text, done })
+        .then((how) => { note.textContent = how; ctx.after(how ? 2600 : 600, open); }, (e) => { App.fail('share', e); note.textContent = 'That did not work. Try again?'; ctx.after(2600, open); });
     } });
     acts.before(share);
     /** Share: the picture closes to the 4:5 that chats and feeds show, with the small text inside. Then it opens again. */

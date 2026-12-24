@@ -1,5 +1,6 @@
 /* Which page is open. The address after # is the page, so the back button and shared links work: #/room/K7PQM */
 import { create } from 'zustand';
+import { trial } from './trial';
 
 export type PageName = 'landing' | 'today' | 'people' | 'wall' | 'you' | 'settings' | 'workout' | 'done' | 'onemove' | 'room';
 /** From left to right. It decides if a page change goes forward or back. */
@@ -23,7 +24,7 @@ const parse = (hash: string): Pick<Place, 'page' | 'arg'> => {
 export const useNav = create<Place>(() => {
   const first = parse(location.hash);
   // a workout or a finish card cannot be opened from outside, there is nothing running
-  return { ...(first.page === 'workout' || first.page === 'done' ? { page: 'today' as const, arg: '' } : first), n: 0, dir: 'fwd', from: null };
+  return { ...((first.page === 'workout' && !trial('move')) || first.page === 'done' ? { page: 'today' as const, arg: '' } : first), n: 0, dir: 'fwd', from: null };
 });
 
 export function go(page: PageName, arg = '', from: HTMLElement | null = null) {

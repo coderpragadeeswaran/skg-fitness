@@ -213,8 +213,9 @@ function print(m, s) {
     for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
       const px = F.w / 2 + (i * co - j * si) * cell, py = F.h / 2 + (i * si + j * co) * cell;
       if (px < -cell || py < -cell || px > F.w + cell || py > F.h + cell) continue;
-      const t = tone(m.grid, px / F.w, py / F.h, GW / across);
+      let t = tone(m.grid, px / F.w, py / F.h, GW / across);
       if (t < 0) continue;
+      if (light) t = 0.16 + 0.84 * t; // the dark side of a person stays a person on a dark page
       const wobble = 1 + (((i * 7 + j * 13) & 7) - 3.5) * 0.012, dark = Math.pow(light ? t : 1 - t, power);
       const q = cell * 0.7 * Math.sqrt(dark * (1 - even) + 0.5 * even) * k * wobble;
       if (q < cell * 0.07) continue;

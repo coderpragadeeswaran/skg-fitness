@@ -60,7 +60,7 @@ export function Settings() {
       </section>
       <section className="pad part set">
         <h2 className="d">Start fresh</h2>
-        <p className="small">Everything the app knows is on this phone only.</p>
+        <p className="fine">Everything the app knows is on this phone only.</p>
         {sure ? (
           <div className="row">
             <Link
@@ -95,7 +95,7 @@ function Choice({ title, name, hint, children }: { title: string; name: ChoiceKe
           </button>
         ))}
       </div>
-      {children ?? <p className="small">{hint}</p>}
+      {children ?? <p className="fine">{hint}</p>}
     </section>
   );
 }

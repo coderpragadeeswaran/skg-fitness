@@ -4,6 +4,7 @@ import { useCompanion } from '../app/companion';
 import { go } from '../app/nav';
 import { SAMPLES } from '../app/people';
 import { today, useStore } from '../app/store';
+import { trial } from '../app/trial';
 import { together, type Person } from '../together';
 import { Piece } from '../ui/Piece';
 import { useAwake } from '../ui/parts';
@@ -43,8 +44,7 @@ export function Workout() {
       offs.push(together.watch(companion.room, (r) => setMate(r?.people.find((p) => !p.me && p.name === companion.beside?.name) ?? null)));
     sound.current = playAlong(session, muted);
     session.start();
-    // for a quick look at the end of a workout: #/today?skip in the address
-    if (location.search.includes('skip')) session.skipTo(session.length - 8);
+    if (trial('skip') !== null) session.skipTo(session.length - 8);
     return () => {
       offs.forEach((off) => off());
       sound.current?.stop();
@@ -92,7 +92,7 @@ export function Workout() {
             </button>
           </div>
           <p className="d mv">{move.name}</p>
-          <p className="help">{paused ? 'Take your time.' : resting ? move.help : ''}</p>
+          <p className="help">{paused ? 'Take your time.' : resting ? `Next. ${move.help}` : ''}</p>
           {news && <p className="note">{news}</p>}
           <p id="now" className="sr" aria-live="polite">
             {resting ? `Next: ${move.name}` : move.name}

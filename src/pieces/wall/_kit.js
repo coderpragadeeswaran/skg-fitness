@@ -21,7 +21,7 @@ App.wallKit = (() => {
     'roof': L([.53, .56], [.55, .82], .9, [.05, 0, .9, .5]), 'roof-close': L([.53, .27], [.55, .6], .55, [.05, 0, .9, .5]),
     'low-sun': L([.5, .6], [.52, .92], .8, [.05, .02, .9, .5], 'dark'), 'corridor': L([.5, .4], [.5, .42], .74, [.06, 0, .88, .46]),
     'by-the-window': L([.69, .39], [.6, .5], .36, [.05, 0, .9, .4]), 'bricks': L([.465, .4], [.22, .56], .32, [.05, 0, .9, .44]),
-    'stone-arch': L([.415, .3], [.5, .6], .3, [.06, .03, .62, .46], 'dark', { head: 'mix' }), 'teal-stairs': L([.47, .32], [.32, .6], .32, [.05, 0, .9, .46]),
+    'stone-arch': L([.415, .3], [.5, .6], .3, [.06, .1, .5, .4], 'dark', { head: 'mix' }), 'teal-stairs': L([.47, .32], [.32, .6], .32, [.05, 0, .9, .46]),
     'on-the-mat': L([.55, .5], [.5, .72], .36, [.05, 0, .9, .46]), 'handlebar': L([.45, .5], [.5, .8], .86, [.08, .02, .84, .46], 'dark'),
     'bare-feet': L([.5, .62], [.5, .88], .75, [.06, .02, .88, .46]), 'pavement': L([.46, .52], [.5, .62], .35, [.05, 0, .9, .4]),
     'bowl-close': L([.6, .43], [.72, .25], .43, [.05, .42, .78, .4], 'dark', { head: 'light' }), 'morning': L([.53, .45], [.52, .9], .88, [.06, 0, .88, .36], 'dark'),
@@ -136,7 +136,7 @@ App.wallKit = (() => {
       host.style.height = hh + 'px'; foot.style.top = hh - 89 + 'px'; foot.hidden = lap || hh >= H;
       const a = clamp((g.lowTop - 70) / ctx.H * 100, 20, 80), dark = (x) => `rgba(0,0,0,${x})`;
       dusk.style.background = lap ? `radial-gradient(760px 520px at ${low.classList.contains('r') ? 100 : 0}% 100%,${dark(.82)},${dark(.62)} 45%,${dark(0)})` :
-        `linear-gradient(${dark(0)} ${a}%,${dark(.34)} ${a + 8}%,${dark(.62)} ${a + 16}%,${dark(1)} ${hh / ctx.H * 100 - .5}%)`;
+        `linear-gradient(${dark(0)} ${a - 6}%,${dark(.5)} ${a + 5}%,${dark(.8)} ${a + 13}%,${dark(1)} ${hh / ctx.H * 100 - .5}%)`;
       /** The photo with the words in it. more: options of kit.picture, box in px of the page */
       g.picture = (text, more) => {
         const m = Object.assign({}, more), v = lap ? s.laptop : null, k = lap || !look ? { zoom: (v || s.phone).zoom, pos: (v || s.phone).pos } : kit.aim(s.photo, W, hh, { p: look.p, s: [look.s[0], g.y(look.s[1]) / hh], part: look.part });

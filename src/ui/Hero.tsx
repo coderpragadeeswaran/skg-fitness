@@ -1,15 +1,18 @@
 import { useLayoutEffect, useRef } from 'react';
 import { App } from '../stage';
 import { useStore } from '../app/store';
+import { trial } from '../app/trial';
 
 /* A big photo at the top of a page, with the words behind the person. It fades into the page below. */
 const BY_TIME = {
-  morning: ['low-sun', 'ridge', 'morning', 'roof'],
-  day: ['stone-arch', 'roof-close', 'corridor', 'low-sun'],
-  evening: ['corridor', 'red-wall', 'roof', 'teal-stairs'],
-  night: ['evening-street', 'forest-lamp', 'night-ride', 'city-lights'],
+  morning: ['low-sun', 'morning', 'peak', 'city-lights'],
+  day: ['corridor', 'blue-wall', 'city-lights', 'big-stride'],
+  evening: ['roof', 'red-wall', 'corridor', 'teal-stairs'],
+  night: ['evening-street', 'bricks', 'blue-wall', 'city-lights'],
 };
 export function sceneNow(): string {
+  const asked = trial('scene');
+  if (asked) return asked;
   const h = new Date().getHours();
   const part = h < 5 ? 'night' : h < 11 ? 'morning' : h < 16 ? 'day' : h < 20 ? 'evening' : 'night';
   const list = BY_TIME[part];

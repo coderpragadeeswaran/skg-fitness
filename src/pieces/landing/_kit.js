@@ -8,7 +8,7 @@ ${P} .pic{position:absolute;inset:0;overflow:hidden;isolation:isolate}
 ${P} .dusk{position:absolute;inset:auto 0 0;height:46%;z-index:3;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.3) 45%,rgba(0,0,0,.72))}
 ${P} .top{position:absolute;z-index:5;left:20px;right:20px;top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;font-size:15px;min-height:32px;pointer-events:none}
 ${P} .top b{font-size:18px}${P} .top span{transition:opacity 500ms}${P} .used .top span{opacity:0}
-${P} .low{position:absolute;z-index:5;left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:none}${P} .low .btn{pointer-events:auto}
+${P} .low{position:absolute;z-index:5;left:20px;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:none}${P} .low button{pointer-events:auto}
 ${P} .sub{font-size:calc(var(--t-s)*1.14);line-height:1.34;margin-bottom:18px;max-width:24em;text-wrap:pretty}
 ${P} .big{position:absolute;margin:0;white-space:nowrap}
 @media(min-width:800px){${P} .top{left:40px;right:40px;top:22px}${P} .low{left:40px;right:40px;bottom:36px;display:flex;align-items:center;gap:30px}${P} .sub{order:2;margin:0;max-width:27em}${P} .low .btn{min-width:240px}
