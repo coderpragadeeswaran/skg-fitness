@@ -10,5 +10,5 @@ f.src=`index.html?${q.get('wide')?'wide':'phone'}&${v.replace(/~.*/,'')}&${q.get
 const hook=()=>{const w=f.contentWindow;if(!w||w.__h||w.location.href=='about:blank')return;w.__h=1;w.addEventListener('error',e=>say('E',e.message,e.filename?.slice(-20),e.lineno));w.addEventListener('unhandledrejection',e=>say('R',e.reason));w.console.error=say;};
 const t=setInterval(hook,1);setTimeout(()=>clearInterval(t),3000);f.addEventListener('load',hook);
 if(q.get('js'))setTimeout(async()=>{try{say('=',await f.contentWindow.eval(q.get('js')))}catch(e){say(e)}},+q.get('t')||4000)});
-},2600);
+},7500);
 </script>
