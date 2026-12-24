@@ -2,6 +2,7 @@
 // ?z=0.55&common=load=off&hash=/today&v=theme=cinema|theme=lamp   &js=expression&t=ms
 const q=new URLSearchParams(location.search),s=+q.get('z')||.5,Z=document.getElementById('z');Z.style.transform=`scale(${s})`;Z.style.width=innerWidth/s+'px';
 if(q.get('size')){const[a,b]=q.get('size').split('x');document.head.insertAdjacentHTML('beforeend',`<style>iframe{width:${a}px;height:${b}px}</style>`)}
+if(q.get('fresh'))localStorage.clear();
 Z.innerHTML=q.get('v').split('|').map(v=>`<figure>${v}<iframe></iframe><pre></pre></figure>`).join('');
 q.get('v').split('|').forEach((v,i)=>{const f=Z.children[i].querySelector('iframe'),p=Z.children[i].querySelector('pre'),say=(...a)=>p.append(a.map(x=>x&&x.message?x.message+' '+(x.stack||'').split('\n')[1]:String(x)).join(' ').slice(0,300)+'\n');
 f.src=`index.html?phone&${v.replace(/~.*/,'')}&${q.get('common')||''}#${v.includes('~')?v.split('~')[1]:q.get('hash')||'/today'}`;
