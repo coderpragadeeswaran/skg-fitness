@@ -4,7 +4,7 @@ Do the same workout as a friend. Each your own way. Finish together.
 
 Even is for people who are just starting. You press Go and move for 3, 6 or 10 minutes at home, with no equipment. A friend, anywhere in the world, gets the same move on the same second, in the version that fits them. Nobody is faster, and there is no score. If no friend is free, you go beside somebody's earlier workout, or alone.
 
-No sign up, no install. On a laptop it shows as a phone.
+No sign up, no install. On a laptop it shows as a phone. The whole window is a choice: **You**, **Settings**, **On a laptop**, or open the link with `?wide` at the end.
 
 ## Try it
 
@@ -21,7 +21,7 @@ You need Node 22 or newer.
 ```bash
 npm install
 npm run dev      # the app. Without a server, rooms work between two windows of one browser
-npm test         # the plan, the timing, and the server rules
+npm test         # the plan, the timing, the photo list, and the server rules
 npm run build    # checks the types and builds into dist/
 ```
 
@@ -57,7 +57,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 | `convex` | The server |
 | `tests` | The tests |
 
-**Small changes.** What the app starts with: `START` in `src/app/choices.ts`. Colours: `src/stage/themes.js`. Words: `src/stage/lines.js`. Moves: `src/workout/moves.ts`. Length of a move and a rest: the first lines of `src/workout/plan.ts`.
+**Small changes.** The name of the app: `src/app/name.ts`, one word for every place. Which photo is on which page: `src/stage/photoPlan.js` (a test checks that no photo is anywhere else). What the app starts with: `START` in `src/app/choices.ts`. Colours: `src/stage/themes.js`. Words: `src/stage/lines.js`. Moves: `src/workout/moves.ts`. Length of a move and a rest: the first lines of `src/workout/plan.ts`.
 
 ## Honest limits
 

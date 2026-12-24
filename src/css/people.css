@@ -3,7 +3,7 @@
 [data-theme='skg'] { --c0: #b7ff00; --c1: #f4f7f2; --c2: #8fc21a; --c3: #a4aea5; --c4: #d8ff7a; --c5: #cfd8cd; --c6: #7fae1a; }
 
 /* the photo at the top of the page */
-[data-device] [data-scene='people'] .hero { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+[data-scene='people'] .hero { -webkit-mask-image: linear-gradient(#000 68%, transparent 92%); mask-image: linear-gradient(#000 68%, transparent 92%); }
 .hero ~ .head { position: relative; padding-top: max(290px, 46vh); pointer-events: none; }
 .hero ~ .head > * { pointer-events: auto; }
 

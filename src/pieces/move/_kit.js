@@ -14,7 +14,8 @@ App.moveKit = (() => {
   // ------------------------------------------------------------------ the places
   /* phone / laptop: [u, v, zoom] = photo point in the middle.  yh = eye line, eye = height of the camera in metres (both give the size of a body at
      each depth).  me / friend: [x of the screen, v of the photo where the feet stand].  sun: how far the shadow of one metre falls [right, to you].
-     sh = colour and strength of shadows.  body = dark side, middle, light side, edge light.  num, top, low: colour of number, upper and lower words. */
+     sh = colour and strength of shadows.  body = dark side, middle, light side, edge light.  num, top, low: colour of number, upper and lower words.
+     wide: what is different on a wide window.  phoneOnly: a tall photo whose ground does not fit on a wide window. */
   const PLACES = {
     ridge: { photo: 'wide05', patch: [.295, .69, .36, .7815], phone: [.15, .5, 1], laptop: [.3, .62, 1.25], yh: .787, sky: [.7875, .782], flat: [.2, .145], me: [.32, .79], friend: [.76, .7885], meL: [.43, .788], friendL: [.56, .788], body: ['#04090a', '#061113', '#5d8a92'], num: '#1d6474', top: 'dim', low: 'lit', tag: 'dim' },
     desert: { photo: 'road02', phone: [.38, .5, 1], laptop: [.45, .55, 1], yh: .655, sky: [.6545, .6565], eye: 1.05, me: [.32, .845], friend: [.76, .785], sun: [.5, .75], sh: ['#100d0b', .6], body: ['#0b0908', '#1d1815', '#e9cfa6'], num: '#5b4c41', top: 'dim', low: 'lit', tag: 'dim' },
@@ -24,13 +25,13 @@ App.moveKit = (() => {
     park: { photo: 'liked01', bg: 1, phone: [.42, .5, 1], laptop: [.4, .8, 1.1], sky: [.655, .655], flat: [.2, .145], me: [.32, .855], friend: [.76, .84], meL: [.44, .87], friendL: [.6, .85], body: ['#0b0503', '#1c0f08', '#ffd08a'], num: '#a34a16', top: 'dim', low: 'lit', shade: [0, .3] },
     beach: { photo: 'liked60', bg: 1, phone: [.42, .5, 1], laptop: [.4, .8, 1.15], sky: [.7, .7], flat: [.2, .145], me: [.32, .855], friend: [.76, .835], meL: [.44, .87], friendL: [.6, .85], body: ['#050606', '#101312', '#cfd8d3'], num: '#1d2422', top: 'lit', low: 'lit', shade: [.35, .3] },
     rocks: { photo: 'liked89', bg: 1, phone: [.72, .5, 1], laptop: [.62, .75, 1.15], sky: [.79, .82], flat: [.2, .145], me: [.32, .845], friend: [.76, .85], meL: [.36, .8], friendL: [.52, .84], body: ['#07050a', '#120d18', '#e7b9c0'], num: 'lit', top: 'lit', low: 'lit', shade: [.2, .3] },
-    sun: { photo: 'liked119', bg: 1, phone: [.485, .5, 1], laptop: [.485, .85, 1.1], sky: [.56, .56], flat: [.15, .115], me: [.5, .825], friend: [.83, .87], meL: [.48, .83], friendL: [.565, .86], body: ['#120504', '#210a06', '#ffb066'], num: 'lit', top: 'lit', low: 'lit', shade: [.15, .25] },
-    sea: { photo: 'liked56', bg: 1, phone: [.52, .5, 1], laptop: [.5, 0.684, 1], sky: [.655, .655], flat: [.19, .14], me: [.42, .805], friend: [.8, .8], meL: [.42, .8], friendL: [.68, .795], body: ['#0b0704', '#1a100a', '#ffca85'], num: '#8c5222', top: 'dim', low: 'lit', shade: [0, .3] },
+    sun: { photo: 'liked119', bg: 1, phone: [.485, .5, 1], laptop: [.485, .85, 1.1], sky: [.56, .56], flat: [.15, .115], me: [.5, .825], friend: [.83, .87], meL: [.51, .85], friendL: [.575, .875], body: ['#120504', '#210a06', '#ffb066'], num: 'lit', top: 'lit', low: 'lit', shade: [.15, .25] },
+    sea: { photo: 'liked56', bg: 1, wide: { flat: [.095, .072], meL: [.45, .812], friendL: [.58, .812] }, phone: [.52, .5, 1], laptop: [.5, 0.684, 1], sky: [.655, .655], flat: [.19, .14], me: [.42, .805], friend: [.8, .8], body: ['#0b0704', '#1a100a', '#ffca85'], num: '#8c5222', top: 'dim', low: 'lit', shade: [0, .3] },
     harbour: { photo: 'liked58', bg: 1, phone: [.52, .5, 1], laptop: [.5, .8, 1.1], sky: [.845, .845], flat: [.2, .145], me: [.3, .875], friend: [.62, .87], meL: [.4, .885], friendL: [.53, .88], body: ['#06060a', '#0e0d14', '#ffae70'], num: 'lit', top: 'lit', low: 'lit', shade: [.1, .3] },
-    terrace: { photo: 'liked57', bg: 1, phone: [.45, .5, 1], laptop: [.45, 0.528, 1], sky: [.49, .49], flat: [.2, .145], me: [.32, .845], friend: [.76, .82], body: ['#0d0604', '#1f110b', '#ffc08a'], num: 'lit', top: 'lit', low: 'lit', shade: [.25, .3] },
+    terrace: { photo: 'liked57', bg: 1, phoneOnly: 1, phone: [.45, .5, 1], laptop: [.45, 0.528, 1], sky: [.49, .49], flat: [.2, .145], me: [.32, .845], friend: [.76, .82], body: ['#0d0604', '#1f110b', '#ffc08a'], num: 'lit', top: 'lit', low: 'lit', shade: [.25, .3] },
     /* A road that runs away from you: people get smaller with the way */
-    road: { photo: 'liked102', bg: 1, phone: [.52, .5, 1], laptop: [.5, 0.463, 1], sky: [.43, .43], yh: .425, eye: 1.5, me: [.32, .815], friend: [.74, .66], sun: [.25, .35], sh: ['#0c0a0a', .45], body: ['#0a0909', '#191615', '#d9c8c0'], num: '#5d4a4c', top: 'dim', low: 'lit', shade: [0, .3] },
-    bridge: { photo: 'liked45', bg: 1, phone: [.48, .5, 1], laptop: [.48, 0.524, 1], sky: [.5, .5], yh: .49, eye: 1.6, me: [.32, .83], friend: [.7, .69], sun: [-.5, .5], sh: ['#0a1420', .55], body: ['#070b10', '#111922', '#dfeaf2'], num: '#16283a', top: 'dim', low: 'lit', shade: [0, .35] },
+    road: { photo: 'liked102', bg: 1, wide: { top: 'lit', shade: [.5, .3] }, phone: [.52, .5, 1], laptop: [.5, 0.463, 1], sky: [.43, .43], yh: .425, eye: 1.5, me: [.32, .815], friend: [.74, .66], sun: [.25, .35], sh: ['#0c0a0a', .45], body: ['#0a0909', '#191615', '#d9c8c0'], num: '#5d4a4c', top: 'dim', low: 'lit', shade: [0, .3] },
+    bridge: { photo: 'liked45', bg: 1, wide: { top: 'lit', shade: [.6, .35] }, phone: [.48, .5, 1], laptop: [.48, 0.524, 1], sky: [.5, .5], yh: .49, eye: 1.6, me: [.32, .83], friend: [.7, .69], sun: [-.5, .5], sh: ['#0a1420', .55], body: ['#070b10', '#111922', '#dfeaf2'], num: '#16283a', top: 'dim', low: 'lit', shade: [0, .35] },
     crossing: { photo: 'liked38', bg: 1, phone: [.45, .5, 1], laptop: [.45, 0.404, 1], sky: [.39, .39], yh: .37, eye: 1.6, me: [.32, .83], friend: [.74, .67], sun: [.3, .5], sh: ['#050505', .6], body: ['#070707', '#141312', '#f0dccb'], num: 'lit', top: 'lit', low: 'lit', shade: [.3, .35] },
     /* A real wall in the evening sun, two crops of it */
     tiles: { photo: 'liked42', bg: 1, phone: [.8, .42, 1.05], laptop: [.6, .42, 1.05], wall: 1, me: [.36, .8], friend: [.74, .705], m: [.235, .17], sh: ['#120803', .86], ledge: '#120904', num: 'lit', top: 'lit', low: 'lit' },
@@ -51,7 +52,7 @@ App.moveKit = (() => {
   const page = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; pen(c); return c; };
 
   function place(ctx, host, id, e, hud, area) {
-    const s = PLACES[id], W = area ? area.w : ctx.W, H = area ? area.h : ctx.H, phone = W < H * 1.1, c = (area && area.cam) || s[phone ? 'phone' : 'laptop'], offs = [], actors = [];
+    const one = PLACES[id], W = area ? area.w : ctx.W, H = area ? area.h : ctx.H, phone = W < H * 1.1, s = phone ? one : { ...one, ...one.wide }, c = (area && area.cam) || s[phone ? 'phone' : 'laptop'], offs = [], actors = [];
     const f0 = App.photos[s.photo], zoom = c[3] ? Math.max(c[2], W / (c[3] * f0.w * Math.max(W / f0.w, H / f0.h))) : c[2];     // c[3] = never show more of the width than this
     const live = ctx.live(host, { photo: s.photo, only: s.bg ? 'bg' : undefined, layers: false, pos: [c[0], c[1]], zoom, drift: 'slow', fx: s.fx || 'none', depth: area ? 0 : 1 });
     const node = ctx.el('<div class="on"></div>'), at = App.kit.onPhoto(ctx, live, node), u = at.u, t = hud.tones;
@@ -240,7 +241,7 @@ App.moveKit = (() => {
         ${(o.css || '').replace(/&/g, me)}`,
       mount(ctx) {
         // the workout itself (time, moves, voice) runs in src/workout/session.ts. This screen only shows it.
-        const e = ctx.session, hud = { tones: App.kit.tones(ctx), friend: e.friend, me: ctx.me || 'You', tone: (s) => e.tone(s.top === 'dim' ? 'dim' : 'lit', s.low === 'dim' ? 'dim' : 'lit') }, list = o.places;
+        const e = ctx.session, hud = { tones: App.kit.tones(ctx), friend: e.friend, me: ctx.me || 'You', tone: (s) => e.tone(s.top === 'dim' ? 'dim' : 'lit', s.low === 'dim' ? 'dim' : 'lit') }, list = o.own ? o.places : o.places.filter((id) => ctx.device === 'phone' || !PLACES[id].phoneOnly);
         const asked = list.indexOf(trial('scene'));
         // every workout begins at another place
         let k = opens[o.id] = asked >= 0 ? asked : opens[o.id] === undefined ? Math.floor(Math.random() * 12) : opens[o.id] + 1, P = null;

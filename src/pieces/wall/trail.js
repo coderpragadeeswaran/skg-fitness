@@ -19,10 +19,10 @@ App.add('wall', 'trail', {
       order: [['p3', 'track-shadow'], ['p4', 'pavement', 1], ['p1', 'forest-road'], ['p5', 'bowl-close']], end: 'liked32', hint: 'Stand next to them', axis: 'y', ms: 900,
       build(g) {
         const u = ON[g.it.scene], T = g.top, R = lap ? g.hh * .8 : g.R;
-        const mine = ctx.el(`<div class="shade2" aria-hidden="true"><img alt="" src="${ctx.img('liked77', 'cut')}"></div>`);
+        const mine = ctx.el(`<div class="shade2" aria-hidden="true"><img alt="" src="${ctx.img('tall03', 'cut')}"></div>`);
         const pic = g.picture(undefined, { extra: mine, ...(lap ? {} : { box: [u.box[0] * W, T + u.box[1] * R, u.box[2] * W, u.box[3] * R] }), align: u.c ? 'center' : 'left' }), big = pic.big;
         big.style.transformOrigin = '50% 100%'; big.style.transform = `perspective(620px) rotateX(${u.tilt}deg) rotate(${u.turn || 0}deg) skewX(${u.slant || 0}deg)`;
-        const f = App.photos.liked77, [mx, my, mh, lean, mw, o] = u.me, h = mh * R, w = h * (f.cut.w * f.w) / (f.cut.h * f.h) * mw * .82;
+        const f = App.photos.tall03, [mx, my, mh, lean, mw, o] = u.me, h = mh * R, w = h * (f.cut.w * f.w) / (f.cut.h * f.h) * mw * .82;
         Object.assign(mine.style, { left: mx * W - w / 2 + 'px', top: T + my * R - h + 'px', width: w + 'px', height: h + 'px', transform: `rotate(${lean}deg)` }); mine.style.setProperty('--o', o);
         g.set = (on, soft) => { g.el.classList.toggle('up', on); if (on && soft) ctx.anim(mine, [{ transform: `rotate(${lean + 16}deg) scaleY(.04)`, opacity: 0 }, { opacity: o, offset: .3 }, { transform: `rotate(${lean}deg) scaleY(1)`, opacity: o }], { duration: 950, easing: 'out' }); };
       },

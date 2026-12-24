@@ -8,7 +8,7 @@ import './_kit';
   const PLACES = {
     ridge1: { ink: '#7A3208', phone: { pos: [.46, .5], zoom: 1, box: box(.05, .055, .9, .19) }, laptop: { pos: [.5, .25], zoom: 1, box: box(.05, .12, .9, .42) } },
     liked85: { ink: '#0f3b30', phone: { pos: [.42, .5], zoom: 1, box: box(.05, .1, .9, .24) }, laptop: { pos: [.5, .5], zoom: 1, box: box(.05, .06, .9, .28) } },
-    liked94: { ink: '#f3f6ff', phone: { pos: [.45, .5], zoom: 1, box: box(.05, .1, .9, .36) }, laptop: { pos: [.5, .5], zoom: 1, box: box(.05, .08, .9, .44) } },
+    liked94: { night: true, ink: '#f3f6ff', phone: { pos: [.45, .5], zoom: 1, box: box(.05, .1, .9, .36) }, laptop: { pos: [.5, .5], zoom: 1, box: box(.05, .08, .9, .44) } },
   };
   App.add('landing', 'ridge', {
     css: K.css(P, `
@@ -16,6 +16,7 @@ ${P} .glow{position:absolute;inset:0;background:radial-gradient(90% 46% at 44% 2
     mount(ctx) {
       const { W, H } = ctx, phone = ctx.device === 'phone', page = K.page(ctx, { hint: 'Pull it up', top: 'dark', line: K.sub(), go: () => rise(-H * .5, 520).then(() => 0) });
       const s = App.kit.scene(ctx, 'landing', (x) => PLACES[x.photo]), v = PLACES[s.photo], view = v[ctx.device];
+      if (v.night) page.top.style.color = page.t.lit;
       const pic = App.kit.picture(ctx, page.pic, s, K.line([['Up for it,\n{me}?', 'Up\nfor it?'], ...(new Date().getHours() < 11 ? [['Morning,\n{me}', 'Good\nmorning']] : []), ['10 min,\n{me}?', '10 min?']]), { box: { ...view.box, at: 'bottom', align: 'center' }, pos: view.pos, zoom: view.zoom, tone: 'dark', W, H, flat: true, drift: 'in' });
       const big = pic.big, glow = ctx.el('<div class="glow"></div>');
       big.style.color = v.ink;
