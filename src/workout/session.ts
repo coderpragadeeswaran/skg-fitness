@@ -1,5 +1,6 @@
 /* One running workout. It knows the time, the move, your version and the friend beside you.
    The picture (src/pieces/move) reads it on every frame, the voice and the beat listen to its events, React shows its state. */
+import { STOP } from '../../convex/meeting';
 import { Fig } from '../stage/figure';
 import { versionsFor, type Family, type Motion, type Room, type Version } from './moves';
 import { FIRST_REST, lengthOf, momentAt, partsFor, type Activity, type Minutes, type Moment } from './plan';
@@ -24,8 +25,9 @@ export interface SessionOptions {
 }
 
 /* second  the number changes      pose   a body does something else   shift  you took another version
+   breath  both stand still, seconds left
    rest    breathe, a move ended   go     a move begins                next   the next part, without a break (walk, ride) */
-type Event = 'second' | 'frame' | 'pose' | 'shift' | 'rest' | 'go' | 'next' | 'change' | 'end';
+type Event = 'second' | 'frame' | 'pose' | 'shift' | 'rest' | 'go' | 'next' | 'change' | 'breath' | 'end';
 type Listener = (value?: number) => void;
 
 export class Session {
@@ -42,6 +44,9 @@ export class Session {
   paused = false;
   ended = false;
   beat = 0; // seconds of music since the start
+  /** "Breathe with me": moments of the shared clock from which it stands still for ten seconds, for both. */
+  pauses: number[] = [];
+  breath = 0; // seconds left of such a stop
   tone: (top: 'lit' | 'dim', low: 'lit' | 'dim') => void = () => {};
 
   private parts;
@@ -79,6 +84,16 @@ export class Session {
   get level() {
     return Math.min(this.levels[this.family] ?? 0, this.versions.length - 1);
   }
+  /** What Easier and Harder change. On a walk that is always the quick minute: walk it, or jog. */
+  get dial(): Family {
+    return this.activity === 'walk' ? 'pace' : this.family;
+  }
+  get softest() {
+    return !(this.levels[this.dial] ?? 0);
+  }
+  get strongest() {
+    return (this.levels[this.dial] ?? 0) >= versionsFor(this.dial, this.room).length - 1;
+  }
   get move(): Version {
     return this.versions[this.level];
   }
@@ -100,10 +115,11 @@ export class Session {
   pose(who: 'me' | 'friend'): Motion {
     const own = who === 'friend' && this.friend?.activity;
     const at = own ? (this.theirs ?? momentAt(this.minutes, this.t, own)) : this;
-    if (at.resting) return 'stand';
+    if (at.resting || this.breath) return 'stand';
     if (who === 'me') return this.paused ? 'stand' : this.move.motion;
-    const all = versionsFor(own ? partsFor(this.minutes, own)[at.block].family : this.family, { quiet: false, standing: false, clothes: false });
-    return all[Math.min(1, all.length - 1)].motion;
+    const family = own ? partsFor(this.minutes, own)[at.block].family : this.family;
+    const all = versionsFor(family, { quiet: false, standing: false, clothes: false });
+    return all[family === 'pace' ? 0 : Math.min(1, all.length - 1)].motion;
   }
   /** Nobody looks at a figure on a bike. So there is none for somebody who rides. */
   drawn(who: 'me' | 'friend') {
@@ -132,7 +148,7 @@ export class Session {
   // ------------------------------------------------------------ what a person can do
   start() {
     this.last = performance.now();
-    if (this.startsAt !== undefined) this.t = Math.max(0, (this.clock() - this.startsAt) / 1000);
+    if (this.startsAt !== undefined) this.t = this.since(this.startsAt);
     const step = (now: number) => {
       if (this.ended) return;
       this.advance(now);
@@ -156,21 +172,52 @@ export class Session {
   }
   /** Softer (-1) or stronger (+1). Nobody else sees it. */
   shift(by: -1 | 1) {
-    const next = Math.min(this.versions.length - 1, Math.max(0, this.level + by));
-    if (next === this.level) return;
-    this.levels = { ...this.levels, [this.family]: next };
+    const most = versionsFor(this.dial, this.room).length - 1;
+    const now = Math.min(this.levels[this.dial] ?? 0, most);
+    const next = Math.min(most, Math.max(0, now + by));
+    if (next === now) return;
+    this.levels = { ...this.levels, [this.dial]: next };
     this.tell('pose');
     this.tell('shift');
     this.tell('change');
   }
 
+  /** The versions of this part that are not far from yours. The friend may choose one of them for you. */
+  near(): string[] {
+    return this.versions.filter((_, i) => Math.abs(i - this.level) <= 1).map((v) => v.name);
+  }
+  /** The friend chose this one. */
+  take(name: string): boolean {
+    const at = this.versions.findIndex((v) => v.name === name);
+    if (at < 0) return false;
+    this.levels = { ...this.levels, [this.family]: at };
+    this.tell('pose');
+    this.tell('change');
+    return true;
+  }
+
+  /** Seconds since the shared start, without the moments in which both stood still. */
+  private since(start: number) {
+    const now = this.clock();
+    const stood = this.pauses.reduce((sum, at) => sum + Math.min(STOP, Math.max(0, now - at)), 0);
+    return Math.max(0, (now - start - stood) / 1000);
+  }
   private advance(now: number) {
     const step = Math.min(1, (now - this.last) / 1000);
     this.last = now;
-    if (this.startsAt !== undefined) this.t = Math.max(0, (this.clock() - this.startsAt) / 1000);
+    if (this.startsAt !== undefined) this.t = this.since(this.startsAt);
     else if (!this.paused) this.t += step;
     if (!this.paused || this.together) this.beat = this.t;
 
+    const stop = this.pauses.find((at) => this.clock() >= at && this.clock() < at + STOP);
+    const breath = stop === undefined ? 0 : Math.ceil((stop + STOP - this.clock()) / 1000);
+    if (breath !== this.breath) {
+      const edge = !breath || !this.breath;
+      this.breath = breath;
+      if (edge) this.tell('pose');
+      this.tell('breath', breath);
+      this.tell('change');
+    }
     const m = momentAt(this.minutes, this.t, this.activity);
     this.left = m.left;
     if (m.done) {

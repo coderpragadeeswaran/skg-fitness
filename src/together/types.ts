@@ -14,6 +14,9 @@ export interface Person {
   ready: boolean;
   resting: boolean;
   done: boolean;
+  offer: { block: number; moves: string[] } | null; // you may choose their next move
+  gift: { block: number; move: string } | null; // what they chose for you
+  five: boolean; // high five at the end
 }
 export interface RoomView {
   code: string;
@@ -27,6 +30,7 @@ export interface RoomView {
   asked: boolean; // groups: the admin asked "Can we start?"
   countTo: number | null; // the others have time until then to say yes
   people: Person[];
+  pauses: { at: number; mine: boolean }[]; // "breathe with me"
   gone: string[]; // names of people who left
   runs: { name: string; at: number }[]; // did this workout earlier: you can still go beside them
 }
@@ -77,6 +81,8 @@ export interface Friend {
   days: number;
   sent: boolean; // you sent something today
   got: boolean; // they did, for the same day
+  moving: { until: number; activity: Activity } | null; // in a workout right now
+  cheer: { at: number; line: number } | null; // the last one they sent you
   sleeps: boolean; // a day was missed. It goes on when both send again
   send: { id: string; at: number; scene: string; own: boolean; did: string; minutes: number; seen: boolean } | null; // what they sent, for 24 hours
 }

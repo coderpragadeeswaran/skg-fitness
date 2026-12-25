@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { App } from '../stage';
 import facts from '../app/facts.json';
 import { alone, useCompanion, withSample } from '../app/companion';
+import { useInbox } from '../app/inbox';
 import { go } from '../app/nav';
+import { together } from '../together';
+import { Cheer } from './People';
 import { SAMPLES } from '../app/people';
 import { daysAway, doneToday, today, useStore, weekMinutes } from '../app/store';
 import { trial } from '../app/trial';
@@ -78,6 +81,7 @@ function Start() {
         ))}
       </div>
       {ACTIVITY[activity].tip && <p className="fine tip">{ACTIVITY[activity].tip}</p>}
+      <Now />
       <Beside />
       <MainButton text="Go" carry onPress={(from) => go('workout', '', from)} />
       <div className="row" style={{ marginTop: 6 }}>
@@ -105,6 +109,11 @@ function Start() {
   );
 }
 
+/** Only when a friend is moving right now. */
+function Now() {
+  const friend = useInbox((s) => s.friends).find((f) => f.moving && f.moving.until > together.now());
+  return friend ? <p><Cheer friend={friend} /></p> : null;
+}
 /** Who moves beside you. */
 function Beside() {
   const beside = useCompanion((s) => s.beside);

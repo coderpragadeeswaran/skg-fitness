@@ -6,7 +6,7 @@
 import { internalMutationGeneric as internalMutation, makeFunctionReference, mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
 import { v } from 'convex/values';
 import { here, phoneOf } from './phones';
-import type { Model, Read, Write } from './schema';
+import { activity, type Model, type Read, type Write } from './schema';
 import { dayAt, overdue, sent, type Streak } from './streak';
 import { cleanText } from './words';
 
@@ -127,6 +127,27 @@ export const picture = query({
   },
 });
 
+const CHEER = 15_000; // ms between two cheers of the same person
+/** This phone is in a workout, or it ended (seconds 0). Friends see it and can cheer. */
+export const moving = mutation({
+  args: { key: v.string(), activity, seconds: v.number() },
+  handler: async (ctx: Write, { key, activity, seconds }) => {
+    const me = await phoneOf(ctx, key);
+    if (me) await ctx.db.patch(me._id, { moving: seconds > 0 ? { until: Date.now() + Math.min(seconds, 700) * 1000, activity } : undefined });
+  },
+});
+/** Not words, only the number of a line the app knows. So a cheer is always a kind one. */
+export const cheer = mutation({
+  args: { ...mine, line: v.number() },
+  handler: async (ctx: Write, { key, phone, line }) => {
+    const them = await other(ctx, key, phone);
+    const pair = them && (await pairOf(ctx, key, them.key));
+    if (pair?.state !== 'yes' || !them?.moving || them.moving.until < Date.now()) return;
+    const field = pair.one === key ? 'cheerOne' : 'cheerTwo';
+    if (Date.now() - (pair[field]?.at ?? 0) >= CHEER) await ctx.db.patch(pair._id, { [field]: { at: Date.now(), line } });
+  },
+});
+
 /** For the inbox: friends, requests, their numbers, and what came today. */
 export async function friendsOf(ctx: Read, key: string) {
   const now = Date.now();
@@ -149,6 +170,8 @@ export async function friendsOf(ctx: Read, key: string) {
       sent: s[first ? 'one' : 'two'].includes(today),
       got: s[first ? 'two' : 'one'].includes(today),
       sleeps: overdue(s, today, theirDay),
+      moving: p.state === 'yes' && them.moving && them.moving.until > now ? them.moving : null,
+      cheer: (first ? p.cheerTwo : p.cheerOne) ?? null,
       send: got && now - got.at < KEPT ? { id: got._id as string, at: got.at, scene: got.scene, own: !!got.picture, did: got.did, minutes: got.minutes, seen: got.seen } : null,
     });
   }

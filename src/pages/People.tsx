@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react';
 import { App } from '../stage';
 import { names } from '../app/activity';
 import { withSample } from '../app/companion';
-import { befriend, moveWith, sayYes, useInbox, useSheet } from '../app/inbox';
+import { befriend, cheer, moveWith, sayYes, useInbox, useSheet } from '../app/inbox';
 import { go } from '../app/nav';
 import { SAMPLES } from '../app/people';
 import { today, useStore } from '../app/store';
@@ -23,6 +24,23 @@ const goWith = (id: string) => {
   go('ready', id);
 };
 
+/** A friend is in a workout right now. A tap, and the voice in their ear says it. */
+export function Cheer({ friend }: { friend: Friend }) {
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    if (!sent) return;
+    const timer = setTimeout(() => setSent(false), 15_000);
+    return () => clearTimeout(timer);
+  }, [sent]);
+  const left = friend.moving ? Math.ceil((friend.moving.until - together.now()) / 60_000) : 0;
+  if (left < 1) return null;
+  return (
+    <span className="cheer">
+      {friend.name} is {friend.moving!.activity === 'home' ? 'exercising' : friend.moving!.activity === 'walk' ? 'walking' : 'riding'} now, {left} min to go.{' '}
+      {sent ? <b>Sent.</b> : <Link onPress={() => (setSent(true), cheer(friend.phone))}>Cheer</Link>}
+    </span>
+  );
+}
 const howIsIt = (f: Friend) =>
   f.state === 'waiting' ? 'asked, no answer yet' : f.sleeps ? 'asleep, wakes up when you both send' : f.sent && f.got ? 'you both sent today' : f.sent ? `waits for ${f.name}` : f.got ? `${f.name} sent, your turn` : f.days ? 'nothing yet today' : 'no streak yet';
 
@@ -52,7 +70,7 @@ function Friends() {
                 {f.name}
               </button>
               <span className="fine">
-                {howIsIt(f)}
+                {f.moving && f.moving.until > together.now() ? <Cheer friend={f} /> : howIsIt(f)}
                 {f.send && (
                   <>
                     {' '}
@@ -149,7 +167,7 @@ export function People() {
         </div>
         <Crew people={SAMPLES.map((p) => ({ id: p.id, name: p.name, sample: p, line: `${p.earlier}, ${p.doing}`, call: `Go with ${p.name}`, onGo: () => goWith(p.id) }))} />
         <p className="fine pad" style={{ marginTop: 14 }}>
-          When you move together, others see a drawn figure, not you or your room. A picture of you goes out only when you send one to a friend.
+          When you move together, others see a drawn figure, not you or your room. A picture of you goes out only when you send one to a friend. Friends also see when you are in a workout, so they can cheer.
         </p>
       </section>
       <div className="end" />

@@ -321,3 +321,53 @@ test('friends and a streak: only after a yes, counted for each pair, the picture
   await t.finishAllScheduledFunctions(vi.runAllTimers);
   expect(await t.run(async (ctx) => [(await ctx.db.query('pictures').take(9)).length, (await ctx.db.query('sends').take(9)).length])).toEqual([0, 0]);
 });
+
+test('two in a workout: breathe together, choose the next move for the other, high five', async () => {
+  const { people: [asha, ben], t } = await meeting('Asha', 'Ben');
+  for (const p of [asha, ben]) await p.pick('home');
+  for (const p of [asha, ben]) await p.ready();
+  const start: number = (await asha.view()).startsAt;
+  vi.useFakeTimers({ now: start + 60_000, toFake: ['Date'] });
+  const self = (v: { people: { me: boolean }[] }) => v.people.find((p) => p.me);
+
+  await t.mutation(rooms.breathe, asha.me);
+  await t.mutation(rooms.breathe, ben.me); // one at a time
+  expect((await ben.view()).pauses).toMatchObject([{ mine: false }]);
+  for (const at of [90_000, 120_000, 150_000]) {
+    vi.setSystemTime(start + at);
+    await t.mutation(rooms.breathe, asha.me);
+  }
+  expect((await ben.view()).pauses).toHaveLength(2); // twice for each, then it is enough
+
+  await t.mutation(rooms.offer, { ...ben.me, block: 3, moves: ['Wall push-up', 'Knee push-up'] });
+  await t.mutation(rooms.give, { ...asha.me, move: 'Push-up' }); // does not fit him today
+  expect(self(await ben.view())).toMatchObject({ gift: null });
+  await t.mutation(rooms.give, { ...asha.me, move: 'Knee push-up' });
+  expect(self(await ben.view())).toMatchObject({ gift: { block: 3, move: 'Knee push-up' } });
+
+  vi.setSystemTime(start + 380_000); // six minutes and two stops
+  await t.mutation(rooms.five, asha.me);
+  expect((await ben.view()).people.map((p: { five: boolean }) => p.five)).toEqual([true, false]);
+});
+test('a cheer: only from a friend, only while you move, and not all the time', async () => {
+  vi.useFakeTimers({ now: new Date('2026-12-26T06:00:00Z'), toFake: ['Date'] });
+  const t = server();
+  const { friends } = anyApi;
+  for (const [key, name] of [['a', 'Asha'], ['b', 'Ben']]) await t.mutation(phones.hello, { key, name });
+  const [asha, ben] = await t.run(async (ctx) => (await ctx.db.query('phones').take(2)).map((p) => p._id as string));
+  const mine = async (key: string) => (await t.query(asks.inbox, { key })).friends[0];
+  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 1 });
+  await t.mutation(friends.add, { key: 'a', name: 'Asha', phone: ben });
+  await t.mutation(friends.moving, { key: 'a', activity: 'walk', seconds: 590 });
+  expect(await mine('b')).toMatchObject({ state: 'asks', moving: null }); // not friends yet: he does not see it
+  await t.mutation(friends.add, { key: 'b', name: 'Ben', phone: asha });
+  expect((await mine('b')).moving).toMatchObject({ activity: 'walk' });
+  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 1 });
+  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 2 }); // too soon
+  expect((await mine('a')).cheer).toMatchObject({ line: 1 });
+  vi.setSystemTime(new Date('2026-12-26T06:00:20Z'));
+  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 2 });
+  expect((await mine('a')).cheer).toMatchObject({ line: 2 });
+  await t.mutation(friends.moving, { key: 'a', activity: 'walk', seconds: 0 });
+  expect((await mine('b')).moving).toBeNull();
+});

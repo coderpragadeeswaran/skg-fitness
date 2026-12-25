@@ -22,17 +22,16 @@ const EXERCISE: Record<Minutes, Family[]> = {
   3: ['legs', 'push', 'reach'],
 };
 /** Seconds of the parts on the way: easy, quicker, easy, ... */
-const ON_THE_WAY: Record<Minutes, number[]> = {
-  10: [80, 90, 80, 90, 80, 90, 70],
-  6: [60, 75, 70, 75, 60],
-  3: [50, 60, 50],
+const ON_THE_WAY: Record<'walk' | 'ride', Record<Minutes, number[]>> = {
+  walk: { 10: [120, 60, 120, 60, 120, 60, 40], 6: [90, 60, 90, 60, 40], 3: [60, 45, 55] },
+  ride: { 10: [80, 90, 80, 90, 80, 90, 70], 6: [60, 75, 70, 75, 60], 3: [50, 60, 50] },
 };
 const EASY = { walk: 'stroll', ride: 'roll' } as const;
 const QUICK = { walk: 'pace', ride: 'pedal' } as const;
 
 export function partsFor(minutes: Minutes, activity: Activity = 'home'): Part[] {
   if (activity === 'home') return EXERCISE[minutes].map((family, i) => ({ family, rest: i ? REST : FIRST_REST, long: MOVE }));
-  return ON_THE_WAY[minutes].map((long, i) => ({ family: i % 2 ? QUICK[activity] : EASY[activity], rest: i ? 0 : FIRST_REST, long }));
+  return ON_THE_WAY[activity][minutes].map((long, i) => ({ family: i % 2 ? QUICK[activity] : EASY[activity], rest: i ? 0 : FIRST_REST, long }));
 }
 
 export interface Moment {

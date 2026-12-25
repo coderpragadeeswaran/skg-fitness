@@ -29,6 +29,7 @@ export interface Meeting {
   countTo: number | null; // end of the five seconds
 }
 export const GRACE = 5000; // ms for those who did not say yes yet
+export const STOP = 10_000; // ms of "breathe with me"
 type Dice = () => number;
 const oneOf = (list: Activity[], dice: Dice) => list[Math.floor(dice() * list.length)];
 

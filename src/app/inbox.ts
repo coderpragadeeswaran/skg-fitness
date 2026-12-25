@@ -65,6 +65,12 @@ export function befriend(phone: string) {
   else asAdult(ask);
 }
 
+/** What the voice says when a friend cheers: "Meera says: keep going, Praga!" The server only gets the number, so nobody can write something else. */
+export const CHEERS = ['keep going', 'you’ve got this', 'nice and easy', 'looking good'];
+/** Sends the next line. The server takes one every 15 seconds. */
+let line = Math.floor(Math.random() * CHEERS.length);
+export const cheer = (phone: string) => void together.friend.cheer(phone, line++ % CHEERS.length).catch(() => {});
+
 /** Somebody asked you, and you say yes. */
 export function sayYes(ask: Ask) {
   const yes = () => {

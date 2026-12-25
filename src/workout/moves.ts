@@ -38,14 +38,11 @@ export const FAMILIES: Record<Family, Version[]> = {
     { name: 'Slow climb', motion: 'climb', help: 'Hands on the floor. One knee forward, then the other.', floor: true, wide: true },
   ],
   // on the way: the voice does the work, the screen is only for a short look
-  stroll: [
-    { name: 'Slow walk', motion: 'walk', pace: 1.35, help: 'No hurry. Shoulders loose.' },
-    { name: 'Easy walk', motion: 'walk', pace: 1.15, help: 'You can talk and breathe.' },
-  ],
+  // a walk is two minutes easy, one minute `pace`. That minute is quicker steps, or a slow jog
+  stroll: [{ name: 'Easy walk', motion: 'walk', pace: 1.2, help: 'No hurry. You can talk and breathe.' }],
   pace: [
-    { name: 'A bit quicker', motion: 'walk', pace: 1.05, help: 'Longer steps, arms along.' },
-    { name: 'Quick walk', motion: 'walk', pace: 0.95, help: 'Like you are late for a bus.' },
-    { name: 'Light run', motion: 'run', pace: 0.8, help: 'Only if it feels good.' },
+    { name: 'A bit quicker', motion: 'walk', pace: 1, help: 'Longer steps, arms along.' },
+    { name: 'Slow jog', motion: 'run', pace: 0.9, help: 'Start slow. If you can still talk, it is right.' },
   ],
   roll: [
     { name: 'Roll along', motion: 'stand', help: 'Light gear, easy legs.' },

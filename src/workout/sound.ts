@@ -113,7 +113,7 @@ export function playAlong(s: Session, muted: boolean) {
   const say = (text: string) => on && speak(text);
 
   const way = s.activity !== 'home';
-  const HELLO = { home: 'Hey. Take your time.', walk: 'Hey. Shoes on, phone away. I talk, you walk.', ride: 'Hey. Eyes on the road, I do the talking.' };
+  const HELLO = { home: 'Hey. Take your time.', walk: 'Hey. Start slow. I talk, you walk.', ride: 'Hey. Eyes on the road, I do the talking.' };
   const introduce = () => {
     const move = `${s.move.name}. ${s.move.help}`;
     if (!s.block) return say(way ? `${HELLO[s.activity]} ${s.move.name}.` : `${HELLO.home} ${move}`);
@@ -147,7 +147,12 @@ export function playAlong(s: Session, muted: boolean) {
       if (on) nice();
       onTheWay();
     }),
+    s.on('breath', (n) => {
+      if (n === 10) say('Breathe together. In, and out.');
+      if (n! <= 3) say(n ? String(n) : 'And go on.');
+    }),
     s.on('shift', () => {
+      if (s.activity === 'walk') return say(s.softest ? 'Okay, just walking.' : 'Two minutes walk, one minute slow jog. Start slow.');
       if (!s.resting) say(`${s.move.name}.${way ? ' ' + s.move.help : ''}`);
     }),
     s.on('frame', () => {
@@ -162,7 +167,14 @@ export function playAlong(s: Session, muted: boolean) {
       say(s.together ? 'Done. Together.' : 'Done. That was it.');
     }),
   ];
+  /** Says it when there is a free moment, not in the middle of a sentence and not in the three, two, one. */
+  const between = (text: string, until = Date.now() + 12_000) => {
+    if (s.ended || Date.now() > until) return;
+    if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending || s.breath || (s.resting && s.left < 5)) return void setTimeout(() => between(text, until), 400);
+    say(text);
+  };
   return {
+    between,
     mute(off: boolean) {
       on = !off;
       loud(on ? 0.7 : 0, 0.3);

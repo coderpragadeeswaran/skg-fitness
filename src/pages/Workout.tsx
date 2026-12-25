@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App } from '../stage';
 import { names } from '../app/activity';
+import { CHEERS, useInbox } from '../app/inbox';
 import { useCompanion } from '../app/companion';
 import { go } from '../app/nav';
 import { SAMPLES } from '../app/people';
 import { today, useStore } from '../app/store';
 import { trial } from '../app/trial';
-import { together, type Person } from '../together';
+import { together, type Person, type RoomView } from '../together';
+import { HighFive, PickTheirs } from '../ui/Duo';
 import { Piece } from '../ui/Piece';
 import { useAwake } from '../ui/parts';
 import { Session } from '../workout/session';
@@ -24,6 +26,10 @@ export function Workout() {
   const [tone, setTone] = useState({ top: 'lit', low: 'lit' });
   const [asking, setAsking] = useState(false);
   const [mates, setMates] = useState<Person[]>([]);
+  const [shared, setShared] = useState<RoomView | null>(null);
+  const [told, setTold] = useState(''); // a cheer, or what the friend chose. It goes away by itself
+  const [five, setFive] = useState(false);
+  const crew = useRef<Person[]>([]);
   const way = useRef<HTMLDivElement>(null);
   useAwake();
 
@@ -38,7 +44,8 @@ export function Workout() {
       session.on('end', () => {
         finish(session, from);
         if (companion.room) void together.tell(companion.room, { done: true });
-        go('done');
+        if (companion.startsAt && crew.current.length === 1 && crew.current[0].here) setFive(true);
+        else go('done');
       }),
     ];
     if (companion.room)
@@ -46,6 +53,9 @@ export function Workout() {
         together.watch(companion.room, (r) => {
           const all = r?.people.filter((p) => !p.me && p.ready) ?? [];
           setMates(all);
+          setShared(r);
+          crew.current = all;
+          session.pauses = r?.pauses.map((p) => p.at) ?? [];
           // everybody who came in later is with you too
           useCompanion.setState((c) => (c.startsAt ? { mates: all.map(({ id, name }) => ({ id, name })) } : c));
         }),
@@ -53,13 +63,55 @@ export function Workout() {
     sound.current = playAlong(session, muted);
     session.start();
     if (trial('skip') !== null) session.skipTo(session.length - 8);
+    const seconds = () => Math.round(session.length - session.at);
+    void together.friend.moving(activity, seconds()).catch(() => {}); // friends can cheer now
     return () => {
+      void together.friend.moving(activity, 0).catch(() => {});
       offs.forEach((off) => off());
       sound.current?.stop();
       session.stop();
       useCompanion.setState({ room: '', startsAt: undefined, mates: [] });
     };
   }, [session]);
+
+  // two who exercise together: say which moves would fit me next, and take what the friend chose
+  const duo = !!companion.startsAt && mates.length === 1 && mates[0].here;
+  const swap = duo && activity === 'home' && !!shared && !shared.own;
+  const me = shared?.people.find((p) => p.me);
+  const { block, resting, breath } = session;
+  useEffect(() => {
+    if (!swap || !resting || !block) return;
+    const moves = session.near();
+    if (moves.length > 1) void together.offer(companion.room, block, moves).catch(() => {});
+  }, [swap, resting, block]);
+  const gift = me?.gift;
+  useEffect(() => {
+    if (!gift || gift.block !== session.block || !session.resting || !session.take(gift.move)) return;
+    set({ levels: session.levels });
+    setTold(`${mates[0]?.name} picked this one for you`);
+    sound.current?.between(`${mates[0]?.name} picked ${gift.move} for you.`);
+  }, [gift?.block, gift?.move]);
+
+  // a friend who is not in the workout can cheer
+  const heard = useRef(together.now());
+  useEffect(
+    () =>
+      useInbox.subscribe(({ friends }) => {
+        for (const f of friends) {
+          if (!f.cheer || f.cheer.at <= heard.current) continue;
+          heard.current = f.cheer.at;
+          const line = `${f.name} says: ${CHEERS[f.cheer.line % CHEERS.length]}${App.me ? `, ${App.me}` : ''}!`;
+          setTold(line);
+          sound.current?.between(line);
+        }
+      }),
+    [],
+  );
+  useEffect(() => {
+    if (!told) return;
+    const timer = setTimeout(() => setTold(''), 7000);
+    return () => clearTimeout(timer);
+  }, [told]);
 
   const pause = () => {
     session.pause();
@@ -69,15 +121,16 @@ export function Workout() {
     session.shift(by);
     set({ levels: session.levels });
   };
-  const { move, resting, paused, level, versions, families, block } = session;
+  const { move, paused, families } = session;
   // two rooms need two people
   // and a walk or a ride happens on a road, not in front of a wall
   const picture = activity !== 'home' ? 'numeral' : !companion.beside && choices.move === 'tworooms' ? 'shadow' : choices.move;
   // on a bike nobody is drawn, so the name stands here
   const besideMe = session.friend && !session.drawn('friend') ? `with ${session.friend.name}, ${session.friend.note}` : '';
-  const news = (companion.startsAt && newsOf(mates)) || besideMe;
+  const news = told || (companion.startsAt && newsOf(mates)) || besideMe;
+  const breaths = shared?.pauses.filter((p) => p.mine).length ?? 0;
   // in a pocket the screen gets touched: on the way the buttons sleep, one tap wakes them
-  const asleep = useSleep(activity !== 'home' && !asking && !paused);
+  const asleep = useSleep(activity !== 'home' && !asking && !paused && !breath);
 
   return (
     <>
@@ -105,25 +158,41 @@ export function Workout() {
               {muted ? 'Sound is off' : 'Sound is on'}
             </button>
           </div>
-          <p className="d mv">{move.name}</p>
-          <p className="help">{paused ? 'Take your time.' : asleep.on ? 'Tap for the buttons' : resting || activity !== 'home' ? `${resting ? 'Next. ' : ''}${move.help}` : ''}</p>
-          {news && <p className="note">{news}</p>}
+          <p className="d mv">{breath ? 'Breathe' : move.name}</p>
+          <p className="help">{breath ? `With ${mates[0]?.name ?? 'your friend'}, ${breath} more. Then you both go on.` : paused ? 'Take your time.' : asleep.on ? 'Tap for the buttons' : resting || activity !== 'home' ? `${resting ? 'Next. ' : ''}${move.help}` : ''}</p>
+          {news && <p className={'note' + (told ? ' told' : '')}>{news}</p>}
           <p id="now" className="sr" aria-live="polite">
             {resting ? `Next: ${move.name}` : move.name}
           </p>
         </div>
+        {swap && <PickTheirs code={companion.room} session={session} friend={mates[0]} />}
+        {duo && paused && !breath && breaths < 2 && (
+          <div className="pick-theirs">
+            <p>{mates[0].name} goes on.</p>
+            <button
+              type="button"
+              onClick={() => {
+                pause();
+                void together.breathe(companion.room).catch(() => {});
+              }}
+            >
+              Breathe with me, 10 seconds
+            </button>
+          </div>
+        )}
         <div className={'down ' + tone.low}>
-          <button type="button" disabled={level === 0} onClick={() => shift(-1)}>
-            Easier
+          <button type="button" disabled={session.softest} onClick={() => shift(-1)}>
+            {activity === 'walk' ? 'Just walk' : 'Easier'}
           </button>
           <button type="button" onClick={pause}>
             {paused ? 'Go on' : 'Pause'}
           </button>
-          <button type="button" disabled={level === versions.length - 1} onClick={() => shift(1)}>
-            Harder
+          <button type="button" disabled={session.strongest} onClick={() => shift(1)}>
+            {activity === 'walk' ? 'Add a jog' : 'Harder'}
           </button>
         </div>
       </div>
+      {five && <HighFive code={companion.room} friend={mates[0]} name={App.me} muted={muted} onDone={() => go('done')} />}
       {asking && <Leave onStay={() => setAsking(false)} />}
     </>
   );
@@ -177,7 +246,7 @@ function finish(s: Session, from: Date) {
   const to = new Date();
   const start = new Date(Math.min(from.getTime(), to.getTime() - s.minutes * 60_000));
   const sample = SAMPLES.find((p) => p.name === beside?.name);
-  const what = WHAT[s.activity];
+  const what = s.activity === 'walk' && !s.softest ? 'Walk and jog' : WHAT[s.activity];
   const all = mates.length ? names(mates.map((m) => m.name)) : beside?.name;
   useStore.getState().finish({ minutes: s.minutes, what, with: all, levels: s.levels });
   for (const m of mates) useStore.getState().meet({ id: m.id, name: m.name, room, at: Date.now() });

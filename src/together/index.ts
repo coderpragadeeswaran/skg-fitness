@@ -46,6 +46,10 @@ export const together = {
   minutes: (code: string, minutes: Minutes) => run<void>('rooms:minutes', { code, key, minutes }),
   hop: (code: string) => run<void>('rooms:hop', { code, key }),
   go: (code: string) => run<void>('rooms:go', { code, key }),
+  breathe: (code: string) => run<void>('rooms:breathe', { code, key }),
+  offer: (code: string, block: number, moves: string[]) => run<void>('rooms:offer', { code, key, block, moves }),
+  give: (code: string, move: string) => run<void>('rooms:give', { code, key, move }),
+  five: (code: string) => run<void>('rooms:five', { code, key }),
   tell: (code: string, state: { resting?: boolean; done?: boolean }) => run<void>('rooms:tell', { code, key, ...state }),
   watch(code: string, got: (room: RoomView | null) => void) {
     const beat = setInterval(() => void run('rooms:tell', { code, key }).catch(() => {}), BEAT);
@@ -76,6 +80,8 @@ export const together = {
     block: (phone: string) => run<void>('friends:block', { key, phone }),
     /** Says how many got it. picture = your own one as text, else one of the app's photos (scene). */
     send: (phones: string[], what: { scene: string; picture?: string; did: string; minutes: number }, name: string) => run<number>('friends:send', { key, name, phones, ...what, zone: zone() }),
+    moving: (activity: Activity, seconds: number) => run<void>('friends:moving', { key, activity, seconds }),
+    cheer: (phone: string, line: number) => run<void>('friends:cheer', { key, phone, line }),
     seen: (id: string) => run<void>('friends:seen', { key, id }),
     picture: (id: string) => read<string | null>('friends:picture', { key, id }),
   },

@@ -15,6 +15,7 @@ const schema = defineSchema({
     name: v.string(),
     seen: v.number(), // the app was open
     last: v.union(v.null(), v.object({ at: v.number(), minutes: v.number(), activity })), // the last workout with others
+    moving: v.optional(v.object({ until: v.number(), activity })), // in a workout until then. Only friends see it
     zone: v.optional(v.number()), // minutes ahead of London time, so that a day of a streak ends at midnight at home
   }).index('by_key', ['key']),
 
@@ -30,6 +31,7 @@ const schema = defineSchema({
     lead: v.union(v.string(), v.null()), // the admin of the group, null between friends
     asked: v.boolean(),
     countTo: v.union(v.number(), v.null()),
+    pauses: v.optional(v.array(v.object({ at: v.number(), key: v.string() }))), // "breathe with me": the clock of both stands still
   }).index('by_code', ['code']),
 
   guests: defineTable({
@@ -47,6 +49,10 @@ const schema = defineSchema({
     resting: v.boolean(),
     done: v.boolean(), // finished the round that runs now
     doneAt: v.union(v.number(), v.null()), // the last time they finished this workout
+    // only when two people exercise together
+    offer: v.optional(v.object({ block: v.number(), moves: v.array(v.string()) })), // what would fit me next. The friend may choose
+    gift: v.optional(v.object({ block: v.number(), move: v.string() })), // what the friend chose for me
+    five: v.optional(v.number()), // high five at the end of the workout that began then
   }).index('by_room', ['room', 'key']),
 
   // "Move with me": somebody has to say yes first
@@ -88,6 +94,8 @@ const schema = defineSchema({
     by: v.string(), // who asked, or who blocked
     at: v.number(),
     streak: v.object({ days: v.number(), last: v.string(), one: v.array(v.string()), two: v.array(v.string()) }), // see streak.ts
+    cheerOne: v.optional(v.object({ at: v.number(), line: v.number() })), // the last cheer that `one` sent
+    cheerTwo: v.optional(v.object({ at: v.number(), line: v.number() })),
   })
     .index('by_one', ['one', 'two'])
     .index('by_two', ['two']),

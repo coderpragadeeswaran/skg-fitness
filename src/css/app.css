@@ -237,3 +237,21 @@ section + section.part, .part { margin-top: 34px; }
 .streak .who { max-height: 98px; overflow: auto; }
 .streak label.lnk { position: relative; min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-height: 640px) { .strip .d { font-size: calc(var(--k) * 34px); } .strips { min-height: 160px; } }
+
+/* for two (ui/Duo.tsx) */
+.pick-theirs { position: absolute; left: 20px; right: 20px; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px; }
+/* the names of the two lie under it, a soft dark covers them */
+.pick-theirs::before { content: ''; position: absolute; z-index: -1; inset: -70px -20px calc(-92px - env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(0 0 0 / 0.78) 45%); }
+.hud:has(.pick-theirs) .down { color: var(--lit); text-shadow: none; }
+.pick-theirs p { width: 100%; font-weight: var(--t-b); color: var(--lit); text-shadow: 0 0 12px rgb(0 0 0 / 0.75); }
+.hud .pick-theirs button { min-height: 48px; padding: 0 20px 2px; font-size: 17px; font-weight: var(--t-b); background: #fffcf4; color: #15110b; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.five { position: absolute; inset: 0; z-index: 30; display: block; overflow: hidden; color: #15110b; text-align: left; animation: come 260ms; background: #15110b; }
+.five .half { position: absolute; left: 0; right: 0; height: 58%; padding: 0 24px; display: flex; transition: transform 420ms var(--out); }
+.five .half:nth-child(1) { top: 0; align-items: center; background: var(--c0); clip-path: polygon(0 0, 100% 0, 100% 78%, 0 92%); transform: translateY(-5%); }
+.five .half:nth-child(2) { bottom: 0; align-items: center; justify-content: flex-end; background: var(--c2); clip-path: polygon(0 22%, 100% 8%, 100% 100%, 0 100%); transform: translateY(5%); }
+.five.me .half:nth-child(1), .five.them .half:nth-child(2) { transform: none; }
+.five .half .d { font-size: calc(var(--k) * 92px); line-height: 0.9; white-space: nowrap; }
+.five.both .half .d { font-size: calc(var(--k) * 150px); }
+.five .say { position: absolute; left: 24px; right: 24px; bottom: calc(26px + env(safe-area-inset-bottom)); font-size: 23px; line-height: 1.2; font-weight: var(--t-b); }
+.hud .note.told { display: inline-block; padding: 6px 14px 7px; background: #15110b; color: #fffcf4; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+@media (prefers-reduced-motion: reduce) { .five .half { transition: none; } }

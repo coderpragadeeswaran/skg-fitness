@@ -10,7 +10,7 @@ interface Words {
 }
 export const ACTIVITY: Record<Activity, Words> = {
   home: { name: 'Exercise', ing: 'exercise', with: 'Exercise', sub: 'in your room, nothing needed', tip: '' },
-  walk: { name: 'Walk', ing: 'walking', with: 'Walk', sub: 'outside, or around the house', tip: 'The voice leads you. Keep the screen on, or it goes quiet.' },
+  walk: { name: 'Walk', ing: 'walking', with: 'Walk', sub: 'outside, or around the house', tip: 'The voice leads you. A slow jog in between if you like. Keep the screen on, or it goes quiet.' },
   ride: { name: 'Ride', ing: 'cycling', with: 'Ride', sub: 'on your bike, the voice leads', tip: 'Listen, don’t look: eyes on the road. Keep the screen on, or the voice goes quiet.' },
 };
 export const ORDER: Activity[] = ['home', 'walk', 'ride'];

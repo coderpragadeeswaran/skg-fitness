@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { afterWorkout, addDays, firstPlan, flow, later } from '../src/app/week';
-import { FAMILIES, versionsFor, type Family } from '../src/workout/moves';
+import { FAMILIES, NO_LIMITS, versionsFor, type Family } from '../src/workout/moves';
+import { Session } from '../src/workout/session';
 import { lengthOf, momentAt, type Minutes } from '../src/workout/plan';
 
 const today = '2026-12-24';
@@ -47,4 +48,18 @@ test('every room always leaves a move for every family', () => {
           if (quiet) expect(list.some((v) => v.loud)).toBe(false);
           if (standing) expect(list.some((v) => v.floor)).toBe(false);
         }
+});
+
+test('breathe with me: the clock of both stands still for ten seconds, then goes on', () => {
+  let now = 0;
+  const session = new Session({ minutes: 3, room: NO_LIMITS, levels: {}, friend: null, startsAt: 0, now: () => now });
+  session.pauses = [30_000];
+  const at = (ms: number) => ((now = ms), session['since'](0));
+  expect([at(29_000), at(30_000), at(35_000), at(40_000), at(45_000)]).toEqual([29, 30, 30, 30, 35]);
+});
+test('on a walk Harder adds the jog in every part of the walk', () => {
+  const session = new Session({ minutes: 10, activity: 'walk', room: NO_LIMITS, levels: {}, friend: null });
+  expect(session.move.name).toBe('Easy walk');
+  session.shift(1);
+  expect([session.levels.pace, session.move.name, session.strongest]).toEqual([1, 'Easy walk', true]);
 });

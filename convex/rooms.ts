@@ -19,7 +19,7 @@ const everybody = (ctx: Read, room: Room) => ctx.db.query('guests').withIndex('b
 /** Those who are really there now. */
 const present = (all: Person[]) => all.filter((p) => p.here && Date.now() - p.seen < QUIET);
 /** The workout of this room is running or just ended. */
-const running = (r: Room) => r.startsAt !== null && Date.now() < r.startsAt + r.minutes * 60_000;
+const running = (r: Room) => r.startsAt !== null && Date.now() < r.startsAt + r.minutes * 60_000 + (r.pauses?.length ?? 0) * rules.STOP;
 
 export async function makeRoom(ctx: Write, minutes: number, lead: string | null = null, first: rules.Activity | null = null) {
   if (![3, 6, 10].includes(minutes)) throw new Error('No workout with this length');
@@ -44,9 +44,9 @@ async function meet(ctx: Write, code: string, key: string, rule: (room: Room, al
 async function save(ctx: Write, room: Room, all: Person[]) {
   const start = rules.canStart(room, all, Date.now());
   for (const p of all)
-    await ctx.db.patch(p._id, { pick: p.pick, was: p.was, changedIn: p.changedIn, stays: p.stays, ready: p.ready, ...(start ? { done: false, resting: false } : {}) });
+    await ctx.db.patch(p._id, { pick: p.pick, was: p.was, changedIn: p.changedIn, stays: p.stays, ready: p.ready, ...(start ? { done: false, resting: false, offer: undefined, gift: undefined } : {}) });
   const { minutes, round, activity, own, news, asked, countTo } = room;
-  await ctx.db.patch(room._id, { minutes, round, activity, own, news, asked, countTo, startsAt: start ? Date.now() + LEAD : room.startsAt });
+  await ctx.db.patch(room._id, { minutes, round, activity, own, news, asked, countTo, startsAt: start ? Date.now() + LEAD : room.startsAt, ...(start ? { pauses: [] } : {}) });
 }
 
 export const create = mutation({
@@ -152,6 +152,42 @@ export const tell = mutation({
   },
 });
 
+// ------------------------------------------------------------ small things for two who move together
+/** Runs `job` when exactly two people are in the running workout, and this phone is one of them. */
+async function two(ctx: Write, code: string, key: string, job: (room: Room, me: Person, friend: Person) => Promise<unknown>) {
+  const room = await roomOf(ctx, code);
+  if (!room?.startsAt || Date.now() > room.startsAt + room.minutes * 60_000 + 60_000) return;
+  const all = (await everybody(ctx, room)).filter((p) => p.here && p.ready);
+  const me = all.find((p) => p.key === key);
+  if (me && all.length === 2) await job(room, me, all.find((p) => p !== me)!);
+}
+const BREATHS = 2; // for each person in one workout, so nobody can hold up the other one
+/** "Breathe with me": one second from now both clocks stand still for ten seconds. */
+export const breathe = mutation({
+  args: asked,
+  handler: (ctx: Write, { code, key }) =>
+    two(ctx, code, key, async (room) => {
+      const now = Date.now();
+      const before = room.pauses ?? [];
+      if (!running(room) || now < room.startsAt! || before.filter((p) => p.key === key).length >= BREATHS || before.some((p) => now < p.at + rules.STOP)) return;
+      await ctx.db.patch(room._id, { pauses: [...before, { at: now + 1000, key }] });
+    }),
+});
+/** "You pick mine": a phone says which moves would fit its person next, */
+export const offer = mutation({
+  args: { ...asked, block: v.number(), moves: v.array(v.string()) },
+  handler: (ctx: Write, { code, key, block, moves }) => two(ctx, code, key, (_, me) => ctx.db.patch(me._id, { offer: { block, moves: moves.slice(0, 3).map((m) => m.slice(0, 24)) } })),
+});
+/** and the friend takes one of these, nothing else. */
+export const give = mutation({
+  args: { ...asked, move: v.string() },
+  handler: (ctx: Write, { code, key, move }) =>
+    two(ctx, code, key, async (_, me, friend) => {
+      if (friend.offer?.moves.includes(move)) await ctx.db.patch(friend._id, { gift: { block: friend.offer.block, move } });
+    }),
+});
+export const five = mutation({ args: asked, handler: (ctx: Write, { code, key }) => two(ctx, code, key, (room, me) => ctx.db.patch(me._id, { five: room.startsAt! })) });
+
 export const view = query({
   args: asked,
   handler: async (ctx: Read, { code, key }) => {
@@ -172,10 +208,11 @@ export const view = query({
       asked: room.asked,
       countTo: room.countTo,
       news: room.news && { kind: room.news.kind, who: id(room.news.who) ?? '' },
+      pauses: (room.pauses ?? []).map((p) => ({ at: p.at, mine: p.key === key })),
       lead: id(room.lead ?? undefined) ?? (room.lead ? 'admin' : ''),
       people: people
         .filter((p) => p.here)
-        .map((p) => ({ id: p.phone as string, name: p.name, me: p.key === key, seen: p.seen, picked: p.pick !== null, pick: open || p.key === key ? p.pick : null, stays: p.stays, ready: p.ready, resting: p.resting, done: p.done })),
+        .map((p) => ({ id: p.phone as string, name: p.name, me: p.key === key, seen: p.seen, picked: p.pick !== null, pick: open || p.key === key ? p.pick : null, stays: p.stays, ready: p.ready, resting: p.resting, done: p.done, offer: p.offer ?? null, gift: p.key === key ? (p.gift ?? null) : null, five: p.five !== undefined && p.five === room.startsAt })),
       gone: people.filter((p) => !p.here && p.key !== key).map((p) => p.name),
       runs: people.filter((p) => p.doneAt && p.key !== key).map((p) => ({ name: p.name, at: p.doneAt! })),
     };
