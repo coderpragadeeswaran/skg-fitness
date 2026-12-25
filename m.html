@@ -36,6 +36,8 @@ const S={
    say(size,L[lv],'smallest gap',min,out.join(' | '))};
   for(const s of (q.get('sizes')||'1280x720,1366x650,1536x730,1920x890').split(','))for(const l of [0,1,2]){all.push(one(s,l));await nap(1200)}await Promise.all(all)},
  alone:async()=>{await open(0,'#/room/new')},
+ mins:async()=>{await pair();const d=F[0].contentDocument;for(let k=0;k<5;k++){d.querySelectorAll('.length .step')[1].click();await nap(80)}await nap(900);say([0,1].map(i=>F[i].contentDocument.querySelector('.length .dial').getAttribute('aria-valuenow')).join(' '));await open(2,'#/room/new');await S.group0()},
+ group0:async()=>{},
  pick:async()=>{await pair();await tap(0,'Walk')},
  differ:async()=>{await pair();await tap(0,'Walk');await tap(1,'Exercise')},
  stay:async()=>{await S.differ();await tap(0,'I stay')},
