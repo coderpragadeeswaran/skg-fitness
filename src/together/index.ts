@@ -3,7 +3,7 @@ import type { Minutes } from '../workout/plan';
 import { liveWire } from './live';
 import { localWire } from './local';
 import { closePractice, isPractice, openPractice, practiceWire, usePractice } from './practice';
-import { deviceKey, type Activity, type Ask, type FeedPage, type Friend, type GroupView, type Found, type Inbox, type LiveNow, type Person, type Pick, type RoomView } from './types';
+import { deviceKey, dropKey, type Activity, type Ask, type FeedPage, type Friend, type GroupView, type Found, type Inbox, type LiveNow, type Person, type Pick, type RoomView } from './types';
 export * from './types';
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
@@ -68,7 +68,17 @@ export const together = {
   },
 
   // ------------------------------------------------------------ requests, and what waits for you
-  hello: (name: string, adult: boolean) => run<void>('phones:hello', { key, name, adult, zone: zone() }),
+  hello: (name: string, adult: boolean, listed: boolean) => run<void>('phones:hello', { key, name, adult, listed, zone: zone() }),
+  /** Deletes everything the server has of this phone. Throws when the server does not answer. */
+  async forget() {
+    if (!wire.online()) throw new Error('No connection');
+    const late = new Promise<never>((_, no) => setTimeout(() => no(new Error('No answer')), 20_000));
+    const all = async () => {
+      while (!(await run<boolean>('forget:forget', { key })));
+    };
+    await Promise.race([all(), late]);
+    dropKey();
+  },
   /** Which of these usernames nobody else has. */
   free: (handles: string[]) => read<string[]>('phones:free', { key, handles }),
   /** Takes a username. false = somebody was quicker. */

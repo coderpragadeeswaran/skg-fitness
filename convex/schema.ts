@@ -16,7 +16,8 @@ const schema = defineSchema({
     seen: v.number(), // the app was open
     last: v.union(v.null(), v.object({ at: v.number(), minutes: v.number(), activity })), // the last workout with others
     handle: v.optional(v.string()), // the username, like praga45. Nobody else has the same
-    adult: v.optional(v.boolean()), // said 18 or over. Only they are in the list of who is here now
+    adult: v.optional(v.boolean()), // said 18 or over
+    listed: v.optional(v.boolean()), // wants to be in the list of who is here now. Only then the others in it see this phone
     // the workout that runs now, see live.ts. Only friends you share with get it
     live: v.optional(v.object({ at: v.number(), until: v.number(), activity, minutes: v.number(), t: v.number(), still: v.boolean(), paused: v.boolean(), done: v.boolean(), move: v.string() })),
     moving: v.optional(v.object({ until: v.number(), activity })), // from an older version, not used any more
@@ -24,7 +25,7 @@ const schema = defineSchema({
   })
     .index('by_key', ['key'])
     .index('by_handle', ['handle'])
-    .index('by_adult', ['adult', 'seen']),
+    .index('by_listed', ['listed', 'seen']),
 
   meetings: defineTable({
     code: v.string(),
@@ -60,7 +61,9 @@ const schema = defineSchema({
     offer: v.optional(v.object({ block: v.number(), moves: v.array(v.string()) })), // what would fit me next. The friend may choose
     gift: v.optional(v.object({ block: v.number(), move: v.string() })), // what the friend chose for me
     five: v.optional(v.number()), // high five at the end of the workout that began then
-  }).index('by_room', ['room', 'key']),
+  })
+    .index('by_room', ['room', 'key'])
+    .index('by_key', ['key']),
 
   // "Move with me": somebody has to say yes first
   asks: defineTable({
@@ -116,7 +119,9 @@ const schema = defineSchema({
     did: v.string(),
     minutes: v.number(),
     seen: v.boolean(),
-  }).index('by_to', ['to', 'from']),
+  })
+    .index('by_to', ['to', 'from'])
+    .index('by_from', ['from']),
   pictures: defineTable({ data: v.string() }), // only friends.ts reads this, and deletes it after 24 hours
 
   notes: defineTable({
@@ -127,11 +132,12 @@ const schema = defineSchema({
     shown: v.boolean(), // false after two reports
     answered: v.boolean(), // somebody said "I'm with you" or asked to move together
     reports: v.array(v.string()),
-    cheers: v.array(v.string()),
+    cheers: v.array(v.string()), // from an older version, always empty now
   })
     .index('by_key', ['key'])
     .index('by_shown', ['shown'])
     .index('by_answered', ['shown', 'answered']),
+  marks: defineTable({ key: v.string(), note: v.id('notes') }).index('by_key', ['key']), // who reported what, so that it can be forgotten
 });
 export default schema;
 

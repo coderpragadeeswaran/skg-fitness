@@ -24,6 +24,7 @@ export function liveWire(url: string): Wire {
 
   return {
     live: true,
+    online: () => navigator.onLine && convex.connectionState().isWebSocketConnected,
     now: () => Date.now() + offset,
     async run(fn, args) {
       if (fn === 'rooms:join') await clock; // a start time is worth nothing without the right clock

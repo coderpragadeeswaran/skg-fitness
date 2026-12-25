@@ -452,11 +452,19 @@ test('finding people: the whole username, and who is here now only between adult
   expect(JSON.stringify(await find('a', 'ben12'))).not.toContain('"b"'); // never the secret
 
   const online = async (key: string) => (await t.query(phones.online, { key })).map((p: { name: string }) => p.name);
-  await t.mutation(phones.hello, { key: 'a', name: 'Asha', adult: true });
-  expect(await online('a')).toEqual([]); // nobody else said 18 or over
-  await t.mutation(phones.hello, { key: 'b', name: 'Ben', adult: true });
-  expect(await online('a')).toEqual(['Ben']);
+  const hello = (key: string, name: string, adult?: boolean, listed?: boolean) => t.mutation(phones.hello, { key, name, ...(adult === undefined ? {} : { adult, listed }) });
+  await hello('a', 'Asha', true, true);
+  await hello('b', 'Ben', true, false); // 18 or over, said for another reason
+  expect([await online('a'), await online('b')]).toEqual([[], []]); // is not seen, and does not see
+  await hello('b', 'Ben', false, true); // not 18, so the wish does not count
+  expect(await online('a')).toEqual([]);
+  await hello('b', 'Ben', true, true);
+  expect([await online('a'), await online('b')]).toEqual([['Ben'], ['Asha']]);
   expect(await online('c')).toEqual([]);
+  await hello('b', 'Ben', true, false); // the switch in Settings
+  expect(await online('a')).toEqual([]); // at once
+  expect(await find('a', 'ben12')).toMatchObject({ name: 'Ben' }); // by the whole username still
+  await hello('b', 'Ben', true, true);
   await t.mutation(anyApi.friends.block, { key: 'b', phone: id.a });
   expect(await online('a')).toEqual([]);
   expect(await find('a', 'ben12')).toBeNull();
@@ -499,4 +507,64 @@ test('a practice friend cannot be invited to a group, added as a friend or asked
   }
   expect((await t.query(groups.view, { key: me.key, code })).members).toHaveLength(1);
   expect((await t.query(asks.inbox, { key: me.key })).friends).toEqual([]);
+});
+
+test('"Forget everything": no table holds the key any more, and the others go on', async () => {
+  const t = server();
+  const [asha, ben, cleo] = ['secret-asha', 'secret-ben', 'secret-cleo'];
+  const { friends, live, forget } = anyApi;
+  const id: Record<string, string> = {};
+  for (const [key, name] of [[asha, 'Asha'], [ben, 'Ben'], [cleo, 'Cleo']]) {
+    await t.mutation(phones.hello, { key, name, adult: true, listed: true });
+    id[key] = (await t.run((ctx) => ctx.db.query('phones').collect())).find((p) => p.key === key)!._id;
+  }
+  await t.mutation(phones.claim, { key: asha, name: 'Asha', handle: 'asha7' });
+  // friends in both directions, a request, a picture each way, live sharing
+  for (const [one, two] of [[asha, ben], [ben, asha], [cleo, asha]]) await t.mutation(friends.add, { key: one, name: 'x', phone: id[two] });
+  await t.mutation(live.share, { key: asha, phone: id[ben], on: true });
+  await t.mutation(live.say, { key: asha, now: walking });
+  const send = (from: string, to: string) => t.mutation(friends.send, { key: from, name: 'x', phones: [id[to]], scene: '', picture: 'data:image/jpeg;base64,AAAA', did: 'A walk', minutes: 3, zone: 0 });
+  await send(asha, ben);
+  await send(ben, asha);
+  // posts of her, more than one portion, and what she did on the posts of others
+  await t.run(async (ctx) => {
+    for (let i = 0; i < 95; i++) await ctx.db.insert('notes', { key: asha, who: 'Asha', text: `${i}`, scene: '', shown: true, answered: false, reports: [], cheers: [] });
+  });
+  const post: string = await t.mutation(wall.add, { key: ben, name: 'Ben', text: 'Rain, so we danced.', scene: '' });
+  await t.mutation(wall.cheer, { key: asha, id: post });
+  await t.mutation(wall.report, { key: asha, id: post });
+  // a group that she leads, with an open room, and a room of two
+  const group: string = await t.mutation(groups.create, { key: asha, name: 'Asha', title: 'Mornings' });
+  await t.mutation(groups.join, { key: ben, name: 'Ben', code: group });
+  const call: string = await t.mutation(groups.call, { key: asha, code: group, activity: 'walk', minutes: 6 });
+  const { code } = await t.mutation(asks.ask, { key: asha, name: 'Asha', minutes: 3, phone: id[ben] });
+  for (const room of [call, code]) for (const key of [asha, ben]) await t.mutation(rooms.join, { key, name: 'x', code: room });
+  const round = async () => (await t.query(rooms.view, { key: ben, code })).round;
+  for (const key of [asha, ben]) await t.mutation(rooms.choose, { key, code, pick: 'walk', round: await round() });
+  for (const key of [asha, ben]) await t.mutation(rooms.ready, { key, code, round: await round() });
+
+  let calls = 1;
+  while (!(await t.mutation(forget.forget, { key: asha }))) calls++;
+  expect(calls).toBeGreaterThan(2); // in portions
+  const tables = Object.keys(schema.tables) as (keyof typeof schema.tables)[];
+  for (const table of tables) expect(JSON.stringify(await t.run((ctx) => ctx.db.query(table).collect())), table).not.toMatch(/secret-asha|Asha|asha7/);
+
+  // Ben: the friendship is gone, the group is his, his post stands, his rooms open
+  const inbox = await t.query(asks.inbox, { key: ben });
+  expect([inbox.friends, inbox.asks]).toEqual([[], []]);
+  expect(await t.query(groups.view, { key: ben, code: group })).toMatchObject({ admin: true, members: [{ me: true }] });
+  expect((await t.query(wall.feed, { key: ben, phones: [], lonely: null, all: null })).posts.map((p: { text: string }) => p.text)).toEqual(['Rain, so we danced.']);
+  for (const room of [call, code]) expect((await t.query(rooms.view, { key: ben, code: room })).people).toMatchObject([{ me: true }]);
+  // the username is free, and forgetting twice does nothing
+  expect(await t.query(phones.free, { key: cleo, handles: ['asha7'] })).toEqual(['asha7']);
+  expect(await t.mutation(forget.forget, { key: asha })).toBe(true);
+});
+test('names, usernames and posts: no link, no mail address, no phone number', async () => {
+  const t = server();
+  const nameOf = async (name: string) => (await t.mutation(phones.hello, { key: 'p', name }), (await t.run((ctx) => ctx.db.query('phones').first()))!.name);
+  expect(await nameOf('Asha')).toBe('Asha');
+  for (const bad of ['9876543210', 'me@x.com', 'www.x.in', 'x.link', '98765 43210']) expect(await nameOf(bad), bad).toBe('Someone');
+  expect(await t.mutation(phones.claim, { key: 'p', name: 'P', handle: 'asha9876543210' })).toBe(false);
+  for (const text of ['call 98765-43210', 'see insta.gg/me', 'mail a@b.c']) await expect(t.mutation(wall.add, { key: 'p', name: 'P', text, scene: '' }), text).rejects.toThrow();
+  await t.mutation(wall.add, { key: 'p', name: 'P', text: '10 minutes, 3 times this week. Then tea.', scene: '' });
 });

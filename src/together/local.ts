@@ -78,6 +78,7 @@ export function browserWire(shelf: Shelf): Wire & { runAll(calls: Call[]): Promi
   const read = <T>(fn: string, args: object) => functionOf(fn)({ db: database(shelf.load()) }, args) as Promise<T>;
   return {
     live: false,
+    online: () => true,
     now: Date.now,
     runAll,
     run: <T>(fn: string, args: object) => runAll([[fn, args]]) as Promise<T>,

@@ -7,7 +7,7 @@ import { more, must, someNumbers, type About, type Option } from '../app/questio
 import { useStore } from '../app/store';
 import { NAME } from '../app/name';
 import { together } from '../together';
-import { cleanHandle, isHandle } from '../../convex/words';
+import { cleanHandle, isHandle, reaches } from '../../convex/words';
 import { Hero } from '../ui/Hero';
 import { Link, MainButton } from '../ui/parts';
 
@@ -180,7 +180,7 @@ function Username({ onDone }: { onDone: () => void }) {
         (list) => {
           if (!on) return;
           setFree(list.slice(0, SHOWN));
-          setNote(own && !list.includes(word) ? `${word} belongs to somebody already. These are free.` : '');
+          setNote(reaches(text) ? 'Others can read this, so better no phone number, mail or link.' : own && !list.includes(word) ? `${word} belongs to somebody already. These are free.` : '');
         },
         () => on && setFree(wishes.slice(0, SHOWN)), // no internet: it is asked for later
       );

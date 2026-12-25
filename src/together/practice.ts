@@ -65,6 +65,7 @@ const onlyRooms = (fn: string) => {
 /** The same line as to the real server, for a room with a practice friend. */
 export const practiceWire: Wire = {
   live: false,
+  online: () => true,
   now: Date.now,
   read: async (fn, args) => (onlyRooms(fn), server.read(fn, args)),
   follow: (fn, args, got) => (onlyRooms(fn), server.follow(fn, args, got)),

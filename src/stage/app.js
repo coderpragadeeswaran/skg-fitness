@@ -7,6 +7,7 @@
 
 import { NAME, SLOGAN } from '../app/name';
 import { trial } from '../app/trial';
+import { reaches } from '../../convex/words';
 
 const html = document.documentElement;
 const BASE = import.meta.env.BASE_URL;
@@ -251,9 +252,12 @@ App.say = (key, vars, back) => {
   const words = { me: App.me, friend: App.data.friend || '', time: '', ...vars };
   return String(list[(h + openNo) % list.length]).replace(/\{(\w+)\}/g, (_, k) => (words[k] === undefined ? '' : words[k]));
 };
+/** false = there is a link, a mail address or a phone number in it. Others read names, so it is not taken. */
 App.setName = (name) => {
+  if (reaches(String(name))) return false;
   App.me = String(name || '').replace(/[<>&"'{}]/g, '').trim().slice(0, 14);
   if (App.onName) App.onName(App.me);
+  return true;
 };
 
 // ---------------------------------------------------------------- photos

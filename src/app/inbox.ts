@@ -18,19 +18,39 @@ const shutBefore = (): string[] => {
 export const useInbox = create<Inbox & { shut: string[] }>(() => ({ asks: [], friends: [], groups: [], shut: shutBefore() }));
 /** A small sheet that asks or tells one thing. */
 export const useSheet = create<{
-  adult: null | (() => void);
+  adult: null | { then: () => void; list: boolean }; // 18 or over? list = and may others see you in who is here now
   note: string;
   who: string; // the public id of a friend, '' = closed
   share: boolean; // who may watch you live
   sure: null | { text: string; yes: string; onYes: () => void }; // "Are you sure?"
 }>(() => ({ adult: null, note: '', who: '', share: false, sure: null }));
 
+/** "I have the app open", with what others may know: the name, and if it may stand in the list of who is here now. */
+export const sayHello = () => {
+  const { name, adult, listed } = useStore.getState();
+  return together.hello(name || 'Someone', adult, listed);
+};
+let forgetting = false;
+/** Deletes everything on the server, then everything on this phone, and starts the app as new. Throws when there is no connection: then nothing here was touched. */
+export async function forgetAll() {
+  forgetting = true; // no "I am here" in between, it would write a new row
+  try {
+    await together.forget();
+  } finally {
+    forgetting = false;
+  }
+  localStorage.removeItem(KEPT);
+  useStore.getState().forget();
+  location.hash = '';
+  location.reload();
+}
+
 /** Called once at the start. */
 export function openInbox() {
   const hello = () => {
-    if (document.visibilityState !== 'visible') return;
-    const { name, adult, wish, set } = useStore.getState();
-    void together.hello(name || 'Someone', adult).catch(() => {});
+    if (document.visibilityState !== 'visible' || forgetting) return;
+    const { wish, name, set } = useStore.getState();
+    void sayHello().catch(() => {});
     // a username that was picked without internet. When somebody has it by now, the app asks once more on the next visit
     if (wish) void together.claim(wish, name || 'Someone').then((mine) => set(mine ? { handle: wish, wish: '' } : { wish: '', setup: 'name' }), () => {});
   };
@@ -54,7 +74,12 @@ export function shut(id: string, keep = true) {
 /** Before the first meeting with somebody you do not know: one tap, 18 or over. */
 export function asAdult(then: () => void) {
   if (useStore.getState().adult) then();
-  else useSheet.setState({ adult: then });
+  else useSheet.setState({ adult: { then, list: false } });
+}
+/** Before the list of who is here now: whoever sees it stands in it too, so this has a yes of its own. */
+export function asListed(then: () => void) {
+  if (useStore.getState().listed) then();
+  else useSheet.setState({ adult: { then, list: true } });
 }
 
 /** "Move with me": sends a request and opens the room where you wait for the answer. */

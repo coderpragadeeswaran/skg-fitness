@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { App } from '../stage';
 import { names } from '../app/activity';
-import { asAdult, befriend, moveWith, sayYes, useInbox, useSheet } from '../app/inbox';
+import { asAdult, asListed, befriend, moveWith, sayHello, sayYes, useInbox, useSheet } from '../app/inbox';
 import { isLive, startSharing, stopSharing } from '../app/live';
 import { go } from '../app/nav';
 import { PRACTICE } from '../app/people';
@@ -117,7 +117,7 @@ function Someone({ one }: { one: Found }) {
 const AGAIN = 15_000; // ms, how often the list of who is here is asked for while it is open
 /** By username, or whoever has the app open now. */
 function Find() {
-  const { adult, handle } = useStore();
+  const { listed, handle } = useStore();
   const [text, setText] = useState('');
   const [found, setFound] = useState<Found | null | undefined>(undefined); // null = nobody has this name
   const [list, setList] = useState<Found[] | null>(null);
@@ -127,12 +127,11 @@ function Find() {
     if (wanted === handle) return setFound(null);
     together.find(wanted).then(setFound, () => useSheet.setState({ note: 'No connection. Try again in a moment.' }));
   };
-  const show = open && adult;
+  const show = open && listed;
   useEffect(() => {
     if (!show) return;
     const ask = () => void together.online().then(setList, () => {});
-    // the server has to know first that you are 18 or over
-    void together.hello(useStore.getState().name || 'Someone', true).then(ask, () => {});
+    void sayHello().then(ask, () => {}); // the server has to know first that you want to be in it
     const timer = setInterval(ask, AGAIN);
     return () => clearInterval(timer);
   }, [show]);
@@ -161,7 +160,7 @@ function Find() {
         </ul>
       )}
       {!show ? (
-        <Link onPress={() => asAdult(() => setOpen(true))}>Who is here now?</Link>
+        <Link onPress={() => asListed(() => setOpen(true))}>Who is here now?</Link>
       ) : (
         <>
           <p className="now-here">Here now</p>
@@ -170,7 +169,7 @@ function Find() {
               <Someone key={one.phone} one={one} />
             ))}
           </ul>
-          <p className="fine">{!list ? 'Looking.' : list.length ? 'Only people of 18 and over are in this list, you too now. Nothing starts before both say yes.' : 'Nobody new right now. The list looks again by itself.'}</p>
+          <p className="fine">{!list ? 'Looking.' : list.length ? 'Everybody here is 18 or over and said yes to being in this list, you too. Nothing starts before both say yes.' : 'Nobody new right now. The list looks again by itself.'}</p>
         </>
       )}
     </section>

@@ -79,8 +79,9 @@ section + section.part, .part { margin-top: 34px; }
 .roomies li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; }
 .roomies .d { font-size: calc(var(--k) * 34px); line-height: 1; }
 .link-box { display: flex; align-items: center; min-height: 52px; padding: 0 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.name { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
-.name input { flex: 1; min-width: 0; height: 44px; font-size: 18px; background: none; border: 0; border-bottom: 2px solid currentColor; }
+.name { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.name input { flex: 1; min-width: 50%; height: 44px; font-size: 18px; background: none; border: 0; border-bottom: 2px solid currentColor; }
+.name .fine { flex: 1 0 100%; margin-top: -8px; }
 .name input:focus-visible { outline: none; border-bottom-width: 4px; }
 
 /* ------------------------------------------------ workout */

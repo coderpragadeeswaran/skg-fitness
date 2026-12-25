@@ -1,5 +1,5 @@
 /* Small parts that every page uses. */
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { App } from '../stage';
 import { useSize } from '../app/screen';
 import { useStore } from '../app/store';
@@ -63,10 +63,12 @@ export const Toggle = ({ on, onPress, children }: { on: boolean; onPress: () => 
 export function NameField({ label, onDone }: { label: string; onDone?: () => void }) {
   const name = useStore((s) => s.name);
   const field = useRef<HTMLInputElement>(null);
+  const [note, setNote] = useState('');
   const save = () => {
     const value = field.current!.value;
-    if (value.trim() !== name) App.setName(value);
-    onDone?.();
+    const fine = value.trim() === name || App.setName(value);
+    setNote(fine ? '' : 'Others can read this, so better just a name, no number or link.');
+    if (fine) onDone?.();
   };
   return (
     <form
@@ -78,6 +80,7 @@ export function NameField({ label, onDone }: { label: string; onDone?: () => voi
     >
       <label htmlFor="my-name">{label}</label>
       <input id="my-name" ref={field} defaultValue={name} onBlur={save} maxLength={14} autoComplete="given-name" autoCapitalize="words" enterKeyHint="done" />
+      {note && <span className="fine" role="status">{note}</span>}
     </form>
   );
 }

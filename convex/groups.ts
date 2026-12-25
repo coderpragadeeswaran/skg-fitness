@@ -72,16 +72,18 @@ export const leave = mutation({
   handler: async (ctx: Write, { key, code }) => {
     const g = await groupOf(ctx, code);
     const me = g && (await memberOf(ctx, g, key));
-    if (!me) return;
-    await ctx.db.delete(me._id);
-    if (g.admin !== key) return;
-    const rest = await membersOf(ctx, g);
-    const next = rest.find((m) => m.joined);
-    if (next) return ctx.db.patch(g._id, { admin: next.key });
-    for (const m of rest) await ctx.db.delete(m._id);
-    await ctx.db.delete(g._id);
+    if (me) await leaveGroup(ctx, g, me);
   },
 });
+export async function leaveGroup(ctx: Write, g: Group, me: DocumentByName<Model, 'members'>) {
+  await ctx.db.delete(me._id);
+  if (g.admin !== me.key) return;
+  const rest = await membersOf(ctx, g);
+  const next = rest.find((m) => m.joined);
+  if (next) return ctx.db.patch(g._id, { admin: next.key });
+  for (const m of rest) await ctx.db.delete(m._id);
+  await ctx.db.delete(g._id);
+}
 export const remove = mutation({
   args: { ...mine, phone: v.string() },
   handler: async (ctx: Write, { key, code, phone }) => {

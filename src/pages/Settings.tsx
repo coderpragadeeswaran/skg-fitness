@@ -5,14 +5,19 @@ import { hasMouse } from '../app/cursor';
 import { canBeWide, reopen } from '../app/screen';
 import { go } from '../app/nav';
 import { useStore } from '../app/store';
-import { together } from '../together';
+import { asListed, forgetAll, sayHello } from '../app/inbox';
 import { showGreat, showLoad } from '../ui/Over';
 import { Big, Link, MainButton, Toggle } from '../ui/parts';
 
 /** All switches. The names and the list come from src/app/choices.ts. */
 export function Settings() {
-  const { choices, choose, muted, set, forget } = useStore();
+  const { choices, choose, muted, set, listed } = useStore();
   const [sure, setSure] = useState(false);
+  const [state, setState] = useState<'' | 'works' | 'failed'>('');
+  const wipe = () => {
+    setState('works');
+    forgetAll().catch(() => setState('failed'));
+  };
   return (
     <>
       <header className="head">
@@ -67,19 +72,31 @@ export function Settings() {
         </Toggle>
       </section>
       <section className="pad part set">
+        <h2 className="d">Who sees you</h2>
+        <Toggle
+          on={listed}
+          onPress={() => {
+            if (!listed) return asListed(() => void sayHello().catch(() => {}));
+            set({ listed: false });
+            void sayHello().catch(() => {}); // out of the list at once
+          }}
+        >
+          Show me in who is here now
+        </Toggle>
+        <p className="fine">Off: you are not in that list, and you don’t see it. Friends still find you by your whole username.</p>
+      </section>
+      <section className="pad part set">
         <h2 className="d">Start fresh</h2>
-        <p className="fine">Your plan, your days and your answers stay on this phone. After this the questions of the first visit come again. Online are your name, your username, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours.</p>
-        {sure ? (
+        <p className="fine">Your plan, your days and your answers are only on this phone. Online are your name, your username, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours. “Forget everything” deletes all of it, here and online: friends and streaks are gone too, and nobody can bring them back.</p>
+        {state === 'works' ? (
+          <p role="status">One moment, it is being deleted.</p>
+        ) : state === 'failed' ? (
+          <p role="status">
+            That did not work, there is no connection. Everything is still on this phone. <Link onPress={wipe}>Try again</Link>
+          </p>
+        ) : sure ? (
           <div className="row">
-            <Link
-              onPress={() => {
-                void together.sharing.stop().catch(() => {}); // nobody watches a phone that begins again
-                forget();
-                go('today');
-              }}
-            >
-              Yes, forget it all
-            </Link>
+            <Link onPress={wipe}>Yes, forget it all</Link>
             <Link onPress={() => setSure(false)}>No</Link>
           </div>
         ) : (

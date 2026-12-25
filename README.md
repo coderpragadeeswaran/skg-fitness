@@ -43,7 +43,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 **A username, but no login.** A name and a number, like maya45. The server gives each one to one phone only, also when two people press at the same moment. There is no password: it is how friends find you, not a key.
 
-**Finding people.** By the whole username, or in the list of who has the app open now. In that list are only people who said they are 18 or over, and only they can open it. Nothing starts and nobody is added before the other person says yes.
+**Finding people.** By the whole username, or in the list of who has the app open now. In that list are only people who said they are 18 or over and said yes to being seen there, and only they can open it. One switch in **Settings**, **Who sees you**, takes you out at once. Saying 18 or over for another reason does not put anybody in the list. Nothing starts and nobody is added before the other person says yes.
 
 **Live sharing, for each friend alone.** Being friends shows nobody your workout. You switch it on for one friend, and only that friend gets it from the server: which move, how far, paused or done. No video. The other phone knows the timeline, so it moves the same figure on the same second. While somebody can watch, your screen says who. Off again counts at once, also in the middle of a workout, and nobody is told. All of it is one file, `convex/live.ts`, and every look at a workout goes through one line, `shows` in `convex/pairs.ts`.
 
@@ -69,7 +69,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 **No guilt.** Three days a week. A day that did not happen moves on (`src/app/week.ts`). No points, no ranking, and a streak with a friend sleeps instead of ending.
 
-**What is kept.** Your days, answers and choices stay on your phone. The server keeps names, usernames, rooms, friends, groups and the posts on the wall. A picture you send to a friend is deleted after 24 hours. No email, nothing about health.
+**What is kept.** Your days, answers and choices stay on your phone. The server keeps names, usernames, rooms, friends, groups and the posts on the wall. A picture you send to a friend is deleted after 24 hours. No email, nothing about health, no tracking. **Settings**, **Forget everything** deletes all of it, on the phone and on the server (`convex/forget.ts`): posts, pictures, friendships, requests, groups, rooms and the username. A group goes to the next member. A test looks through every table afterwards. Names, usernames and posts with a link, a mail address or a phone number are not taken.
 
 ## Where things are
 
@@ -98,5 +98,6 @@ To put it online: import the repository in Vercel, set the build command to `npx
 - Walks and rides count minutes, not distance or speed.
 - The app does not see you. It cannot tell if you really move or do it right.
 - The wall hides a post after two reports. There is no moderator.
+- Somebody who was blocked can come back as a new person, with a new browser or with "Forget everything". Without accounts the app cannot stop that.
 
 Built with the help of AI tools. The AI notes that come with this project say what was asked, what was thrown away and what was fixed. Photos, fonts and other borrowed things: [CREDITS.md](CREDITS.md).

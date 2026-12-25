@@ -116,13 +116,17 @@ export function Notices() {
     const close = () => useSheet.setState({ adult: null });
     return (
       <Sheet big="One thing first" onClose={close}>
-        <p>You don’t know each other yet. Meeting new people here is for 18 and over. They only see your name and a drawn figure, and there is no chat.</p>
+        {adult.list ? (
+          <p>This list is for 18 and over. You see who is here now, and they see you: your name and username, while you have the app open. You can switch it off in Settings.</p>
+        ) : (
+          <p>You don’t know each other yet. Meeting new people here is for 18 and over. They only see your name and a drawn figure, and there is no chat.</p>
+        )}
         <MainButton
-          text="I am 18 or over"
+          text={adult.list ? '18 or over, show me too' : 'I am 18 or over'}
           onPress={() => {
-            useStore.getState().set({ adult: true });
+            useStore.getState().set(adult.list ? { adult: true, listed: true } : { adult: true });
             close();
-            adult();
+            adult.then();
           }}
         />
         <div className="row links">

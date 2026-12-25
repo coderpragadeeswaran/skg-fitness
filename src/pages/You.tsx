@@ -1,4 +1,5 @@
 import { App } from '../stage';
+import { startAlone } from '../app/companion';
 import { go } from '../app/nav';
 import { more, must, type Question } from '../app/questions';
 import { today, useStore, weekMinutes, type Done } from '../app/store';
@@ -96,7 +97,7 @@ export function You() {
         ) : (
           <>
             <p style={{ margin: '6px 0 16px' }}>Nothing here yet. Go once and it starts.</p>
-            <MainButton text="Go" onPress={(from) => go('workout', '', from)} />
+            <MainButton text="Go" onPress={(from) => startAlone(from)} />
           </>
         )}
       </section>

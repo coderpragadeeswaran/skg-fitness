@@ -13,7 +13,7 @@ export const phoneOf = (ctx: Read, key: string) => ctx.db.query('phones').withIn
 const byHandle = (ctx: Read, handle: string) => ctx.db.query('phones').withIndex('by_handle', (q) => q.eq('handle', handle)).unique();
 
 /** The row of this phone, made on the first visit. */
-export async function here(ctx: Write, key: string, name: string, more: { zone?: number; adult?: boolean } = {}) {
+export async function here(ctx: Write, key: string, name: string, more: { zone?: number; adult?: boolean; listed?: boolean } = {}) {
   const me = await phoneOf(ctx, key);
   const now = { name: cleanName(name), seen: Date.now(), ...more };
   if (!me) return ctx.db.insert('phones', { key, ...now, last: null });
@@ -22,8 +22,8 @@ export async function here(ctx: Write, key: string, name: string, more: { zone?:
 }
 
 export const hello = mutation({
-  args: { key: v.string(), name: v.string(), zone: v.optional(v.number()), adult: v.optional(v.boolean()) },
-  handler: async (ctx: Write, { key, name, zone, adult }) => void (await here(ctx, key, name, { ...(zone === undefined ? {} : { zone }), ...(adult === undefined ? {} : { adult }) })),
+  args: { key: v.string(), name: v.string(), zone: v.optional(v.number()), adult: v.optional(v.boolean()), listed: v.optional(v.boolean()) },
+  handler: async (ctx: Write, { key, name, zone, adult, listed }) => void (await here(ctx, key, name, { ...(zone === undefined ? {} : { zone }), ...(adult === undefined ? {} : { adult }), ...(listed === undefined ? {} : { listed: listed && !!adult }) })),
 });
 /** The clock that all phones share. */
 export const time = mutation({ args: {}, handler: async () => Date.now() });
@@ -64,13 +64,14 @@ export const find = query({
     return { phone: p._id as string, name: p.name, handle: p.handle!, seen: p.seen };
   },
 });
-/** Who has the app open now. Only people who said 18 or over are in it, and only they can see it. */
+/** Who has the app open now. In it are only people who said 18 or over AND want to be in it, and only they can see it. */
 export const online = query({
   args: { key: v.string() },
   handler: async (ctx: Read, { key }) => {
-    if (!(await phoneOf(ctx, key))?.adult) return [];
+    const me = await phoneOf(ctx, key);
+    if (!me?.adult || !me.listed) return [];
     const away = await blockedBy(ctx, key);
-    const rows = await ctx.db.query('phones').withIndex('by_adult', (q) => q.eq('adult', true).gt('seen', Date.now() - HERE)).order('desc').take(LIST);
+    const rows = await ctx.db.query('phones').withIndex('by_listed', (q) => q.eq('listed', true).gt('seen', Date.now() - HERE)).order('desc').take(LIST);
     return rows.filter((p) => p.key !== key && !away.has(p.key)).map((p) => ({ phone: p._id as string, name: p.name, handle: p.handle ?? '', seen: p.seen }));
   },
 });

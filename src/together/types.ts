@@ -131,18 +131,20 @@ export interface FeedPage {
 /** The line to the server: call a function, or follow the answer of a query. live.ts is the internet, local.ts is this browser. */
 export interface Wire {
   live: boolean; // true = works between two phones
+  online(): boolean;
   now(): number; // the shared clock
   run<T>(fn: string, args: object): Promise<T>;
   read<T>(fn: string, args: object): Promise<T>; // the answer of a query, once
   follow<T>(fn: string, args: object, got: (value: T) => void): () => void;
 }
 
+// each tab is its own person while there is no server, so two tabs can try it out
+const keyStore = () => (import.meta.env.VITE_CONVEX_URL ? localStorage : sessionStorage);
 /** This phone's own secret. It goes to the server only, others never see it. */
 export function deviceKey(): string {
   const make = () => crypto.randomUUID();
   try {
-    // each tab is its own person while there is no server, so two tabs can try it out
-    const store = import.meta.env.VITE_CONVEX_URL ? localStorage : sessionStorage;
+    const store = keyStore();
     let key = store.getItem('even-key');
     if (!key) store.setItem('even-key', (key = make()));
     return key;
@@ -150,3 +152,5 @@ export function deviceKey(): string {
     return make();
   }
 }
+/** The next start of the app makes a new one: for the server this is another phone. */
+export const dropKey = () => keyStore().removeItem('even-key');

@@ -96,7 +96,7 @@ export const cheer = mutation({
   args: { id: v.id('notes'), key: v.string() },
   handler: async (ctx: Write, { id, key }) => {
     const p = await ctx.db.get(id);
-    if (p && p.key !== key && !p.cheers.includes(key)) await ctx.db.patch(id, { answered: true, cheers: [...p.cheers, key].slice(-500) });
+    if (p && p.key !== key && !p.answered) await ctx.db.patch(id, { answered: true });
   },
 });
 
@@ -106,6 +106,7 @@ export const report = mutation({
     const p = await ctx.db.get(id);
     if (!p || p.reports.includes(key)) return;
     const reports = [...p.reports, key];
+    await ctx.db.insert('marks', { key, note: id });
     await ctx.db.patch(id, { reports, shown: reports.length < REPORTS });
   },
 });

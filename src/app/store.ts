@@ -33,6 +33,7 @@ interface State {
   minutes: Minutes;
   activity: Activity;
   adult: boolean; // said once that they are 18 or over, asked before the first stranger
+  listed: boolean; // stands in the list of who is here now. Only after a yes to exactly that
   room: Room;
   levels: Partial<Record<Family, number>>;
   muted: boolean;
@@ -50,7 +51,7 @@ interface State {
   /** One answer of the first questions, and what it changes. */
   answer(part: About): void;
   choose(key: ChoiceKey, value: string): void;
-  set(part: Partial<Pick<State, 'minutes' | 'activity' | 'adult' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo' | 'handle' | 'wish' | 'setup'>>): void;
+  set(part: Partial<Pick<State, 'minutes' | 'activity' | 'adult' | 'listed' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo' | 'handle' | 'wish' | 'setup'>>): void;
   finish(done: Omit<Done, 'at' | 'day'>): void;
   notToday(): void;
   meet(friend: Friend): void;
@@ -67,6 +68,7 @@ const fresh = () => ({
   minutes: 10 as Minutes,
   activity: 'home' as Activity,
   adult: false,
+  listed: false,
   room: NO_LIMITS,
   levels: {},
   muted: false,
