@@ -37,7 +37,7 @@ const S={
  one:async()=>{await open(0,'#/onemove');await nap(300)},
  duo:async()=>{await pair();await tap(0,q.get('w')||'Exercise');await tap(1,q.get('w')||'Exercise');await tap(0,'Yes, start',100);await tap(1,'Yes, start',6500)},
  mine:async()=>{await S.duo();OFF+=46000;await nap(8800)},
- mine2:async()=>{await S.mine();await tap(0,'Lunge',1500)},
+ mine2:async()=>{await S.mine();await tap(0,'Knee',1200)},
  br:async()=>{await S.duo();OFF+=15000;await nap(8600);await tap(0,'Pause',700)},
  br2:async()=>{await S.br();await tap(0,'Breathe with me',3500)},
  br3:async()=>{await S.br2();await nap(9000)},
