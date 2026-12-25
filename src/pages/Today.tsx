@@ -19,8 +19,8 @@ import { Big, Link, MainButton, Toggle, useLine } from '../ui/parts';
 import type { Minutes } from '../workout/plan';
 
 const TIMES: Minutes[] = [10, 6, 3];
-const HELLO = ['{me},\nyou in?', '10 min,\n{me}?', 'Hey\n{me}', 'Shoes on,\n{me}?'];
-const HELLO_PLAIN = ['You\nin?', '10 min?', 'Hey,\nyou', 'Shoes\non?'];
+const HELLO = ['{me},\nyou in?', '{min} min,\n{me}?', 'Hey\n{me}', 'Shoes on,\n{me}?'];
+const HELLO_PLAIN = ['You\nin?', '{min} min?', 'Hey,\nyou', 'Shoes\non?'];
 const FACT_AFTER = 15; // minutes in one week
 
 /** The home of the app. Everything has a good answer already, so one tap on Go is enough. */
@@ -40,7 +40,7 @@ export function Today() {
     const me = App.me && App.me.length < 11;
     if (done) return me ? `Done,\n${App.me}` : 'That\nwas it';
     const list = me ? HELLO : HELLO_PLAIN;
-    return list[visits % list.length].replace('{me}', App.me);
+    return list[visits % list.length].replace('{me}', App.me).replace('{min}', String(useStore.getState().minutes));
   }, [done]);
   const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : (!log.length && summary(about)) || 'Your way, a friend beside you, one finish.'), [done]);
 

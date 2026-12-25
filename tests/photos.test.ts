@@ -13,7 +13,7 @@ const sceneToPhoto = Object.fromEntries([...read('src/stage/sceneList.js').match
 
 const folder = (dir: string) => readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`);
 const PAGES: [string, string[]][] = [
-  ['landing', folder('src/pieces/landing')],
+  ['landing', [...folder('src/pieces/landing'), 'src/pages/Hello.tsx']], // the questions come right after it
   ['loading', folder('src/pieces/load')],
   ['exercise', folder('src/pieces/move')],
   ['greats', folder('src/pieces/greats')],

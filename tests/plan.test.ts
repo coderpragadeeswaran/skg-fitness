@@ -1,4 +1,5 @@
-import { expect, test } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
+import { apply, more, must, type About, type Level } from '../src/app/questions';
 import { afterWorkout, addDays, firstPlan, flow, later, timeForWords } from '../src/app/week';
 import { FAMILIES, NO_LIMITS, versionsFor, type Family } from '../src/workout/moves';
 import { Session } from '../src/workout/session';
@@ -71,4 +72,36 @@ test('on a walk Harder adds the jog in every part of the walk', () => {
   expect(session.move.name).toBe('Easy walk');
   session.shift(1);
   expect([session.levels.pace, session.move.name, session.strongest]).toEqual([1, 'Easy walk', true]);
+});
+
+const LEVELS: Level[] = ['new', 'mid', 'pro'];
+describe('the first questions', () => {
+  it.each(LEVELS)('%s: every answer changes something, and it is the thing the app starts with', (level) => {
+    const base: About = { level, most: 'walk', time: '6' };
+    for (const q of [...must(base), ...more(base)]) {
+      if (q.id === 'beside') continue; // decides who is offered first (companion.ts, People.tsx)
+      const effects = q.options.map((o) => JSON.stringify(apply(q.id, { ...base, [q.id]: q.id === 'days' ? [Number(o.id)] : o.id })));
+      expect(effects.every((e) => e !== '{}'), q.id).toBe(true);
+      expect(new Set(effects).size, q.id).toBe(effects.length); // two answers never do the same
+    }
+  });
+  it('five for everybody, at most five to skip, and another last question for each level', () => {
+    expect(LEVELS.map((level) => must({ level }).length)).toEqual([4, 4, 4]); // and the username
+    expect(LEVELS.every((level) => more({ level }).length <= 5)).toBe(true);
+    expect(new Set(LEVELS.map((level) => must({ level })[3].ask)).size).toBe(3);
+  });
+  it('asks nothing about body, health or age', () => {
+    const all = JSON.stringify(LEVELS.flatMap((level) => [...must({ level }), ...more({ level })])).toLowerCase();
+    expect(all).not.toMatch(/weight|kilo|height|bmi|ill|injur|pain|doctor|age\b|old are|born/);
+  });
+  it('starts every level with moves that exist', () => {
+    for (const level of LEVELS) for (const [family, n] of Object.entries(apply('level', { level }).levels!)) expect(FAMILIES[family as Family][n!], `${level} ${family}`).toBeDefined();
+  });
+  it('plans only the days somebody picked', () => {
+    const weekend = [0, 6];
+    const plan = firstPlan('2026-12-25', weekend); // a Friday
+    expect(plan).toEqual(['2026-12-26', '2026-12-27', '2027-01-02']);
+    expect(afterWorkout(plan, '2026-12-26', weekend)).toEqual(['2026-12-27', '2027-01-02', '2027-01-03']);
+    expect(firstPlan('2026-12-25')).toEqual(['2026-12-25', '2026-12-27', '2026-12-29']); // nobody said: every second day
+  });
 });

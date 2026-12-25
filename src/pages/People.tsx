@@ -171,7 +171,7 @@ function Find() {
         <>
           <p className="now-here">Here now</p>
           <ul className="roomies">
-            {list?.map((one) => (
+            {list?.filter((one) => one.phone !== found?.phone).map((one) => (
               <Someone key={one.phone} one={one} />
             ))}
           </ul>

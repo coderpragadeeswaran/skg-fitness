@@ -61,6 +61,7 @@
 .find .roomies li { align-items: center; }
 .find .roomies .fine { display: block; }
 .find .roomies .two { display: flex; }
+.find .roomies .two .lnk { font-size: 16px; color: var(--ink); }
 
 /* live */
 .pals .sharing { display: block; }

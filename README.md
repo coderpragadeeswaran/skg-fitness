@@ -8,10 +8,12 @@ No sign up, no install. On a laptop it shows as a phone. The whole window is a c
 
 ## Try it
 
-1. Open the link and press **Go**.
+1. Open the link and press **Go**. The first time there are five quick questions, then up to five more that you can skip. After that it is one tap.
 2. For two people: **People**, **Invite somebody new**, send the link. Both pick what to do, both say yes, and it starts on both phones.
 3. For more people: **People**, **Make a group**. For a streak: do something, then **People**, **Send a streak**.
-4. Other colours and screens: **You**, **Settings**.
+4. To let a friend watch you live: **People**, **Find somebody**, type their username, **Add friend**. When they said yes, press **Share live** under their name. To stop: **Stop**, and yes to "Are you sure?".
+5. The questions again: **You**, **Change your answers**, or **Settings**, **Forget everything**.
+6. Other colours and screens: **You**, **Settings**.
 
 To see the end of a workout without doing all of it, open `?move=numeral&skip#/workout`.
 
@@ -36,11 +38,19 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 ## How it works
 
+**Five questions, once.** A username, the level, what you do most, how long, and one question that is different for a beginner, somebody in between and an expert. Then up to five more, each with a Skip. No question is asked without a use: `apply` in `src/app/questions.ts` says what each answer changes (the version of every move, activity, minutes, the days of the plan, quiet or loud), and a test checks that every answer changes something. The answers stay on the phone. Somebody who comes with an invite answers only the five and lands in that room. Nothing about weight, body, illness or age is asked.
+
+**A username, but no login.** A name and a number, like maya45. The server gives each one to one phone only, also when two people press at the same moment. There is no password: it is how friends find you, not a key.
+
+**Finding people.** By the whole username, or in the list of who has the app open now. In that list are only people who said they are 18 or over, and only they can open it. Nothing starts and nobody is added before the other person says yes.
+
+**Live sharing, for each friend alone.** Being friends shows nobody your workout. You switch it on for one friend, and only that friend gets it from the server: which move, how far, paused or done. No video. The other phone knows the timeline, so it moves the same figure on the same second. While somebody can watch, your screen says who. Off again counts at once, also in the middle of a workout, and nobody is told. All of it is one file, `convex/live.ts`, and every look at a workout goes through one line, `shows` in `convex/pairs.ts`.
+
 **Meeting first.** Nobody is pulled into a workout. "Move with me" sends a request, and the other person says yes, later or not now. Then both pick: exercise, walk or ride. The same pick is a "Jinx!". Different picks: one changes, or both do their own. Then everybody is asked "Can we start?". If only some say yes, the others have five seconds, and it starts with those who did. All these rules are in one file without a database, `convex/meeting.ts`.
 
 **Small things for two.** In a rest you can choose the next move of your friend, only from moves that fit them. One tap on "Breathe with me" stops both clocks for ten seconds, twice for each person. At the end both press for a high five. If one does not press, the finish card opens anyway.
 
-**Cheers.** A friend who is not moving sees that you are, and taps Cheer. The voice in your ear says "Meera says: keep going!". Only the number of a line goes over the internet, so nobody can write anything else, and one friend can send one every 15 seconds.
+**Cheers.** A friend who watches you live taps Cheer. The voice in your ear says "Meera says: keep going!". Only the number of a line goes over the internet, so nobody can write anything else, and one friend can send one every 15 seconds.
 
 **Walk and jog.** On a walk, "Add a jog" turns one minute in three into a slow jog. Your friend can keep walking: the parts have the same length, so you still finish together. Start slow.
 
@@ -56,7 +66,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 **No guilt.** Three days a week. A day that did not happen moves on (`src/app/week.ts`). No points, no ranking, and a streak with a friend sleeps instead of ending.
 
-**What is kept.** Your days and choices stay on your phone. The server keeps first names, rooms, friends, groups and the posts on the wall. A picture you send to a friend is deleted after 24 hours. No email, nothing about health.
+**What is kept.** Your days, answers and choices stay on your phone. The server keeps names, usernames, rooms, friends, groups and the posts on the wall. A picture you send to a friend is deleted after 24 hours. No email, nothing about health.
 
 ## Where things are
 
@@ -69,15 +79,16 @@ To put it online: import the repository in Vercel, set the build command to `npx
 | `src/together` | The line to the server: `live.ts` over the internet, `local.ts` runs the same server functions in the browser |
 | `src/stage` | Drawing kit: themes, photos, words, the figure (WebGL) |
 | `src/pieces` | Screens that can be swapped, one file for each version |
-| `convex` | The server: `meeting.ts` and `streak.ts` are the rules, `rooms.ts`, `asks.ts`, `friends.ts`, `groups.ts` and `wall.ts` use them |
+| `convex` | The server: `meeting.ts` and `streak.ts` are the rules, `rooms.ts`, `asks.ts`, `friends.ts`, `live.ts`, `groups.ts` and `wall.ts` use them |
 | `tests` | The tests |
 
-**Small changes.** The name of the app: `src/app/name.ts`, one word for every place. Which photo is on which page: `src/stage/photoPlan.js` (a test checks that no photo is anywhere else). What the app starts with: `START` in `src/app/choices.ts`. Colours: `src/stage/themes.js`. Words: `src/stage/lines.js`. Moves: `src/workout/moves.ts`. Length of a move and a rest: the first lines of `src/workout/plan.ts`.
+**Small changes.** The name of the app: `src/app/name.ts`, one word for every place. Which photo is on which page: `src/stage/photoPlan.js` (a test checks that no photo is anywhere else). What the app starts with: `START` in `src/app/choices.ts`. Colours: `src/stage/themes.js`. Words: `src/stage/lines.js`. The first questions: `src/app/questions.ts`. Moves: `src/workout/moves.ts`. Length of a move and a rest: the first lines of `src/workout/plan.ts`.
 
 ## Honest limits
 
 - The four people on the People page and the first posts on the wall are samples, and the app says so.
-- There are no accounts. You are known by your phone, so a new phone is a new person, and a group or a streak does not move with you.
+- There are no accounts. You are known by your phone, so a new phone is a new person, and a username, a group or a streak does not move with you.
+- "18 or over" is what somebody says about themselves. The app cannot check it.
 - There are no push messages. Requests, invites and calls are seen while the app is open, or the next time it is opened.
 - The screen has to stay on, also on a walk or a ride, because a web page stops when the phone locks. The app keeps it on and says so.
 - Walks and rides count minutes, not distance or speed.
