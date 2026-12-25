@@ -12,7 +12,15 @@ async function typeName(i,v){const d=F[i].contentDocument,x=d.querySelector('.as
 const strips=i=>[...F[i].contentDocument.querySelectorAll('.ask .strip, .week-slices button')];
 async function tapStrip(i,n){const b=strips(i)[n];say('strip',b?b.textContent:'!! NONE');if(!b)return;b.click();if(b.closest('.week-slices')){await nap(200);strips(i)[2].click();strips(i)[5].click();await nap(300);await tap(i,'These days')}}
 async function tapT(i,t){const b=strips(i).find(b=>b.textContent.includes(t));say('strip',t,b?'':'!! NONE');b&&b.click()}
+if(q.get('ws')){const [a,b]=q.get('ws').split('x');document.head.insertAdjacentHTML('beforeend',`<style>iframe{width:${a}px!important;height:${b}px!important}</style>`)}
 const S={
+ over:async()=>{ // do the big words of any question touch the answers? 4 window sizes, 3 levels, all ten questions
+  const L=['new','mid','pro'],all=[];localStorage.clear();
+  const one=async(size,lv)=>{const [w,h]=size.split('x');const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:${h}px`;localStorage.even=JSON.stringify({version:1,state:{muted:true,setup:'new',visits:1,name:'Praga',handle:'praga45',about:{}}});f.src='index.html?wide&load=off&theme='+(q.get('theme')||'cinema')+'#/hello';Z.append(f);await nap(3500);const d=()=>f.contentDocument;let min=1e4,out=[];
+   for(let k=0;k<10;k++){await nap(1500);const big=[...d().querySelectorAll('.ask-photo')].pop()?.querySelector('p.d'),low=d().querySelector('.ask .strips, .ask .week-slices, .ask form');if(!big||!low){out.push('?'+k);break}const a=big.getBoundingClientRect(),b=low.getBoundingClientRect();const gap=Math.round(b.left-a.right);min=Math.min(min,gap);if(gap<8)out.push(k+':'+big.textContent+' '+gap);
+    const s=[...d().querySelectorAll('.ask .strip')];if(!s.length){d().querySelector('.ask .main-btn button').click()}else s[k==1?lv:0].click()}
+   say(size,L[lv],'smallest gap',min,out.join(' | '))};
+  for(const s of (q.get('sizes')||'1280x720,1366x650,1536x730,1920x890').split(','))for(const l of [0,1,2]){all.push(one(s,l));await nap(1200)}await Promise.all(all)},
  alone:async()=>{await open(0,'#/room/new')},
  pick:async()=>{await pair();await tap(0,'Walk')},
  differ:async()=>{await pair();await tap(0,'Walk');await tap(1,'Exercise')},
