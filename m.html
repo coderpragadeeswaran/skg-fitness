@@ -14,6 +14,13 @@ async function tapStrip(i,n){const b=strips(i)[n];say('strip',b?b.textContent:'!
 async function tapT(i,t){const b=strips(i).find(b=>b.textContent.includes(t));say('strip',t,b?'':'!! NONE');b&&b.click()}
 if(q.get('ws')){const [a,b]=q.get('ws').split('x');document.head.insertAdjacentHTML('beforeend',`<style>iframe{width:${a}px!important;height:${b}px!important}</style>`)}
 const S={
+ stop2:async()=>{ // two people: the countdown, a pause, a word, going on: &act=Exercise|Walk|Ride &late=ms between the two yes &to=pause|say|both|on|leave
+  await pair();const A=q.get('act')||'Exercise',num=i=>{const d=F[i].contentDocument,c=[...d.querySelectorAll('.pg:not([inert]) .count, .pg:not([inert]) p.waiting')].map(x=>x.textContent).join('/');return d.querySelector('.hud')?'workout':c||'-'};
+  await tap(0,A);await tap(1,A);const log=[[],[]];const t=setInterval(()=>{for(const i of [0,1]){const n=num(i);if(log[i].at(-1)?.[0]!=n)log[i].push([n,Date.now()])}},40);
+  await tap(0,'Yes, start',+q.get('late')||1400);await tap(1,'Yes, start',9000);clearInterval(t);for(const i of [0,1])say(N[i],log[i].map(([n,at],k)=>n+(log[i][k+1]?'('+(log[i][k+1][1]-at)+')':'')).join(' '));say('both in the workout, ms apart',Math.abs(log[0].at(-1)[1]-log[1].at(-1)[1]));
+  await nap(6500);const to=q.get('to')||'say';await tap(0,'Pause',1200);if(to=='pause')return;await tap(1,'Come on',1200);if(to=='say')return;if(to=='both'){await tap(1,'Pause',1000);return}
+  await tap(0,'Go on',1200);if(to=='on')return;await tap(0,'Leave',500);await tap(0,'Yes, stop',1800);F[0].contentWindow.location.hash='#/people';await open(2,'#/today')},
+
  kbs:async()=>{for(const l of q.get('list').split(',')){const [h,sel,first]=l.split('~');q.set('h',h);q.set('sel',sel);first?q.set('first',first):q.delete('first');say('---',h);await S.kb()}},
  kb:async()=>{ // the keyboard: &sizes=390x844x480,360x740x400 &way=and,ios &old=1 (the rule of touch phones, for builds before) &h=hello &sel=input &stop=tap|type|end &nm=Pra
   for(const way of (q.get('way')||'and,ios').split(','))for(const z of (q.get('sizes')||'390x844x480,360x740x400').split(',')){const [W,H,K]=z.split('x').map(Number);localStorage.clear();const hp=q.get('h')||'hello';
