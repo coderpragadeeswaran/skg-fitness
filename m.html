@@ -41,7 +41,7 @@ const S={
  br:async()=>{await S.duo();OFF+=15000;await nap(8600);await tap(0,'Pause',700)},
  br2:async()=>{await S.br();await tap(0,'Breathe with me',3500)},
  br3:async()=>{await S.br2();await nap(9000)},
- five:async()=>{await S.duo();OFF+=145000;let k=0;while(!F[0].contentDocument.querySelector('.five')&&k++<60)await nap(250);await nap(400)},
+ five:async()=>{await S.duo();OFF+=152000;let k=0;while(!F[0].contentDocument.querySelector('.five')&&k++<100)await nap(250);await nap(400)},
  five1:async()=>{await S.five();F[0].contentDocument.querySelector('.five').click();await nap(700)},
  five2:async()=>{await S.five1();F[1].contentDocument.querySelector('.five').click();await nap(500)},
  five3:async()=>{await S.five2();await nap(2600)},
