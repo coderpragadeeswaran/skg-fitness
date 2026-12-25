@@ -64,6 +64,11 @@ const S={
   const w=()=>f.contentWindow,inner=()=>f.contentDocument.querySelector('iframe').contentWindow;w().fetch=async()=>new Response('{"build":"newer1"}');
   const look=async s=>{w().document.dispatchEvent(new Event('visibilitychange'));await nap(3500);say(s,'| outside',w().location.search+w().location.hash,'| phone',inner().location.search+inner().location.hash)};
   say('start',w().location.search,inner().location.search);inner().location.hash='#/onemove';await nap(800);await look('one move open');inner().location.hash='#/people';await nap(800);await look('people open')},
+ loads:async()=>{ // the loading screens in slow motion: &ld=laces,clock,fog &th=cinema,skg.. &rate=20 (20 times slower) &h=today
+  localStorage.clear();if(!q.get('new'))store('Sam',{});const R=+q.get('rate')||1;
+  for(const id of (q.get('ld')||'laces').split(','))for(const th of (q.get('th')||'cinema').split(',')){const f=document.createElement('iframe');f.src='index.html?'+(q.get('frame')?'':(wide?'wide':'phone')+'&')+'load='+id+'&theme='+th+'#/'+(q.get('h')||'today');Z.append(f);
+   const hook=w=>{if(!w||w.__r||w.location.href=='about:blank')return;w.__r=1;const pn=w.performance.now.bind(w.performance),ra=w.requestAnimationFrame.bind(w);w.performance.now=()=>pn()/R;w.requestAnimationFrame=cb=>ra(t=>cb(t/R));if(q.get('rm')){const mm=w.matchMedia.bind(w);w.matchMedia=s=>/reduced/.test(s)?{matches:true,addEventListener(){}}:mm(s)}};
+   const t=setInterval(()=>hook(f.contentWindow),1);setTimeout(()=>clearInterval(t),4000)}},
  livep:async()=>{await S.live2();await tap(0,'Pause',1500)},
  lsheet:async()=>{await S.live2();await tap(0,'Live for',700)},
  lsure:async()=>{await S.lsheet();[...F[0].contentDocument.querySelectorAll('.notice .tog')].find(b=>b.getAttribute('aria-pressed')=='true').click();await nap(500)},
