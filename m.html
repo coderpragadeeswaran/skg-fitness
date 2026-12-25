@@ -100,5 +100,5 @@ const S={
  gask:async()=>{await S.gmeet();await tap(0,'Can we start',300);await tap(1,'Yes',900)},
  ggo:async()=>{await S.gask();await nap(9500)},
 };
-(async()=>{if(!q.get('keep')){localStorage.removeItem('even-server');localStorage.removeItem('even-shut')}for(const s of q.get('s').split(',')){F.length=0;try{await S[s]()}catch(e){say(e.stack)}if(q.get('v'))for(const i in F)say(N[i]+':',hash(i),text(i));}say('END')})();
+(async()=>{if(q.get('s')!=='x'&&!q.get('keep')){localStorage.removeItem('even-server');localStorage.removeItem('even-shut')}for(const s of q.get('s').split(',')){F.length=0;try{await S[s]()}catch(e){say(e.stack)}if(q.get('v'))for(const i in F)say(N[i]+':',hash(i),text(i));}say('END')})();
 </script>
