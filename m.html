@@ -1,9 +1,9 @@
 <!doctype html><meta charset=utf-8><style>body{margin:0;background:#444;overflow:hidden}#z{transform-origin:0 0;display:flex;gap:8px;flex-wrap:wrap}iframe{width:390px;height:812px;border:0}pre{color:#ff8;font:13px monospace;position:fixed;right:0;bottom:0;margin:0;max-width:300px;max-height:100vh;overflow:hidden;white-space:pre-wrap;background:#222}</style><div id=z aria-hidden=true></div><pre id=p></pre><script>
 const q=new URLSearchParams(location.search),Z=document.getElementById('z'),N=['Sam','Maya','Ben','Yuna'],F=[];
 const wide=q.get('wide');Z.style.transform=`scale(${q.get('z')||(wide?.44:.78)})`;Z.style.width=innerWidth/(+q.get('z')||(wide?.44:.78))+'px';if(q.get('small'))document.head.insertAdjacentHTML('beforeend','<style>iframe{width:360px;height:600px}</style>');if(wide)document.head.insertAdjacentHTML('beforeend','<style>iframe{width:1366px;height:700px}</style>');
-const nap=ms=>new Promise(r=>setTimeout(r,ms)),say=(...x)=>p.append(x.join(' ')+'\n');
+let OFF=0;const nap=ms=>new Promise(r=>setTimeout(r,ms)),say=(...x)=>p.append(x.join(' ')+'\n');
 const store=(n,o)=>{const s=JSON.parse(localStorage.even||'{"state":{},"version":1}');Object.assign(s.state,{name:n,muted:true},o);localStorage.even=JSON.stringify(s)};
-async function open(i,h,o){sessionStorage['even-key']='key-'+N[i];store(N[i],o);const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&greats=off&theme='+(q.get('theme')||'cinema')+(q.get('o')||'')+h;Z.append(f);F[i]=f;const t=setInterval(()=>{const w=f.contentWindow;if(w&&!w.__h&&w.location.href!='about:blank'){w.__h=1;w.addEventListener('error',e=>say('E',i,e.message));w.addEventListener('unhandledrejection',e=>say('R',i,e.reason));w.console.error=(...a)=>say('C',i,a.map(String).join(' ').slice(0,200))}},1);setTimeout(()=>clearInterval(t),2500);await nap(2600);return f}
+async function open(i,h,o){sessionStorage['even-key']='key-'+N[i];store(N[i],o);const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&greats=off&theme='+(q.get('theme')||'cinema')+(q.get('o')||'')+h;Z.append(f);F[i]=f;const t=setInterval(()=>{const w=f.contentWindow;if(w&&!w.__h&&w.location.href!='about:blank'){w.__h=1;const real=w.Date.now;w.Date.now=()=>real.call(w.Date)+OFF;w.addEventListener('error',e=>say('E',i,e.message));w.addEventListener('unhandledrejection',e=>say('R',i,e.reason));w.console.error=(...a)=>say('C',i,a.map(String).join(' ').slice(0,200))}},1);setTimeout(()=>clearInterval(t),2500);await nap(2600);return f}
 const has=(i,t)=>[...F[i].contentDocument.querySelectorAll('button')].filter(b=>!b.closest('[inert]')&&(b.textContent+' '+(b.getAttribute('aria-label')||'')).includes(t)).pop();
 async function tap(i,t,ms=500){const b=has(i,t);say(N[i],'>',t,b?'':'!! NOT THERE');b&&b.click();await nap(ms)}
 const hash=i=>F[i].contentWindow.location.hash,text=i=>[...F[i].contentDocument.querySelectorAll('.pg:not([inert])')].pop().innerText.replace(/\s+/g,' ').slice(0,160);
@@ -35,6 +35,17 @@ const S={
  fin:async(a)=>{q.set('o','&move=numeral&skip');await open(0,'#/workout',{activity:a,minutes:3});await nap(+q.get('t')||15000)},
  fwalk:()=>S.fin('walk'),fride:()=>S.fin('ride'),
  one:async()=>{await open(0,'#/onemove');await nap(300)},
+ duo:async()=>{await pair();await tap(0,q.get('w')||'Exercise');await tap(1,q.get('w')||'Exercise');await tap(0,'Yes, start',100);await tap(1,'Yes, start',6500)},
+ mine:async()=>{await S.duo();OFF+=(q.get('w')?0:47000);await nap(2500)},
+ mine2:async()=>{await S.mine();await tap(0,'Lunge',1500)},
+ br:async()=>{await S.duo();OFF+=20000;await nap(500);await tap(0,'Pause',700)},
+ br2:async()=>{await S.br();await tap(0,'Breathe with me',3500)},
+ br3:async()=>{await S.br2();await nap(9000)},
+ five:async()=>{await S.duo();OFF+=572000;let k=0;while(!F[0].contentDocument.querySelector('.five')&&k++<60)await nap(250);await nap(400)},
+ five1:async()=>{await S.five();F[0].contentDocument.querySelector('.five').click();await nap(700)},
+ five2:async()=>{await S.five1();F[1].contentDocument.querySelector('.five').click();await nap(500)},
+ five3:async()=>{await S.five2();await nap(2600)},
+ cheer:async()=>{S.seed({},{Yuna:['yes',{days:0,last:'',one:[],two:[]}]});await open(1,'#/people',{log:q.log,friends:q.fr});q.set('o','&move=numeral');await open(0,'#/workout',{log:q.log,friends:q.fr,activity:'walk',minutes:6});await nap(9000);await tap(1,'Cheer',900)},
  seed:(sam={},pairs={})=>{const now=Date.now(),day=n=>{const d=new Date(now+n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};const phones=N.map(n=>({_id:'phones-'+n,_creationTime:1,key:'key-'+n,name:n,seen:now,last:null}));const streak=(days,last,one=[],two=[])=>({days,last,one,two});
   const P={Maya:['yes',streak(12,day(-1),[day(-1)],[day(-1)])],Ben:['yes',streak(3,day(-4))],Yuna:['asked',streak(0,'')],...pairs};
   localStorage['even-server']=JSON.stringify({phones,friends:Object.entries(P).map(([n,[state,s]],i)=>({_id:'friends-'+i,_creationTime:i+1,one:n=='Yuna'?'key-Yuna':'key-Sam',two:n=='Yuna'?'key-Sam':'key-'+n,state,by:'',at:now,streak:s})),...sam});
