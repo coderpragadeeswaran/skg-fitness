@@ -44,7 +44,7 @@ export function SeenBy() {
       {list.length ? (
         <>
           <i />
-          Live for {watchersText(list)}
+          <span>Live for {watchersText(list)}</span>
         </>
       ) : (
         'Share live'

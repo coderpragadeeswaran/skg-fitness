@@ -43,8 +43,6 @@ function Watch({ arg }: { arg: string }) {
   const live = friend.live!;
   const session = useMemo(() => new Session({ minutes: live.minutes as Minutes, activity: live.activity, room: NO_LIMITS, levels: {}, friend: null, now: together.now }), []);
   const [, draw] = useState(0);
-  const [tone, setTone] = useState({ top: 'lit', low: 'lit' });
-  session.tone = (top, low) => queueMicrotask(() => setTone({ top, low }));
   useEffect(() => session.watch(live), [live.at, live.move, live.paused, live.still]);
   useEffect(() => {
     const again = () => draw((n) => n + 1);
@@ -61,7 +59,7 @@ function Watch({ arg }: { arg: string }) {
     <>
       <Piece kind="move" id="numeral" extra={{ session, me: friend.name }} />
       <div className="hud watching">
-        <div className={'up ' + tone.top}>
+        <div className="up lit">
           <div className="tools">
             <button type="button" onClick={() => go('people')}>
               Back

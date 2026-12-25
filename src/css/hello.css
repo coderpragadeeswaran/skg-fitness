@@ -67,14 +67,18 @@
 .pals .sharing { display: block; }
 .pals .sharing .lnk { font-size: 16px; color: var(--ink); }
 .seen-by { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: var(--t-b); text-align: left; }
-.hud button.seen-by { min-height: 40px; margin-top: -4px; text-decoration: underline; text-underline-offset: 4px; }
+.hud button.seen-by { text-decoration: underline; text-underline-offset: 4px; min-width: 0; }
+.hud .seen-by span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud .tools > button:not(.seen-by) { flex: none; }
 .hud .seen-by.on { text-decoration: none; }
 .seen-by i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff5d4d; animation: live-dot 1.6s ease-in-out infinite; }
 [data-theme='skg'] .seen-by i { background: var(--pop); }
 @keyframes live-dot { 50% { opacity: 0.35; } }
-.hud.asleep .seen-by:not(.on) { opacity: 0; }
 .notice .togs.who { max-height: 34vh; overflow: auto; margin-bottom: 12px; }
 .watching .tools { align-items: center; }
+/* the words stand on a shade, so they can be read on every photo */
+.watching .up::before { content: ''; position: absolute; z-index: -1; inset: calc(-12px - env(safe-area-inset-top)) -20px -64px; background: linear-gradient(rgb(8 9 10 / 0.72) 62%, transparent); }
+[data-device='laptop'] .watching .up::before { inset: -18px calc(var(--side) * -1) -90px; }
 [data-scene='live'] .tag { display: none; } /* the name stands at the top already */
 .watching .tools .seen-by { padding-right: 8px; }
 .watch-low { position: absolute; left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); }

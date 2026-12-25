@@ -220,8 +220,8 @@ section + section.part, .part { margin-top: 34px; }
 /* on the way: the buttons sleep so a pocket cannot press them */
 .wake { position: absolute; inset: 0; z-index: 9; }
 .hud.asleep button { pointer-events: none; }
-.hud.asleep .down, .hud.asleep .tools { opacity: 0; }
-.hud .down, .hud .tools { transition: opacity 500ms; }
+.hud.asleep .down, .hud.asleep .tools > :not(.on) { opacity: 0; } /* who can watch always stays */
+.hud .down, .hud .tools > * { transition: opacity 500ms; }
 @media (max-height: 700px) { .strip .d { font-size: calc(var(--k) * 46px); } .strips { min-height: 180px; } }
 @media (prefers-reduced-motion: reduce) { .strip, .strip .d { transition: none; } .strip .small b { animation: none; } }
 

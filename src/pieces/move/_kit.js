@@ -15,7 +15,9 @@ App.moveKit = (() => {
   /* phone / laptop: [u, v, zoom] = photo point in the middle.  yh = eye line, eye = height of the camera in metres (both give the size of a body at
      each depth).  me / friend: [x of the screen, v of the photo where the feet stand].  sun: how far the shadow of one metre falls [right, to you].
      sh = colour and strength of shadows.  body = dark side, middle, light side, edge light.  num, top, low: colour of number, upper and lower words.
-     wide: what is different on a wide window.  phoneOnly: a tall photo whose ground does not fit on a wide window. */
+     wide: what is different on a wide window.  phoneOnly: a tall photo whose ground does not fit on a wide window.
+     shade: how dark [the top, the bottom] is, and down to which percent the top stays that dark (trees or ropes behind the words).
+     corner: the same for a wide window, only behind the words. */
   const PLACES = {
     ridge: { photo: 'wide05', patch: [.295, .69, .36, .7815], phone: [.15, .5, 1], laptop: [.3, .62, 1.25], yh: .787, sky: [.7875, .782], flat: [.2, .145], me: [.32, .79], friend: [.76, .7885], meL: [.43, .788], friendL: [.56, .788], body: ['#04090a', '#061113', '#5d8a92'], num: '#1d6474', top: 'dim', low: 'lit', tag: 'dim' },
     desert: { photo: 'road02', phone: [.38, .5, 1], laptop: [.45, .55, 1], yh: .655, sky: [.6545, .6565], eye: 1.05, me: [.32, .845], friend: [.76, .785], sun: [.5, .75], sh: ['#100d0b', .6], body: ['#0b0908', '#1d1815', '#e9cfa6'], num: '#5b4c41', top: 'dim', low: 'lit', tag: 'dim' },
@@ -30,8 +32,8 @@ App.moveKit = (() => {
     harbour: { photo: 'liked58', bg: 1, phone: [.52, .5, 1], laptop: [.5, .8, 1.1], sky: [.845, .845], flat: [.2, .145], me: [.3, .875], friend: [.62, .87], meL: [.4, .885], friendL: [.53, .88], body: ['#06060a', '#0e0d14', '#ffae70'], num: 'lit', top: 'lit', low: 'lit', shade: [.1, .3] },
     terrace: { photo: 'liked57', bg: 1, phoneOnly: 1, phone: [.45, .5, 1], laptop: [.45, 0.528, 1], sky: [.49, .49], flat: [.2, .145], me: [.32, .845], friend: [.76, .82], body: ['#0d0604', '#1f110b', '#ffc08a'], num: 'lit', top: 'lit', low: 'lit', shade: [.25, .3] },
     /* A road that runs away from you: people get smaller with the way */
-    road: { photo: 'liked102', bg: 1, wide: { top: 'lit', shade: [.5, .3] }, phone: [.52, .5, 1], laptop: [.5, 0.463, 1], sky: [.43, .43], yh: .425, eye: 1.5, me: [.32, .815], friend: [.74, .66], sun: [.25, .35], sh: ['#0c0a0a', .45], body: ['#0a0909', '#191615', '#d9c8c0'], num: '#5d4a4c', top: 'dim', low: 'lit', shade: [0, .3] },
-    bridge: { photo: 'liked45', bg: 1, wide: { top: 'lit', shade: [.6, .35] }, phone: [.48, .5, 1], laptop: [.48, 0.524, 1], sky: [.5, .5], yh: .49, eye: 1.6, me: [.32, .83], friend: [.7, .69], sun: [-.5, .5], sh: ['#0a1420', .55], body: ['#070b10', '#111922', '#dfeaf2'], num: '#16283a', top: 'dim', low: 'lit', shade: [0, .35] },
+    road: { photo: 'liked102', bg: 1, wide: { shade: [.5, .3], corner: .72 }, phone: [.52, .5, 1], laptop: [.5, 0.463, 1], sky: [.43, .43], yh: .425, eye: 1.5, me: [.32, .815], friend: [.74, .66], sun: [.25, .35], sh: ['#0c0a0a', .45], body: ['#0a0909', '#191615', '#d9c8c0'], num: '#5d4a4c', top: 'lit', low: 'lit', shade: [.68, .3, 20] },
+    bridge: { photo: 'liked45', bg: 1, wide: { shade: [.6, .35], corner: .72 }, phone: [.48, .5, 1], laptop: [.48, 0.524, 1], sky: [.5, .5], yh: .49, eye: 1.6, me: [.32, .83], friend: [.7, .69], sun: [-.5, .5], sh: ['#0a1420', .55], body: ['#070b10', '#111922', '#dfeaf2'], num: '#16283a', top: 'lit', low: 'lit', shade: [.68, .35, 20] },
     crossing: { photo: 'liked38', bg: 1, phone: [.45, .5, 1], laptop: [.45, 0.404, 1], sky: [.39, .39], yh: .37, eye: 1.6, me: [.32, .83], friend: [.74, .67], sun: [.3, .5], sh: ['#050505', .6], body: ['#070707', '#141312', '#f0dccb'], num: 'lit', top: 'lit', low: 'lit', shade: [.3, .35] },
     /* A real wall in the evening sun, two crops of it */
     tiles: { photo: 'liked42', bg: 1, phone: [.8, .42, 1.05], laptop: [.6, .42, 1.05], wall: 1, me: [.36, .8], friend: [.74, .705], m: [.235, .17], sh: ['#120803', .86], ledge: '#120904', num: 'lit', top: 'lit', low: 'lit' },
@@ -63,7 +65,8 @@ App.moveKit = (() => {
       put(el, px, py, w, h) { if (typeof el === 'string') el = ctx.el(el); el.style.position = 'absolute'; el.style.left = at.x(px) + 'px'; el.style.top = at.y(py) + 'px'; if (w) el.style.width = w * u + 'px'; if (h) el.style.height = h * u + 'px'; node.append(el); return el; },
       stop() { P.dead = true; offs.forEach((f) => f()); live.stop(); host.remove(); } };
     if (s.patch) { const [a, b, x2, y2] = s.patch.map((v) => v * 100), i = new Image(); i.alt = ''; i.src = ctx.img(s.photo, 'bg'); i.style.cssText = `position:absolute;left:0;top:0;width:100%;height:100%;clip-path:inset(${b}% ${100 - x2}% ${100 - y2}% ${a}%)`; node.append(i); }
-    if (s.shade) host.append(ctx.el(`<i class="sh" style="background:linear-gradient(rgba(0,0,0,${s.shade[0]}),transparent 24%,transparent 72%,rgba(0,0,0,${s.shade[1]}))"></i>`));
+    if (s.corner) host.append(ctx.el(`<i class="sh" style="background:radial-gradient(58% 62% at 0 0,rgba(0,0,0,${s.corner}) 45%,transparent)"></i>`));
+    if (s.shade) host.append(ctx.el(`<i class="sh" style="background:linear-gradient(rgba(0,0,0,${s.shade[0]}) ${s.shade[2] || 0}%,transparent ${s.shade[2] ? s.shade[2] + 15 : 24}%,transparent 72%,rgba(0,0,0,${s.shade[1]}))"></i>`));
 
     // the ground: seen by a camera `eye` metres high that looks straight ahead
     const yh = s.yh ? y(s.yh) : 0, f = (s.lens || 1) * tall, eye = (!phone && s.eyeL) || s.eye || 1;

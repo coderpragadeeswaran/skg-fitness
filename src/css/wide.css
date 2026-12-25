@@ -102,6 +102,7 @@
 
 /* workout */
 [data-device='laptop'] .hud .up { left: var(--side); right: var(--side); top: 18px; }
+[data-device='laptop'] .hud .tools button.seen-by { margin: 0 24px 0 auto; }
 [data-device='laptop'] .hud .mv { font-size: calc(var(--k) * 68px); }
 [data-device='laptop'] .hud .help { font-size: 20px; }
 [data-device='laptop'] .hud .down { left: 50%; right: auto; width: 620px; transform: translateX(-50%); bottom: 22px; }

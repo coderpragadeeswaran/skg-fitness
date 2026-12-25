@@ -148,6 +148,7 @@ export function Workout() {
             <button type="button" onClick={() => setAsking(true)}>
               Leave
             </button>
+            <SeenBy />
             <button
               type="button"
               aria-pressed={!muted}
@@ -159,7 +160,6 @@ export function Workout() {
               {muted ? 'Sound is off' : 'Sound is on'}
             </button>
           </div>
-          <SeenBy />
           <p className="d mv">{breath ? 'Breathe' : move.name}</p>
           <p className="help">{breath ? `With ${mates[0]?.name ?? 'your friend'}, ${breath} more. Then you both go on.` : paused ? 'Take your time.' : asleep.on ? 'Tap for the buttons' : resting || activity !== 'home' ? `${resting ? 'Next. ' : ''}${move.help}` : ''}</p>
           {news && <p className={'note' + (told ? ' told' : '')}>{news}</p>}
