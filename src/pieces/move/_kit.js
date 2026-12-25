@@ -83,13 +83,15 @@ App.moveKit = (() => {
       el.innerHTML = ctx.digits('40');
       const top = o.into ? py : parseFloat(el.style.top);
       Object.assign(el.style, { lineHeight: 1, textAlign: o.align || 'center', color: o.color || P.num }); if (o.into) el.style.left = px + 'px';
+      let long = false;                                             // three digits (a part of a walk is two minutes): smaller, so they stay on the screen
+      el._fit = () => { const size = el._size = el._full * (long ? .68 : 1); el.style.fontSize = size.toFixed(1) + 'px'; el.style.top = top + h * u - .855 * size + 'px'; };
       P.sized(() => {                                               // letters may arrive late: measured again then
         el.style.width = ''; const now = el.innerHTML; el.innerHTML = ctx.digits('40');
-        const size = el._size = Math.min(App.fit(el, w * u), h * u / .71);
-        el.innerHTML = now; el.style.fontSize = size.toFixed(1) + 'px'; el.style.width = w * u + 'px'; el.style.top = top + h * u - .855 * size + 'px';
+        const size = Math.min(App.fit(el, w * u), h * u / .71);
+        el.innerHTML = now; el.style.width = w * u + 'px'; el._full = size; el._fit();
         if (o.then) o.then(el);
       });
-      P.on('second', (n) => { el.innerHTML = ctx.digits(String(n)); });
+      P.on('second', (n) => { el.innerHTML = ctx.digits(String(n)); if (long !== n > 99) { long = n > 99; if (el._full) el._fit(); } });
       return el;
     };
     /** Painted on, not pasted: the letters take the grain of the photo. */

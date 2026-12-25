@@ -91,7 +91,7 @@ export const together = {
   },
 
   // ------------------------------------------------------------ live sharing
-  live: {
+  sharing: {
     share: (phone: string, on: boolean) => run<void>('live:share', { key, phone, on }),
     stop: () => run<void>('live:stop', { key }),
     say: (now: LiveNow | null) => run<void>('live:say', { key, now }),

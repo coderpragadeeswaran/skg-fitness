@@ -1,7 +1,7 @@
 /* Phones keep old pages for a while. This looks if there is a newer version and opens it, but never in the middle of a workout. */
 declare const __BUILD__: string;
 
-const busy = () => /^#\/(workout|room|ready|group|done|onemove)/.test(location.hash);
+const busy = () => /^#\/(workout|room|ready|group|done|onemove|hello|live)/.test(location.hash);
 
 async function look() {
   if (busy()) return;

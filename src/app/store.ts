@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware';
 import { NO_LIMITS, type Family, type Room } from '../workout/moves';
 import type { Activity, Minutes } from '../workout/plan';
 import { CHOICES, START, type ChoiceKey, type Choices } from './choices';
+import { apply, type About } from './questions';
 import { trial } from './trial';
 import { afterWorkout, dayOf, daysBetween, firstPlan, flow, later, type Day } from './week';
 
@@ -24,6 +25,10 @@ export interface Friend {
 
 interface State {
   name: string;
+  handle: string; // the username, like praga45
+  wish: string; // a username picked without internet. It is asked for later (inbox.ts)
+  setup: 'new' | 'name' | 'done'; // the first questions: all are open, only the username is, or done
+  about: About; // the answers
   choices: Choices;
   minutes: Minutes;
   activity: Activity;
@@ -42,8 +47,10 @@ interface State {
 
   visit(): void;
   setName(name: string): void;
+  /** One answer of the first questions, and what it changes. */
+  answer(part: About): void;
   choose(key: ChoiceKey, value: string): void;
-  set(part: Partial<Pick<State, 'minutes' | 'activity' | 'adult' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo'>>): void;
+  set(part: Partial<Pick<State, 'minutes' | 'activity' | 'adult' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo' | 'handle' | 'wish' | 'setup'>>): void;
   finish(done: Omit<Done, 'at' | 'day'>): void;
   notToday(): void;
   meet(friend: Friend): void;
@@ -52,6 +59,10 @@ interface State {
 
 const fresh = () => ({
   name: '',
+  handle: '',
+  wish: '',
+  setup: 'new' as State['setup'],
+  about: {} as About,
   choices: START,
   minutes: 10 as Minutes,
   activity: 'home' as Activity,
@@ -77,19 +88,35 @@ export const useStore = create<State>()(
       ...fresh(),
       visit: () =>
         set((s) => {
-          const plan = flow(s.plan, today(), s.log.some((d) => d.day === today()));
+          const plan = flow(s.plan, today(), s.log.some((d) => d.day === today()), s.about.days);
           return { visits: s.visits + 1, plan, moved: plan[0] !== s.plan[0] };
         }),
       setName: (name) => set({ name }),
+      answer: (part) =>
+        set((s) => {
+          const about = { ...s.about, ...part };
+          const id = Object.keys(part)[0] as keyof About;
+          if (JSON.stringify(about[id]) === JSON.stringify(s.about[id])) return {}; // the same answer again changes nothing
+          if (id === 'level') delete about.start; // the next question is another one now
+          const { levels, room, choices, days, ...rest } = apply(id, about);
+          return {
+            about,
+            ...rest,
+            levels: { ...s.levels, ...levels },
+            room: { ...s.room, ...room },
+            choices: { ...s.choices, ...choices },
+            ...(days ? { plan: flow(firstPlan(today(), days), today(), s.log.some((d) => d.day === today()), days) } : {}),
+          };
+        }),
       choose: (key, value) => set((s) => ({ choices: { ...s.choices, [key]: value } })),
       set: (part) => set(part),
       finish: (done) =>
         set((s) => {
           const day = today();
           const first = !s.log.some((d) => d.day === day);
-          return { log: [...s.log, { ...done, at: Date.now(), day }], levels: { ...s.levels, ...done.levels }, plan: first ? afterWorkout(s.plan, day) : s.plan, moved: false };
+          return { log: [...s.log, { ...done, at: Date.now(), day }], levels: { ...s.levels, ...done.levels }, plan: first ? afterWorkout(s.plan, day, s.about.days) : s.plan, moved: false };
         }),
-      notToday: () => set((s) => ({ plan: later(s.plan, today()), moved: true })),
+      notToday: () => set((s) => ({ plan: later(s.plan, today(), s.about.days), moved: true })),
       meet: (friend) => set((s) => ({ friends: [friend, ...s.friends.filter((f) => f.id !== friend.id)].slice(0, 200) })),
       forget: () => set(fresh()),
     }),
@@ -101,7 +128,9 @@ export const useStore = create<State>()(
         const old = (saved ?? {}) as Partial<State>;
         const choices = { ...now.choices, ...old.choices };
         for (const key of Object.keys(CHOICES) as ChoiceKey[]) choices[key] = trial(key) ?? choices[key];
-        return { ...now, ...old, choices };
+        // this phone knew the app before there were questions: it only needs a username
+        const setup = old.setup ?? (old.visits ? 'name' : now.setup);
+        return { ...now, ...old, choices, setup };
       },
     },
   ),

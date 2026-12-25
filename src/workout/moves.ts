@@ -54,6 +54,9 @@ export const FAMILIES: Record<Family, Version[]> = {
   ],
 };
 
+/** The move with this name, or undefined. */
+export const moveNamed = (name: string): Version | undefined => Object.values(FAMILIES).flat().find((v) => v.name === name);
+
 /** The version a new person starts with: the softest one. */
 export const START_LEVEL = 0;
 

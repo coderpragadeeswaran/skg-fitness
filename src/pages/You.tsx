@@ -1,5 +1,6 @@
 import { App } from '../stage';
 import { go } from '../app/nav';
+import { more, must, type Question } from '../app/questions';
 import { today, useStore, weekMinutes, type Done } from '../app/store';
 import { dayName } from '../app/week';
 import { FAMILIES, type Family } from '../workout/moves';
@@ -14,9 +15,15 @@ function change(log: Done[]): { then: string; now: string } | null {
   return null;
 }
 
+const answerOf = (q: Question, value: unknown) => {
+  if (value === undefined) return 'open';
+  if (Array.isArray(value)) return value.length ? q.options.filter((o) => value.includes(Number(o.id))).map((o) => o.text).join(', ') : 'any day';
+  return q.options.find((o) => o.id === value)?.text ?? 'open';
+};
+
 /** Only for you. No points, no ranking, nothing to lose. */
 export function You() {
-  const { log, plan, name } = useStore();
+  const { log, plan, name, handle, wish, about } = useStore();
   const now = today();
   const week = weekMinutes(log);
   const grown = change(log);
@@ -94,8 +101,26 @@ export function You() {
         )}
       </section>
       <section className="pad part card">
+        <Big as="h2" text="About you" width={200} height={34} />
         <NameField label="Your name" />
-        <p className="fine">What you did stays on your phone.</p>
+        {(handle || wish) && (
+          <p>
+            Friends find you as <b className="handle">{handle || wish}</b>
+          </p>
+        )}
+        <ul className="past answers">
+          {[...must(about), ...more(about)].map((q) => (
+            <li key={q.id}>
+              <span className="fine">{q.ask.replace('\n', ' ')}</span>
+              <b>{answerOf(q, about[q.id])}</b>
+            </li>
+          ))}
+        </ul>
+        <div className="row">
+          <Link onPress={() => go('hello', 'again')}>Change your answers</Link>
+          {more(about).some((q) => about[q.id] === undefined) && <Link onPress={() => go('hello', 'more')}>Answer the rest</Link>}
+        </div>
+        <p className="fine">Your answers and what you did stay on your phone. Online is only your name and username.</p>
       </section>
       <div className="end" />
     </>

@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react';
 import { App } from '../stage';
 import { names } from '../app/activity';
 import { withSample } from '../app/companion';
-import { befriend, cheer, moveWith, sayYes, useInbox, useSheet } from '../app/inbox';
+import { asAdult, befriend, moveWith, sayYes, useInbox, useSheet } from '../app/inbox';
+import { isLive, startSharing, stopSharing } from '../app/live';
 import { go } from '../app/nav';
 import { SAMPLES } from '../app/people';
 import { today, useStore } from '../app/store';
 import { dayName, dayOf, daysBetween } from '../app/week';
 import { Crew } from '../ui/Crew';
 import { Hero } from '../ui/Hero';
+import { LiveLine } from '../ui/Live';
 import { Big, Link, MainButton, useLine } from '../ui/parts';
-import { together, type Friend } from '../together';
+import { together, type Found, type Friend } from '../together';
+import { cleanHandle } from '../../convex/words';
 import { whenIs } from './Group';
 import { Addable } from './Streak';
 
@@ -24,23 +27,6 @@ const goWith = (id: string) => {
   go('ready', id);
 };
 
-/** A friend is in a workout right now. A tap, and the voice in their ear says it. */
-export function Cheer({ friend }: { friend: Friend }) {
-  const [sent, setSent] = useState(false);
-  useEffect(() => {
-    if (!sent) return;
-    const timer = setTimeout(() => setSent(false), 15_000);
-    return () => clearTimeout(timer);
-  }, [sent]);
-  const left = friend.moving ? Math.ceil((friend.moving.until - together.now()) / 60_000) : 0;
-  if (left < 1) return null;
-  return (
-    <span className="cheer">
-      {friend.name} is {friend.moving!.activity === 'home' ? 'exercising' : friend.moving!.activity === 'walk' ? 'walking' : 'riding'} now, {left} min to go.{' '}
-      {sent ? <b>Sent.</b> : <Link onPress={() => (setSent(true), cheer(friend.phone))}>Cheer</Link>}
-    </span>
-  );
-}
 const howIsIt = (f: Friend) =>
   f.state === 'waiting' ? 'asked, no answer yet' : f.sleeps ? 'asleep, wakes up when you both send' : f.sent && f.got ? 'you both sent today' : f.sent ? `waits for ${f.name}` : f.got ? `${f.name} sent, your turn` : f.days ? 'nothing yet today' : 'no streak yet';
 
@@ -66,11 +52,11 @@ function Friends() {
         {list.map((f) => (
           <li key={f.phone}>
             <span>
-              <button type="button" className="d" onClick={() => useSheet.setState({ who: f })}>
+              <button type="button" className="d" onClick={() => useSheet.setState({ who: f.phone })}>
                 {f.name}
               </button>
               <span className="fine">
-                {f.moving && f.moving.until > together.now() ? <Cheer friend={f} /> : howIsIt(f)}
+                {isLive(f) ? <LiveLine friend={f} /> : `${f.here && f.state === 'yes' ? 'here now, ' : ''}${howIsIt(f)}`}
                 {f.send && (
                   <>
                     {' '}
@@ -78,6 +64,17 @@ function Friends() {
                   </>
                 )}
               </span>
+              {f.state === 'yes' && (
+                <span className="fine sharing">
+                  {f.shows ? (
+                    <>
+                      {f.name} can watch you live. <Link onPress={() => stopSharing(f)}>Stop</Link>
+                    </>
+                  ) : (
+                    <Link onPress={() => startSharing(f)}>Share live</Link>
+                  )}
+                </span>
+              )}
             </span>
             {f.days > 0 && (
               <span className={'days-two' + (f.sleeps ? ' asleep' : '')}>
@@ -90,7 +87,7 @@ function Friends() {
         <Addable />
       </ul>
       {!list.length && !asking.length && (
-        <p style={{ margin: '4px 0 6px' }}>{known ? 'Ask somebody you moved with. When they say yes, you two can keep a streak.' : 'Move with somebody once, then ask them here. Friends can keep a streak, only you two.'}</p>
+        <p style={{ margin: '4px 0 6px' }}>{known ? 'Ask somebody you moved with. When they say yes, you two can keep a streak.' : 'Find somebody below, or move with them once and ask them here. Friends can keep a streak, only you two.'}</p>
       )}
       {list.some((f) => f.state === 'yes') && <MainButton text="Send a streak" onPress={(el) => go('streak', '', el)} />}
       {away.map((f) => (
@@ -102,9 +99,93 @@ function Friends() {
   );
 }
 
+/** Somebody you found. Nothing starts and nobody is added before they say yes. */
+function Someone({ one }: { one: Found }) {
+  const known = useInbox((s) => s.friends).find((f) => f.phone === one.phone);
+  const here = together.now() - one.seen < 60_000;
+  return (
+    <li>
+      <span>
+        <span className="d">{one.name}</span>
+        <span className="fine">
+          {one.handle && `${one.handle}, `}
+          {here ? 'here now' : 'not here now'}
+        </span>
+      </span>
+      <span className="fine two">
+        {known?.state === 'yes' ? 'your friend' : known?.state === 'waiting' ? 'asked' : <Link onPress={() => befriend(one.phone)}>{known?.state === 'asks' ? 'Say yes' : 'Add friend'}</Link>}
+        <Link onPress={() => asAdult(() => void moveWith({ phone: one.phone }, one.name))}>Move with me</Link>
+      </span>
+    </li>
+  );
+}
+const AGAIN = 15_000; // ms, how often the list of who is here is asked for while it is open
+/** By username, or whoever has the app open now. */
+function Find() {
+  const { adult, handle } = useStore();
+  const [text, setText] = useState('');
+  const [found, setFound] = useState<Found | null | undefined>(undefined); // null = nobody has this name
+  const [list, setList] = useState<Found[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const wanted = cleanHandle(text);
+  const look = () => {
+    if (wanted === handle) return setFound(null);
+    together.find(wanted).then(setFound, () => useSheet.setState({ note: 'No connection. Try again in a moment.' }));
+  };
+  const show = open && adult;
+  useEffect(() => {
+    if (!show) return;
+    const ask = () => void together.online().then(setList, () => {});
+    // the server has to know first that you are 18 or over
+    void together.hello(useStore.getState().name || 'Someone', true).then(ask, () => {});
+    const timer = setInterval(ask, AGAIN);
+    return () => clearInterval(timer);
+  }, [show]);
+  return (
+    <section className="part pad card find">
+      <Big as="h2" text="Find somebody" width={260} height={34} />
+      <form
+        className="name"
+        onSubmit={(e) => {
+          e.preventDefault();
+          (document.activeElement as HTMLElement | null)?.blur();
+          if (wanted) look();
+        }}
+      >
+        <input value={text} placeholder="Their username" aria-label="Their username" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" onChange={(e) => (setText(e.target.value), setFound(undefined))} />
+        <button type="submit" className="lnk">
+          Find
+        </button>
+      </form>
+      <p className="fine" aria-live="polite">
+        {found === null ? (wanted === handle ? 'That’s you.' : 'Nobody has this username. Every letter and number counts.') : handle && `Yours is ${handle}. Tell it to a friend.`}
+      </p>
+      {found && (
+        <ul className="roomies">
+          <Someone one={found} />
+        </ul>
+      )}
+      {!show ? (
+        <Link onPress={() => asAdult(() => setOpen(true))}>Who is here now?</Link>
+      ) : (
+        <>
+          <p className="now-here">Here now</p>
+          <ul className="roomies">
+            {list?.map((one) => (
+              <Someone key={one.phone} one={one} />
+            ))}
+          </ul>
+          <p className="fine">{!list ? 'Looking.' : list.length ? 'Only people of 18 and over are in this list, you too now. Nothing starts before both say yes.' : 'Nobody new right now. The list looks again by itself.'}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
 /** Everybody you can move with: your own friends first, then people who did it earlier. */
 export function People() {
   const friends = useStore((s) => s.friends);
+  const meetNew = useStore((s) => s.about.beside) === 'new';
   const { asks, groups } = useInbox();
   const waiting = asks.filter((a) => !a.mine && (a.answer === 'open' || a.answer === 'later'));
   const mine = groups.filter((g) => g.joined);
@@ -132,7 +213,9 @@ export function People() {
           </ul>
         </section>
       )}
+      {meetNew && <Find />}
       <Friends />
+      {!meetNew && <Find />}
       <section className="part pad card">
         <Big as="h2" text={mine.length ? 'Your groups' : 'A group?'} width={mine.length ? 230 : 180} height={34} />
         <ul className="roomies">
@@ -167,7 +250,7 @@ export function People() {
         </div>
         <Crew people={SAMPLES.map((p) => ({ id: p.id, name: p.name, sample: p, line: `${p.earlier}, ${p.doing}`, call: `Go with ${p.name}`, onGo: () => goWith(p.id) }))} />
         <p className="fine pad" style={{ marginTop: 14 }}>
-          When you move together, others see a drawn figure, not you or your room. A picture of you goes out only when you send one to a friend. Friends also see when you are in a workout, so they can cheer.
+          When you move together, others see a drawn figure, not you or your room. A picture of you goes out only when you send one to a friend. A friend can watch a workout live only when you switch it on for them, and you can stop it any time.
         </p>
       </section>
       <div className="end" />

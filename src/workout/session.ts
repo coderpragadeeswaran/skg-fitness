@@ -2,7 +2,7 @@
    The picture (src/pieces/move) reads it on every frame, the voice and the beat listen to its events, React shows its state. */
 import { STOP } from '../../convex/meeting';
 import { Fig } from '../stage/figure';
-import { versionsFor, type Family, type Motion, type Room, type Version } from './moves';
+import { moveNamed, versionsFor, type Family, type Motion, type Room, type Version } from './moves';
 import { FIRST_REST, lengthOf, momentAt, partsFor, type Activity, type Minutes, type Moment } from './plan';
 
 export const BEAT = 3.2; // seconds for one down and up, the same for everybody
@@ -29,6 +29,8 @@ export interface SessionOptions {
    rest    breathe, a move ended   go     a move begins                next   the next part, without a break (walk, ride) */
 type Event = 'second' | 'frame' | 'pose' | 'shift' | 'rest' | 'go' | 'next' | 'change' | 'breath' | 'end';
 type Listener = (value?: number) => void;
+/** What the server tells about a friend who shares a workout (convex/live.ts). */
+type Watched = { t: number; at: number; still: boolean; paused: boolean; move: string };
 
 export class Session {
   readonly minutes: Minutes;
@@ -49,6 +51,7 @@ export class Session {
   breath = 0; // seconds left of such a stop
   tone: (top: 'lit' | 'dim', low: 'lit' | 'dim') => void = () => {};
 
+  private watched: Watched | null = null; // this is the workout of a friend, seen from outside
   private parts;
   private theirs: Moment | null = null; // the friend does something else
   private t = 0; // seconds into the workout
@@ -95,7 +98,7 @@ export class Session {
     return (this.levels[this.dial] ?? 0) >= versionsFor(this.dial, this.room).length - 1;
   }
   get move(): Version {
-    return this.versions[this.level];
+    return (this.watched && moveNamed(this.watched.move)) || this.versions[this.level];
   }
   get restAll() {
     return this.parts[this.block].rest;
@@ -115,7 +118,7 @@ export class Session {
   pose(who: 'me' | 'friend'): Motion {
     const own = who === 'friend' && this.friend?.activity;
     const at = own ? (this.theirs ?? momentAt(this.minutes, this.t, own)) : this;
-    if (at.resting || this.breath) return 'stand';
+    if (at.resting || this.breath || this.watched?.still) return 'stand';
     if (who === 'me') return this.paused ? 'stand' : this.move.motion;
     const family = own ? partsFor(this.minutes, own)[at.block].family : this.family;
     const all = versionsFor(family, { quiet: false, standing: false, clothes: false });
@@ -159,6 +162,13 @@ export class Session {
   stop() {
     this.ended = true;
     cancelAnimationFrame(this.frame);
+  }
+  /** Shows the workout of a friend: the server says a word when something changes, in between it counts on. */
+  watch(friend: Watched) {
+    this.watched = friend;
+    this.paused = friend.paused;
+    this.tell('pose');
+    this.tell('change');
   }
   /** Jumps to a second of the workout. Only for trying things out. */
   skipTo(second: number) {
@@ -205,7 +215,8 @@ export class Session {
   private advance(now: number) {
     const step = Math.min(1, (now - this.last) / 1000);
     this.last = now;
-    if (this.startsAt !== undefined) this.t = this.since(this.startsAt);
+    if (this.watched) this.t = this.watched.t + (this.watched.still ? 0 : Math.max(0, this.clock() - this.watched.at) / 1000);
+    else if (this.startsAt !== undefined) this.t = this.since(this.startsAt);
     else if (!this.paused) this.t += step;
     if (!this.paused || this.together) this.beat = this.t;
 

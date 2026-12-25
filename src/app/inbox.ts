@@ -17,11 +17,23 @@ const shutBefore = (): string[] => {
 
 export const useInbox = create<Inbox & { shut: string[] }>(() => ({ asks: [], friends: [], groups: [], shut: shutBefore() }));
 /** A small sheet that asks or tells one thing. */
-export const useSheet = create<{ adult: null | (() => void); note: string; who: null | { phone: string; name: string } }>(() => ({ adult: null, note: '', who: null }));
+export const useSheet = create<{
+  adult: null | (() => void);
+  note: string;
+  who: string; // the public id of a friend, '' = closed
+  share: boolean; // who may watch you live
+  sure: null | { text: string; yes: string; onYes: () => void }; // "Are you sure?"
+}>(() => ({ adult: null, note: '', who: '', share: false, sure: null }));
 
 /** Called once at the start. */
 export function openInbox() {
-  const hello = () => document.visibilityState === 'visible' && void together.hello(useStore.getState().name || 'Someone').catch(() => {});
+  const hello = () => {
+    if (document.visibilityState !== 'visible') return;
+    const { name, adult, wish, set } = useStore.getState();
+    void together.hello(name || 'Someone', adult).catch(() => {});
+    // a username that was picked without internet. When somebody has it by now, the app asks once more on the next visit
+    if (wish) void together.claim(wish, name || 'Someone').then((mine) => set(mine ? { handle: wish, wish: '' } : { wish: '', setup: 'name' }), () => {});
+  };
   hello();
   setInterval(hello, SIGN);
   document.addEventListener('visibilitychange', hello);
@@ -69,7 +81,10 @@ export function befriend(phone: string) {
 export const CHEERS = ['keep going', 'you’ve got this', 'nice and easy', 'looking good'];
 /** Sends the next line. The server takes one every 15 seconds. */
 let line = Math.floor(Math.random() * CHEERS.length);
-export const cheer = (phone: string) => void together.friend.cheer(phone, line++ % CHEERS.length).catch(() => {});
+export const cheer = (phone: string) => void together.sharing.cheer(phone, line++ % CHEERS.length).catch(() => {});
+
+/** Somebody you never moved with and who is not your friend. */
+export const isNew = (ask: Ask) => ask.stranger && !useStore.getState().friends.some((f) => f.id === ask.phone);
 
 /** Somebody asked you, and you say yes. */
 export function sayYes(ask: Ask) {
@@ -77,6 +92,6 @@ export function sayYes(ask: Ask) {
     void together.answer(ask.id, 'yes');
     go('room', ask.code);
   };
-  if (ask.stranger) asAdult(yes);
+  if (isNew(ask)) asAdult(yes);
   else yes();
 }

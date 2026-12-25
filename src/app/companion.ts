@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import type { Beside } from '../workout/session';
 import { SAMPLES } from './people';
+import { useStore } from './store';
 
 export interface Companion {
   beside: Beside | null;
@@ -13,7 +14,7 @@ const arun = SAMPLES[0];
 const NOBODY = { room: '', startsAt: undefined, mates: [] };
 export const besideSample = (s = arun): Beside => ({ name: s.name, note: `${s.earlier} today, sample` });
 
-export const useCompanion = create<Companion>(() => ({ beside: besideSample(), room: '', mates: [] }));
+export const useCompanion = create<Companion>(() => ({ beside: useStore.getState().about.beside === 'me' ? null : besideSample(), room: '', mates: [] }));
 /** `room` = others in that room can go beside this workout later. */
 export const alone = (room = '') => useCompanion.setState({ ...NOBODY, beside: null, room });
 export const withSample = (id = arun.id) => useCompanion.setState({ ...NOBODY, beside: besideSample(SAMPLES.find((s) => s.id === id)) });

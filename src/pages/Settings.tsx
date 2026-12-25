@@ -5,6 +5,7 @@ import { hasMouse } from '../app/cursor';
 import { canBeWide, reopen } from '../app/screen';
 import { go } from '../app/nav';
 import { useStore } from '../app/store';
+import { together } from '../together';
 import { showGreat, showLoad } from '../ui/Over';
 import { Big, Link, MainButton, Toggle } from '../ui/parts';
 
@@ -67,11 +68,12 @@ export function Settings() {
       </section>
       <section className="pad part set">
         <h2 className="d">Start fresh</h2>
-        <p className="fine">Your plan and your days stay on this phone. Online are your name, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours.</p>
+        <p className="fine">Your plan, your days and your answers stay on this phone. After this the questions of the first visit come again. Online are your name, your username, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours.</p>
         {sure ? (
           <div className="row">
             <Link
               onPress={() => {
+                void together.sharing.stop().catch(() => {}); // nobody watches a phone that begins again
                 forget();
                 go('today');
               }}

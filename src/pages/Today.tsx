@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { App } from '../stage';
 import facts from '../app/facts.json';
 import { alone, useCompanion, withSample } from '../app/companion';
-import { useInbox } from '../app/inbox';
+import { useInbox, useSheet } from '../app/inbox';
 import { go, useNav } from '../app/nav';
-import { together } from '../together';
-import { Cheer } from './People';
+import { isLive, watchers } from '../app/live';
+import { summary } from '../app/questions';
 import { SAMPLES } from '../app/people';
 import { daysAway, doneToday, today, useStore, weekMinutes } from '../app/store';
 import { trial } from '../app/trial';
@@ -14,6 +14,7 @@ import { ACTIVITY, ORDER } from '../app/activity';
 import { Hero, sceneNow } from '../ui/Hero';
 import { showGreat } from '../ui/Over';
 import { PersonView } from '../ui/Crew';
+import { LiveLine } from '../ui/Live';
 import { Big, Link, MainButton, Toggle, useLine } from '../ui/parts';
 import type { Minutes } from '../workout/plan';
 
@@ -25,7 +26,7 @@ const FACT_AFTER = 15; // minutes in one week
 /** The home of the app. Everything has a good answer already, so one tap on Go is enough. */
 export function Today() {
   const [scene] = useState(sceneNow);
-  const { log, greatDay, visits, moved } = useStore();
+  const { log, greatDay, visits, moved, about } = useStore();
   const done = doneToday(log);
   const away = daysAway(log) > 3;
 
@@ -41,7 +42,7 @@ export function Today() {
     const list = me ? HELLO : HELLO_PLAIN;
     return list[visits % list.length].replace('{me}', App.me);
   }, [done]);
-  const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : 'Your way, a friend beside you, one finish.'), [done]);
+  const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : (!log.length && summary(about)) || 'Your way, a friend beside you, one finish.'), [done]);
 
   return (
     <div className="today">
@@ -57,8 +58,10 @@ export function Today() {
 }
 
 function Start() {
-  const { minutes, activity, room, set } = useStore();
+  const { minutes, activity, room, about, set } = useStore();
   const beside = useCompanion((s) => s.beside);
+  const pals = useInbox((s) => s.friends).filter((f) => f.state === 'yes');
+  const live = watchers(pals).length;
   return (
     <>
       <div className="time" role="radiogroup" aria-label="How long">
@@ -86,7 +89,8 @@ function Start() {
       <MainButton text="Go" carry onPress={(from) => go('workout', '', from)} />
       <div className="row" style={{ marginTop: 6 }}>
         <Link onPress={() => go('onemove')}>Just one move</Link>
-        <Link onPress={() => go('people')}>{beside ? 'Bring a friend' : 'Find someone'}</Link>
+        {pals.length > 0 && <Link onPress={() => useSheet.setState({ share: true })}>{live ? `Live for ${live}` : 'Share live'}</Link>}
+        <Link onPress={() => go('people')}>{about.beside === 'new' ? 'Who is here?' : beside ? 'Bring a friend' : 'Find someone'}</Link>
       </div>
       {activity === 'home' && <section className="part card">
         <Big as="h2" text="My room" width={190} height={34} />
@@ -109,10 +113,10 @@ function Start() {
   );
 }
 
-/** Only when a friend is moving right now. */
+/** Only when a friend moves right now and lets you watch. */
 function Now() {
-  const friend = useInbox((s) => s.friends).find((f) => f.moving && f.moving.until > together.now());
-  return friend ? <p className="now"><Cheer friend={friend} /></p> : null;
+  const friend = useInbox((s) => s.friends).find(isLive);
+  return friend ? <p className="now"><LiveLine friend={friend} /></p> : null;
 }
 /** Who moves beside you. */
 function Beside() {

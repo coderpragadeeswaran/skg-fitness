@@ -8,7 +8,9 @@ import { SAMPLES } from '../app/people';
 import { today, useStore } from '../app/store';
 import { trial } from '../app/trial';
 import { together, type Person, type RoomView } from '../together';
+import { tellWatchers } from '../app/live';
 import { HighFive, PickTheirs } from '../ui/Duo';
+import { SeenBy } from '../ui/Live';
 import { Piece } from '../ui/Piece';
 import { useAwake } from '../ui/parts';
 import { Session } from '../workout/session';
@@ -38,7 +40,9 @@ export function Workout() {
   useEffect(() => {
     const from = new Date();
     const again = () => draw((n) => n + 1);
+    const quiet = tellWatchers(session, minutes); // before the rest, so they also hear the end
     const offs = [
+      quiet,
       session.on('change', again),
       session.on('second', () => way.current?.style.setProperty('--p', String(session.p))),
       session.on('end', () => {
@@ -63,10 +67,7 @@ export function Workout() {
     sound.current = playAlong(session, muted);
     session.start();
     if (trial('skip') !== null) session.skipTo(session.length - 8);
-    const seconds = () => Math.round(session.length - session.at);
-    void together.friend.moving(activity, seconds()).catch(() => {}); // friends can cheer now
     return () => {
-      void together.friend.moving(activity, 0).catch(() => {});
       offs.forEach((off) => off());
       sound.current?.stop();
       session.stop();
@@ -158,6 +159,7 @@ export function Workout() {
               {muted ? 'Sound is off' : 'Sound is on'}
             </button>
           </div>
+          <SeenBy />
           <p className="d mv">{breath ? 'Breathe' : move.name}</p>
           <p className="help">{breath ? `With ${mates[0]?.name ?? 'your friend'}, ${breath} more. Then you both go on.` : paused ? 'Take your time.' : asleep.on ? 'Tap for the buttons' : resting || activity !== 'home' ? `${resting ? 'Next. ' : ''}${move.help}` : ''}</p>
           {news && <p className={'note' + (told ? ' told' : '')}>{news}</p>}

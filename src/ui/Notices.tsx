@@ -2,15 +2,17 @@
    It never comes up in the middle of a workout or while you meet somebody. */
 import { useEffect, useRef } from 'react';
 import { ing } from '../app/activity';
-import { befriend, moveWith, sayYes, shut, useInbox, useSheet } from '../app/inbox';
+import { befriend, isNew, moveWith, sayYes, shut, useInbox, useSheet } from '../app/inbox';
+import { endFriendship, startSharing, stopSharing } from '../app/live';
 import { go, useNav, type PageName } from '../app/nav';
 import { useStore } from '../app/store';
 import { together } from '../together';
 import { whenIs } from '../pages/Group';
 import { nice, unlockSound } from '../workout/sound';
+import { ShareSheet } from './Live';
 import { Link, MainButton } from './parts';
 
-const BUSY: PageName[] = ['workout', 'room', 'ready', 'onemove', 'done', 'streak'];
+const BUSY: PageName[] = ['landing', 'hello', 'workout', 'room', 'ready', 'onemove', 'done', 'streak', 'live'];
 interface Notice {
   id: string;
   keep: boolean; // once seen, never again
@@ -35,13 +37,13 @@ function useNotice(): Notice | null {
         id: a.id + a.at,
         keep: true,
         big: `${a.name}: move with me?`,
-        text: `${a.stranger ? 'From the wall. ' : ''}${a.here ? `${a.name} is here now and waits for you.` : `${a.name} asked earlier and is not here right now.`} You both pick what to do, and nothing starts before you say yes.`,
+        text: `${isNew(a) ? 'You don’t know each other yet. ' : ''}${a.here ? `${a.name} is here now and waits for you.` : `${a.name} asked earlier and is not here right now.`} You both pick what to do, and nothing starts before you say yes.`,
         yes: 'Yes, let’s meet',
         onYes: () => sayYes(a),
         more: [
           { text: 'Later', onPress: () => void together.answer(a.id, 'later') },
           { text: 'Not now', onPress: () => void together.answer(a.id, 'no') },
-          ...(a.stranger ? [{ text: 'Block', onPress: () => void together.friend.block(a.phone) }] : []),
+          ...(isNew(a) ? [{ text: 'Block', onPress: () => void together.friend.block(a.phone) }] : []),
         ],
       });
   for (const a of asks)
@@ -53,7 +55,7 @@ function useNotice(): Notice | null {
         id: 'friend' + f.phone,
         keep: false,
         big: `${f.name}: friends?`,
-        text: 'Then you can send each other a picture of what you did, and keep a streak, only you two.',
+        text: `${f.handle ? `This is ${f.handle}. ` : ''}Friends can send each other a picture of what they did and keep a streak. Your workouts stay yours: nobody watches live before you say so.`,
         yes: 'Yes, friends',
         onYes: () => befriend(f.phone),
         more: [{ text: 'No, thanks', onPress: () => void together.friend.remove(f.phone) }, { text: 'Later' }, { text: 'Block', onPress: () => void together.friend.block(f.phone) }],
@@ -89,7 +91,8 @@ function useNotice(): Notice | null {
 
 export function Notices() {
   const notice = useNotice();
-  const { adult, note, who } = useSheet();
+  const { adult, note, who, share, sure } = useSheet();
+  const pal = useInbox((s) => s.friends).find((f) => f.phone === who && f.state === 'yes');
   const id = notice?.id;
   const heard = useRef('');
   useEffect(() => {
@@ -97,6 +100,18 @@ export function Notices() {
     heard.current = id ?? '';
   }, [id]);
 
+  if (sure) {
+    const close = () => useSheet.setState({ sure: null });
+    return (
+      <Sheet big="Are you sure?" onClose={close}>
+        <p>{sure.text}</p>
+        <MainButton key={sure.yes} text={sure.yes} onPress={() => (close(), sure.onYes())} />
+        <div className="row links">
+          <Link onPress={close}>No, keep it</Link>
+        </div>
+      </Sheet>
+    );
+  }
   if (adult) {
     const close = () => useSheet.setState({ adult: null });
     return (
@@ -123,15 +138,25 @@ export function Notices() {
         <MainButton text="Ok" onPress={() => useSheet.setState({ note: '' })} />
       </Sheet>
     );
-  if (who) {
-    const close = () => useSheet.setState({ who: null });
+  if (share)
     return (
-      <Sheet big={who.name} onClose={close}>
-        <p>If you block {who.name}, no requests, invites, pictures or posts come through any more. {who.name} is not told.</p>
-        <MainButton text="Move with me" onPress={() => (close(), void moveWith({ phone: who.phone }, who.name))} />
+      <Sheet big="Share live with" onClose={() => useSheet.setState({ share: false })}>
+        <ShareSheet />
+      </Sheet>
+    );
+  if (pal) {
+    const close = () => useSheet.setState({ who: '' });
+    return (
+      <Sheet big={pal.name} onClose={close}>
+        <p>
+          {pal.handle && `${pal.handle}. `}
+          {pal.shows ? `${pal.name} can watch your workouts live.` : `${pal.name} can’t see your workouts.`} If you block {pal.name}, nothing comes through any more.
+        </p>
+        <MainButton text="Move with me" onPress={() => (close(), void moveWith({ phone: pal.phone }, pal.name))} />
         <div className="row links">
-          <Link onPress={() => (close(), void together.friend.remove(who.phone))}>Not friends any more</Link>
-          <Link onPress={() => (close(), void together.friend.block(who.phone))}>Block</Link>
+          <Link onPress={() => (pal.shows ? stopSharing(pal) : startSharing(pal))}>{pal.shows ? 'Stop sharing live' : 'Share live'}</Link>
+          <Link onPress={() => (close(), endFriendship(pal))}>End the friendship</Link>
+          <Link onPress={() => (close(), void together.friend.block(pal.phone))}>Block</Link>
         </div>
       </Sheet>
     );

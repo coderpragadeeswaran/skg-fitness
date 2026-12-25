@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from
 import './css/base.css';
 import './css/app.css';
 import './css/people.css';
+import './css/hello.css';
 import './css/wide.css';
 import { App as Stage, applyLook, lettersReady, startStage } from './app/bridge';
 import { useNav, type PageName, type Place } from './app/nav';
@@ -22,11 +23,14 @@ import { OneMove } from './pages/OneMove';
 import { Ready } from './pages/Ready';
 import { Group } from './pages/Group';
 import { Streak } from './pages/Streak';
+import { Hello } from './pages/Hello';
+import { Live } from './pages/Live';
 import { Notices } from './ui/Notices';
 import { openInbox } from './app/inbox';
 
 const PAGES: Record<PageName, ComponentType<{ arg: string }>> = {
   landing: Landing,
+  hello: Hello,
   today: Today,
   people: People,
   room: Room,
@@ -39,6 +43,7 @@ const PAGES: Record<PageName, ComponentType<{ arg: string }>> = {
   ready: Ready,
   group: Group,
   streak: Streak,
+  live: Live,
 };
 
 startStage();
