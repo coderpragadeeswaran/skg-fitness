@@ -2,7 +2,7 @@
    It never comes up in the middle of a workout or while you meet somebody. */
 import { useEffect, useRef } from 'react';
 import { ing } from '../app/activity';
-import { sayYes, shut, useInbox, useSheet } from '../app/inbox';
+import { befriend, moveWith, sayYes, shut, useInbox, useSheet } from '../app/inbox';
 import { go, useNav, type PageName } from '../app/nav';
 import { useStore } from '../app/store';
 import { together } from '../together';
@@ -10,7 +10,7 @@ import { whenIs } from '../pages/Group';
 import { nice, unlockSound } from '../workout/sound';
 import { Link, MainButton } from './parts';
 
-const BUSY: PageName[] = ['workout', 'room', 'ready', 'onemove', 'done'];
+const BUSY: PageName[] = ['workout', 'room', 'ready', 'onemove', 'done', 'streak'];
 interface Notice {
   id: string;
   keep: boolean; // once seen, never again
@@ -22,7 +22,7 @@ interface Notice {
 }
 
 function useNotice(): Notice | null {
-  const { asks, groups, shut: seen } = useInbox();
+  const { asks, friends, groups, shut: seen } = useInbox();
   const { page, arg } = useNav();
   if (BUSY.includes(page)) return null;
   const list: Notice[] = [];
@@ -41,11 +41,26 @@ function useNotice(): Notice | null {
         more: [
           { text: 'Later', onPress: () => void together.answer(a.id, 'later') },
           { text: 'Not now', onPress: () => void together.answer(a.id, 'no') },
+          ...(a.stranger ? [{ text: 'Block', onPress: () => void together.friend.block(a.phone) }] : []),
         ],
       });
   for (const a of asks)
     if (a.mine && a.answer === 'yes' && a.here)
       list.push({ id: a.id + 'yes' + a.at, keep: true, big: `${a.name} said yes`, text: `${a.name} is here now.`, yes: 'Go to the room', onYes: () => go('room', a.code), more: [{ text: 'Not now' }] });
+  for (const f of friends) {
+    if (f.state === 'asks')
+      list.push({
+        id: 'friend' + f.phone,
+        keep: false,
+        big: `${f.name}: friends?`,
+        text: 'Then you can send each other a picture of what you did, and keep a streak, only you two.',
+        yes: 'Yes, friends',
+        onYes: () => befriend(f.phone),
+        more: [{ text: 'No, thanks', onPress: () => void together.friend.remove(f.phone) }, { text: 'Later' }, { text: 'Block', onPress: () => void together.friend.block(f.phone) }],
+      });
+    if (f.state === 'yes' && f.send && !f.send.seen)
+      list.push({ id: f.send.id, keep: true, big: `${f.name} sent you one`, text: f.sent ? 'So you both sent today.' : 'Look what they did today.', yes: 'See it', onYes: () => go('streak', f.send!.id), more: [{ text: 'Later' }] });
+  }
   for (const g of groups) {
     if (page === 'group' && arg === g.code) continue;
     if (!g.joined)
@@ -74,7 +89,7 @@ function useNotice(): Notice | null {
 
 export function Notices() {
   const notice = useNotice();
-  const { adult, note } = useSheet();
+  const { adult, note, who } = useSheet();
   const id = notice?.id;
   const heard = useRef('');
   useEffect(() => {
@@ -108,6 +123,19 @@ export function Notices() {
         <MainButton text="Ok" onPress={() => useSheet.setState({ note: '' })} />
       </Sheet>
     );
+  if (who) {
+    const close = () => useSheet.setState({ who: null });
+    return (
+      <Sheet big={who.name} onClose={close}>
+        <p>If you block {who.name}, no requests, invites, pictures or posts come through any more. {who.name} is not told.</p>
+        <MainButton text="Move with me" onPress={() => (close(), void moveWith({ phone: who.phone }, who.name))} />
+        <div className="row links">
+          <Link onPress={() => (close(), void together.friend.remove(who.phone))}>Not friends any more</Link>
+          <Link onPress={() => (close(), void together.friend.block(who.phone))}>Block</Link>
+        </div>
+      </Sheet>
+    );
+  }
   if (!notice) return null;
   const close = () => shut(notice.id, notice.keep);
   return (

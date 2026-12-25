@@ -21,6 +21,7 @@ import { Done } from './pages/Done';
 import { OneMove } from './pages/OneMove';
 import { Ready } from './pages/Ready';
 import { Group } from './pages/Group';
+import { Streak } from './pages/Streak';
 import { Notices } from './ui/Notices';
 import { openInbox } from './app/inbox';
 
@@ -37,6 +38,7 @@ const PAGES: Record<PageName, ComponentType<{ arg: string }>> = {
   onemove: OneMove,
   ready: Ready,
   group: Group,
+  streak: Streak,
 };
 
 startStage();

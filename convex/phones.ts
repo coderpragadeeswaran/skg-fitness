@@ -7,17 +7,17 @@ import { cleanName } from './words';
 export const phoneOf = (ctx: Read, key: string) => ctx.db.query('phones').withIndex('by_key', (q) => q.eq('key', key)).unique();
 
 /** The row of this phone, made on the first visit. */
-export async function here(ctx: Write, key: string, name: string) {
+export async function here(ctx: Write, key: string, name: string, zone?: number) {
   const me = await phoneOf(ctx, key);
-  const now = { name: cleanName(name), seen: Date.now() };
+  const now = { name: cleanName(name), seen: Date.now(), ...(zone === undefined ? {} : { zone }) };
   if (!me) return ctx.db.insert('phones', { key, ...now, last: null });
   await ctx.db.patch(me._id, now);
   return me._id;
 }
 
 export const hello = mutation({
-  args: { key: v.string(), name: v.string() },
-  handler: async (ctx: Write, { key, name }) => void (await here(ctx, key, name)),
+  args: { key: v.string(), name: v.string(), zone: v.optional(v.number()) },
+  handler: async (ctx: Write, { key, name, zone }) => void (await here(ctx, key, name, zone)),
 });
 /** The clock that all phones share. */
 export const time = mutation({ args: {}, handler: async () => Date.now() });

@@ -67,7 +67,7 @@ export function Settings() {
       </section>
       <section className="pad part set">
         <h2 className="d">Start fresh</h2>
-        <p className="fine">Your plan and your days stay on this phone. Only your name in a room and what you post on the wall go online.</p>
+        <p className="fine">Your plan and your days stay on this phone. Online are your name, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours.</p>
         {sure ? (
           <div className="row">
             <Link

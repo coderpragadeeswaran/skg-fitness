@@ -217,3 +217,23 @@ section + section.part, .part { margin-top: 34px; }
 .hud .down, .hud .tools { transition: opacity 500ms; }
 @media (max-height: 700px) { .strip .d { font-size: calc(var(--k) * 46px); } .strips { min-height: 180px; } }
 @media (prefers-reduced-motion: reduce) { .strip, .strip .d { transition: none; } .strip .small b { animation: none; } }
+
+/* friends and streaks (pages/Streak.tsx) */
+.pals li > span:first-child { min-width: 0; }
+.pals li .fine { display: block; text-align: left; }
+.pals li > .fine { text-align: right; }
+.pals li > .fine .lnk { margin-left: 14px; font-size: 16px; }
+.days-two { flex: none; display: flex; align-items: baseline; gap: 6px; }
+.days-two .d { font-size: calc(var(--k) * 58px); line-height: 0.8; }
+.days-two.asleep { opacity: 0.45; }
+.streak { gap: 10px; }
+.streak > p { margin: 0; text-wrap: pretty; }
+.shot { flex: 1; min-height: 220px; position: relative; margin: 0 -20px; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), 0 100%); background: color-mix(in srgb, var(--ink) 12%, var(--bg)); }
+.shot img, .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot .mirror { transform: scaleX(-1); }
+.shot::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.72)); }
+.shot .on { position: absolute; z-index: 1; left: 20px; right: 0; bottom: 34px; color: #fffcf4; }
+.shot .on p:last-child { font-size: 18px; font-weight: var(--t-b); margin-top: 6px; }
+.streak .who { max-height: 98px; overflow: auto; }
+.streak label.lnk { position: relative; min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-height: 640px) { .strip .d { font-size: calc(var(--k) * 34px); } .strips { min-height: 160px; } }

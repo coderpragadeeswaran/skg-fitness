@@ -2,7 +2,7 @@
 import type { Minutes } from '../workout/plan';
 import { liveWire } from './live';
 import { localWire } from './local';
-import { deviceKey, type Activity, type Ask, type FeedPage, type GroupView, type Inbox, type Person, type Pick, type RoomView } from './types';
+import { deviceKey, type Activity, type Ask, type FeedPage, type Friend, type GroupView, type Inbox, type Person, type Pick, type RoomView } from './types';
 export * from './types';
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
@@ -13,6 +13,7 @@ const { run, read, follow, now } = wire;
 const BEAT = 8_000; // ms between two "I am here" in a room
 const QUIET = 20_000; // no sign for so long: away
 const AWAY = 50_000; // the same for the whole app, where the sign comes every 20 seconds
+const zone = () => -new Date().getTimezoneOffset(); // minutes ahead of London time
 type Seen<T> = Omit<T, 'here'> & { seen: number };
 const here = <T extends { here: boolean }>(one: Seen<T>, limit: number) => ({ ...one, here: now() - one.seen < limit }) as unknown as T;
 
@@ -56,11 +57,28 @@ export const together = {
   },
 
   // ------------------------------------------------------------ requests, and what waits for you
-  hello: (name: string) => run<void>('phones:hello', { key, name }),
+  hello: (name: string) => run<void>('phones:hello', { key, name, zone: zone() }),
   ask: (to: { post?: string; phone?: string }, minutes: Minutes, name: string) => run<{ code: string; why?: 'no' | 'many' }>('asks:ask', { key, name, minutes, ...to }),
   answer: (id: string, say: 'yes' | 'later' | 'no' | 'gone') => run<void>('asks:answer', { key, id, say }),
   inbox: (got: (inbox: Inbox | null) => void) =>
-    followHere<{ asks: Seen<Ask>[]; groups: Inbox['groups'] }, Inbox>('asks:inbox', { key }, (i) => ({ ...i, asks: i.asks.map((a) => here<Ask>(a, AWAY)) }), got, 10_000),
+    followHere<{ asks: Seen<Ask>[]; friends: Seen<Friend>[]; groups: Inbox['groups'] }, Inbox>(
+      'asks:inbox',
+      { key },
+      (i) => ({ ...i, asks: i.asks.map((a) => here<Ask>(a, AWAY)), friends: i.friends.map((f) => here<Friend>(f, AWAY)) }),
+      got,
+      10_000,
+    ),
+
+  // ------------------------------------------------------------ friends and streaks
+  friend: {
+    add: (phone: string, name: string) => run<void>('friends:add', { key, name, phone }),
+    remove: (phone: string) => run<void>('friends:remove', { key, phone }),
+    block: (phone: string) => run<void>('friends:block', { key, phone }),
+    /** Says how many got it. picture = your own one as text, else one of the app's photos (scene). */
+    send: (phones: string[], what: { scene: string; picture?: string; did: string; minutes: number }, name: string) => run<number>('friends:send', { key, name, phones, ...what, zone: zone() }),
+    seen: (id: string) => run<void>('friends:seen', { key, id }),
+    picture: (id: string) => read<string | null>('friends:picture', { key, id }),
+  },
 
   // ------------------------------------------------------------ groups
   group: {

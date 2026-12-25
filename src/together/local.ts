@@ -66,7 +66,8 @@ export const localWire: Wire = {
   run: <T>(fn: string, args: object) =>
     inTurn(async () => {
       const t = load();
-      const answer = (await functionOf(fn)({ db: database(t) }, args)) as T;
+      const later = { runAfter: async () => null }; // deleting after 24 hours is for the real server
+      const answer = (await functionOf(fn)({ db: database(t), scheduler: later }, args)) as T;
       try {
         localStorage.setItem(PLACE, JSON.stringify(t));
       } catch {

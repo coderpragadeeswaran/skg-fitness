@@ -2,6 +2,7 @@
    Only the admin writes, everybody else answers with a button. So a group never becomes a chat with strangers. */
 import { mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
 import { v } from 'convex/values';
+import { blocked } from './friends';
 import { here } from './phones';
 import { makeRoom, MOST } from './rooms';
 import { activity, type Model, type Read, type Write } from './schema';
@@ -43,7 +44,7 @@ export const invite = mutation({
     for (const one of phones.slice(0, MOST)) {
       const id = ctx.db.normalizeId('phones', one);
       const phone = id && (await ctx.db.get(id));
-      if (!phone || free < 1 || (await memberOf(ctx, g, phone.key))) continue;
+      if (!phone || free < 1 || (await memberOf(ctx, g, phone.key)) || (await blocked(ctx, key, phone.key))) continue;
       await ctx.db.insert('members', { group: g._id, key: phone.key, phone: phone._id, name: phone.name, joined: false, coming: null });
       free--;
     }

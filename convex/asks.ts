@@ -1,7 +1,8 @@
 /* "Move with me". Nobody is pulled into a workout: the other person gets a request and says yes, later, or not now.
-   Also here: everything that waits for a phone (`inbox`): requests, answers, and the news of its groups. */
+   Also here: everything that waits for a phone (`inbox`): requests, answers, friends with their streaks, and the news of its groups. */
 import { mutationGeneric as mutation, queryGeneric as query } from 'convex/server';
 import { v } from 'convex/values';
+import { blocked, friendsOf } from './friends';
 import { here, phoneOf } from './phones';
 import { makeRoom, roomOf } from './rooms';
 import type { Read, Write } from './schema';
@@ -22,6 +23,7 @@ export const ask = mutation({
     if (!to || to === key) throw new Error('Nobody to ask');
     const target = await phoneOf(ctx, to);
     if (!target) throw new Error('Nobody to ask');
+    if (await blocked(ctx, key, to)) return { code: '', why: 'no' as const };
     const mine = (await ctx.db.query('asks').withIndex('by_from', (q) => q.eq('from', key)).order('desc').take(PER_DAY)).filter((a) => Date.now() - a.at < DAY);
     const before = mine.find((a) => a.to === to && a.answer !== 'gone');
     if (before?.answer === 'no') return { code: '', why: 'no' as const }; // one no is enough for today
@@ -59,7 +61,7 @@ export const inbox = query({
     for (const [index, side] of [['by_to', 'to'], ['by_from', 'from']] as const) {
       const rows = await ctx.db.query('asks').withIndex(index as 'by_to', (q) => q.eq(side as 'to', key)).order('desc').take(20);
       for (const a of rows) {
-        if (now - a.at > DAY || a.answer === 'gone') continue;
+        if (now - a.at > DAY || a.answer === 'gone' || (side === 'to' && (await blocked(ctx, a.from, a.to)))) continue;
         asks.push({ id: a._id as string, mine: side === 'from', code: a.code, stranger: a.stranger, at: a.at, answer: a.answer, ...(await who(side === 'to' ? a.from : a.to)) });
       }
     }
@@ -71,6 +73,6 @@ export const inbox = query({
       const call = g.call && now - g.call.at < CALL ? g.call : null;
       groups.push({ code: g.code, name: g.name, admin: g.admin === key, from: (await phoneOf(ctx, g.admin))?.name ?? 'Someone', joined: m.joined, coming: m.coming, plan, call });
     }
-    return { asks, groups };
+    return { asks, groups, friends: await friendsOf(ctx, key) };
   },
 });

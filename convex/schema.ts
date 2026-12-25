@@ -1,5 +1,5 @@
 /* What the server keeps: phones (a name and when it was last here), rooms, groups, requests and the wall.
-   No accounts, no email, no photos, nothing about health.
+   No accounts, no email, nothing about health. A picture that somebody sends to a friend is deleted after 24 hours.
    `key` is a random secret made by each phone. It is never sent back to anybody. Others know a phone by the id of its row in `phones`. */
 import { defineSchema, defineTable, type DataModelFromSchemaDefinition, type GenericMutationCtx, type GenericQueryCtx } from 'convex/server';
 import { v } from 'convex/values';
@@ -15,6 +15,7 @@ const schema = defineSchema({
     name: v.string(),
     seen: v.number(), // the app was open
     last: v.union(v.null(), v.object({ at: v.number(), minutes: v.number(), activity })), // the last workout with others
+    zone: v.optional(v.number()), // minutes ahead of London time, so that a day of a streak ends at midnight at home
   }).index('by_key', ['key']),
 
   meetings: defineTable({
@@ -78,6 +79,29 @@ const schema = defineSchema({
   })
     .index('by_group', ['group', 'key'])
     .index('by_key', ['key']),
+
+  // two people. `one` asked `two`. A pair has one row, never two
+  friends: defineTable({
+    one: v.string(),
+    two: v.string(),
+    state: v.union(v.literal('asked'), v.literal('yes'), v.literal('blocked')),
+    by: v.string(), // who asked, or who blocked
+    at: v.number(),
+    streak: v.object({ days: v.number(), last: v.string(), one: v.array(v.string()), two: v.array(v.string()) }), // see streak.ts
+  })
+    .index('by_one', ['one', 'two'])
+    .index('by_two', ['two']),
+  sends: defineTable({
+    from: v.string(),
+    to: v.string(),
+    at: v.number(),
+    scene: v.string(), // one of the app's own photos
+    picture: v.optional(v.id('pictures')), // or an own one
+    did: v.string(),
+    minutes: v.number(),
+    seen: v.boolean(),
+  }).index('by_to', ['to', 'from']),
+  pictures: defineTable({ data: v.string() }), // only friends.ts reads this, and deletes it after 24 hours
 
   notes: defineTable({
     key: v.string(),

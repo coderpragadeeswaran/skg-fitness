@@ -2,11 +2,11 @@
 import { create } from 'zustand';
 import { trial } from './trial';
 
-export type PageName = 'landing' | 'today' | 'people' | 'wall' | 'you' | 'settings' | 'workout' | 'done' | 'onemove' | 'room' | 'ready' | 'group';
+export type PageName = 'landing' | 'today' | 'people' | 'wall' | 'you' | 'settings' | 'workout' | 'done' | 'onemove' | 'room' | 'ready' | 'group' | 'streak';
 /** From left to right. It decides if a page change goes forward or back. */
-const ORDER: PageName[] = ['landing', 'today', 'people', 'wall', 'you', 'settings', 'group', 'room', 'ready', 'onemove', 'workout', 'done'];
+const ORDER: PageName[] = ['landing', 'today', 'people', 'wall', 'you', 'settings', 'group', 'room', 'ready', 'onemove', 'workout', 'done', 'streak'];
 /** These pages fill the screen, without the bottom bar. */
-export const ALONE: PageName[] = ['landing', 'workout', 'done', 'onemove', 'room', 'ready', 'group'];
+export const ALONE: PageName[] = ['landing', 'workout', 'done', 'onemove', 'room', 'ready', 'group', 'streak'];
 
 export interface Place {
   page: PageName;

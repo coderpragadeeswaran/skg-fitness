@@ -113,3 +113,10 @@
 [data-device='laptop'] .meet .strip { --cut: 26px; padding: 0 40px; }
 [data-device='laptop'] .meet > p { font-size: 19px; margin: 14px 0 20px; }
 [data-device='laptop'] .one.group { display: block; max-width: 760px; margin: 0 auto; }
+
+/* a streak on a wide window: the picture left, words and buttons right */
+[data-device='laptop'] .one.streak { grid-template-columns: 1.3fr 1fr; grid-auto-rows: min-content; }
+[data-device='laptop'] .one.streak > * { grid-column: 2; }
+[data-device='laptop'] .one.streak > .row:first-child { grid-column: 1 / -1; }
+[data-device='laptop'] .one.streak > .shot { grid-column: 1; grid-row: 2 / span 9; height: calc(100vh - 130px); margin: 0 0 0 calc(var(--side) * -1); }
+[data-device='laptop'] .shot .on { left: var(--side); }

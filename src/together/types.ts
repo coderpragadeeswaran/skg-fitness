@@ -68,8 +68,21 @@ export interface GroupView {
   call: { at: number; room: string } | null;
   members: { id: string; name: string; me: boolean; admin: boolean; joined: boolean; coming: boolean | null; here: boolean }[];
 }
+/** Somebody you asked, who asked you, or a friend. A streak is only between the two of you. */
+export interface Friend {
+  phone: string;
+  name: string;
+  here: boolean;
+  state: 'waiting' | 'asks' | 'yes' | 'blocked'; // waiting = you asked, asks = they asked
+  days: number;
+  sent: boolean; // you sent something today
+  got: boolean; // they did, for the same day
+  sleeps: boolean; // a day was missed. It goes on when both send again
+  send: { id: string; at: number; scene: string; own: boolean; did: string; minutes: number; seen: boolean } | null; // what they sent, for 24 hours
+}
 export interface Inbox {
   asks: Ask[];
+  friends: Friend[];
   groups: GroupNews[];
 }
 export interface Post {

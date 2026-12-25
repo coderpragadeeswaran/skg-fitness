@@ -257,3 +257,67 @@ test('the wall with 3000 posts: small pages, no post twice, none left out', asyn
   expect(seen.filter((w) => w !== 'P701')).toHaveLength(once.size - 1);
   expect(once.size).toBe(2940); // 3000 without the 60 hidden ones
 }, 60_000);
+
+test('friends and a streak: only after a yes, counted for each pair, the picture only for the two and gone after a day', async () => {
+  vi.useFakeTimers({ now: new Date('2026-12-26T03:00:00Z'), toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+  const t = server();
+  const { friends } = anyApi;
+  const zone = { a: 330, b: -300, c: 0 }; // Madurai, New York, London
+  const id: Record<string, string> = {};
+  for (const [key, name] of [['a', 'Asha'], ['b', 'Ben'], ['c', 'Cleo']]) await t.mutation(phones.hello, { key, name, zone: zone[key as 'a'] });
+  await t.run(async (ctx) => (await ctx.db.query('phones').take(9)).forEach((p) => (id[p.key] = p._id)));
+  const see = async (key: string, who: string) => (await t.query(asks.inbox, { key })).friends.find((f: { phone: string }) => f.phone === id[who]);
+  const send = (key: 'a' | 'b', to: string[], more = {}) => t.mutation(friends.send, { key, name: key, phones: to.map((x) => id[x]), scene: 'ridge1', did: 'Walk', minutes: 10, zone: zone[key], ...more });
+  const go = (time: string) => vi.setSystemTime(new Date(time));
+
+  await t.mutation(friends.add, { key: 'a', name: 'Asha', phone: id.b });
+  await t.mutation(friends.add, { key: 'a', name: 'Asha', phone: id.b }); // twice is once
+  expect(await send('a', ['b'])).toBe(0); // no yes yet
+  expect((await see('b', 'a')).state).toBe('asks');
+  await t.mutation(friends.add, { key: 'b', name: 'Ben', phone: id.a });
+  await t.mutation(friends.add, { key: 'c', name: 'Cleo', phone: id.a });
+  await t.mutation(friends.add, { key: 'a', name: 'Asha', phone: id.c });
+
+  // it is Dec 26 for Asha and still Dec 25 for Ben. His 25 does not count for her 26, his 26 does
+  const picture = 'data:image/jpeg;base64,AAAA';
+  expect(await send('a', ['b', 'c'], { picture })).toBe(2);
+  expect(await see('a', 'b')).toMatchObject({ state: 'yes', sent: true, got: false, days: 0 });
+  go('2026-12-26T04:30:00Z');
+  await send('b', ['a']);
+  expect((await see('a', 'b')).days).toBe(0);
+  go('2026-12-26T15:00:00Z');
+  await send('b', ['a']);
+  expect(await see('b', 'a')).toMatchObject({ days: 1, sent: true, got: true });
+  expect((await see('a', 'c')).days).toBe(0); // the pair with Cleo counts for itself
+
+  // the picture: for the two of them, for nobody else
+  const got = (await see('b', 'a')).send;
+  expect(got).toMatchObject({ own: true, did: 'Walk', minutes: 10, seen: false });
+  expect(await t.query(friends.picture, { key: 'b', id: got.id })).toBe(picture);
+  expect(await t.query(friends.picture, { key: 'c', id: got.id })).toBeNull();
+  await expect(send('a', ['b'], { picture: 'data:text/html;base64,AAAA' })).rejects.toThrow();
+
+  // the next day of both: 2. Then two days nothing: it sleeps, and wakes up with 3
+  go('2026-12-27T17:00:00Z');
+  await send('a', ['b']);
+  await send('b', ['a']);
+  expect((await see('a', 'b')).days).toBe(2);
+  go('2026-12-28T20:00:00Z'); // Dec 29 for Asha, but Ben still has his Dec 28
+  expect((await see('a', 'b')).sleeps).toBe(false);
+  go('2026-12-30T12:00:00Z');
+  expect(await see('a', 'b')).toMatchObject({ sleeps: true, days: 2, send: null });
+  await send('a', ['b']);
+  await send('b', ['a']);
+  expect(await see('a', 'b')).toMatchObject({ sleeps: false, days: 3 });
+
+  // block: nothing comes through any more
+  await t.mutation(friends.block, { key: 'b', phone: id.a });
+  expect(await see('a', 'b')).toBeUndefined();
+  expect(await send('a', ['b'])).toBe(0);
+  await t.mutation(friends.remove, { key: 'a', phone: id.b }); // she cannot undo his block
+  expect(await t.mutation(asks.ask, { key: 'a', name: 'Asha', minutes: 6, phone: id.b })).toMatchObject({ code: '' });
+
+  // 24 hours later the pictures are deleted, not only hidden
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+  expect(await t.run(async (ctx) => [(await ctx.db.query('pictures').take(9)).length, (await ctx.db.query('sends').take(9)).length])).toEqual([0, 0]);
+});

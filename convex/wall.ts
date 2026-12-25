@@ -3,6 +3,7 @@
    The order in each ten: (first time only) people you moved with and your groups, then a few that nobody answered yet, then the newest. */
 import { mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
 import { v } from 'convex/values';
+import { blockedBy } from './friends';
 import type { Model, Read, Write } from './schema';
 import { cleanName, cleanText } from './words';
 
@@ -67,9 +68,10 @@ export const feed = query({
         list.push(p);
       }
     }
+    const away = await blockedBy(ctx, key);
     return {
       posts: list
-        .filter((p) => !p.reports.includes(key))
+        .filter((p) => !p.reports.includes(key) && !away.has(p.key))
         .map((p) => ({ id: p._id as string, who: p.who, text: p.text, scene: p.scene, at: p._creationTime, mine: p.key === key, near: known.has(p._id) })),
       lonely,
       all,

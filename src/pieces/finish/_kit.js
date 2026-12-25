@@ -210,7 +210,8 @@ ${P} .acts{grid-column:2;gap:26px}${P} .demo{left:auto;width:300px}}`; };
     const pick = App.kit.pick(ctx, async (url) => { const s = await mine(url, W, H, phone).catch(() => null); if (s && ctx.alive) { m.shuffled = false; show(); } });
     root.lastElementChild.setAttribute('aria-label', 'Your own photo');
     page.shuffle = () => { if (busy) return; m.p++; m.l++; m.shuffled = true; show(); };
-    acts.append(ctx.link('Another photo', page.shuffle), ctx.link('Use mine', pick));
+    acts.append(ctx.link('Another photo', page.shuffle), ctx.link('Use mine', pick),
+      ctx.link('Streak', () => { App.data.forStreak = now && now.s.own ? { own: now.s.src } : { photo: now && now.s.photo }; App.go('streak'); }));
     if (!App.me && !m.asked) {                          // the only place where the app asks the name. It can be ignored
       const f = ctx.el(`<form class="who"><label for="who-${o.id}">What do we call you?</label><input id="who-${o.id}" maxlength="14" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"><button>Ok</button></form>`);
       share.before(f);

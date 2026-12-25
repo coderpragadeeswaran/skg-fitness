@@ -15,9 +15,9 @@ const shutBefore = (): string[] => {
   }
 };
 
-export const useInbox = create<Inbox & { shut: string[] }>(() => ({ asks: [], groups: [], shut: shutBefore() }));
+export const useInbox = create<Inbox & { shut: string[] }>(() => ({ asks: [], friends: [], groups: [], shut: shutBefore() }));
 /** A small sheet that asks or tells one thing. */
-export const useSheet = create<{ adult: null | (() => void); note: string }>(() => ({ adult: null, note: '' }));
+export const useSheet = create<{ adult: null | (() => void); note: string; who: null | { phone: string; name: string } }>(() => ({ adult: null, note: '', who: null }));
 
 /** Called once at the start. */
 export function openInbox() {
@@ -55,6 +55,14 @@ export async function moveWith(to: { post?: string; phone?: string }, who: strin
   } catch {
     useSheet.setState({ note: `${who} can’t be asked right now. Maybe the internet is gone, or they have not opened the app for long.` });
   }
+}
+
+/** Asks somebody to be friends, or says yes when they asked. For people you never moved with: 18 or over first. */
+export function befriend(phone: string) {
+  const { friends, name } = useStore.getState();
+  const ask = () => void together.friend.add(phone, name || 'Someone').catch(() => useSheet.setState({ note: 'No connection. Try again in a moment.' }));
+  if (friends.some((f) => f.id === phone)) ask();
+  else asAdult(ask);
 }
 
 /** Somebody asked you, and you say yes. */
