@@ -44,9 +44,9 @@ const S={
   localStorage.clear();sessionStorage.clear();const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&theme='+(q.get('theme')||'cinema')+(q.get('th')?'#/'+q.get('th'):'#/today');Z.append(f);F[0]=f;await nap(2600);
   const steps=[()=>typeName(0,q.get('nm')||'Praga'),()=>tapStrip(0,0),()=>tapT(0,q.get('lev')||'Beginner'),()=>tapT(0,q.get('most')||'Walk'),()=>tapT(0,'6 min'),()=>tapStrip(0,+q.get('st')||0),()=>tapStrip(0,+q.get('be')||0),()=>tapStrip(0,0),()=>tapStrip(0,0),()=>tapStrip(0,0),()=>tapStrip(0,0)];
   for(let k=0;k<(+q.get('to')||0);k++){await steps[k]();await nap(1500)}},
- share0:async()=>{S.seed({},{Yuna:['yes',{days:0,last:'',one:[],two:[]}]});await open(0,'#/people',{log:q.log,friends:q.fr});F[0].contentDocument.querySelector('.pals').scrollIntoView();await nap(300)},
+ share0:async()=>{S.seed({},{Yuna:['yes',{days:0,last:'',one:[],two:[]}]});await open(0,'#/people',{log:q.log,friends:q.fr,activity:q.get('w')||'walk',minutes:+q.get('m')||10});F[0].contentDocument.querySelector('.pals').scrollIntoView();await nap(300)},
  share1:async()=>{await S.share0();has(0,'Share live');const b=[...F[0].contentDocument.querySelectorAll('.pals .sharing button')][0];b.click();await nap(500)},
- live:async()=>{await S.share1();q.set('o','&move=numeral');F[0].contentWindow.location.hash='#/today';await nap(1500);await open(1,'#/people',{log:q.log,friends:[]});F[1].contentDocument.querySelector('.pals').scrollIntoView();await open(2,'#/people',{log:q.log,friends:[]});F[2].contentDocument.querySelector('.pals').scrollIntoView();await tap(0,q.get('w')||'Walk');await tap(0,'Go',13500)},
+ live:async()=>{await S.share1();q.set('o','&move=numeral');F[0].contentWindow.location.hash='#/today';await nap(1500);await open(1,'#/people',{log:q.log,friends:[]});F[1].contentDocument.querySelector('.pals').scrollIntoView();await open(2,'#/people',{log:q.log,friends:[]});F[2].contentDocument.querySelector('.pals').scrollIntoView();await tap(0,'One more',+q.get('t')||14500)},
  live2:async()=>{await S.live();await tap(1,'Watch live',2500)},
  live3:async()=>{await S.live2();await tap(1,'Cheer',900)},
  livep:async()=>{await S.live2();await tap(0,'Pause',1500)},
