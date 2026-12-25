@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#444;overflow:hidden}#z{transform-origin:0 0;display:flex;gap:8px;flex-wrap:wrap}iframe{width:390px;height:812px;border:0}pre{color:#ff8;font:13px monospace;position:fixed;right:0;bottom:0;margin:0;max-width:330px;white-space:pre-wrap;background:#222}</style><div id=z aria-hidden=true></div><pre id=p></pre><script>
+const q=new URLSearchParams(location.search),Z=document.getElementById('z'),N=['Sam','Maya','Ben','Yuna'],F=[];
+const wide=q.get('wide');Z.style.transform=`scale(${q.get('z')||(wide?.44:.78)})`;Z.style.width=innerWidth/(+q.get('z')||(wide?.44:.78))+'px';if(wide)document.head.insertAdjacentHTML('beforeend','<style>iframe{width:1366px;height:700px}</style>');
+const nap=ms=>new Promise(r=>setTimeout(r,ms)),say=(...x)=>p.append(x.join(' ')+'\n');
+const store=(n,o)=>{const s=JSON.parse(localStorage.even||'{"state":{},"version":1}');Object.assign(s.state,{name:n,muted:true},o);localStorage.even=JSON.stringify(s)};
+async function open(i,h,o){sessionStorage['even-key']='key-'+N[i];store(N[i],o);const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&greats=off&theme='+(q.get('theme')||'cinema')+(q.get('o')||'')+h;Z.append(f);F[i]=f;const t=setInterval(()=>{const w=f.contentWindow;if(w&&!w.__h&&w.location.href!='about:blank'){w.__h=1;w.addEventListener('error',e=>say('E',i,e.message));w.addEventListener('unhandledrejection',e=>say('R',i,e.reason));w.console.error=(...a)=>say('C',i,a.map(String).join(' ').slice(0,200))}},1);setTimeout(()=>clearInterval(t),2500);await nap(2600);return f}
+const has=(i,t)=>[...F[i].contentDocument.querySelectorAll('button')].filter(b=>!b.closest('[inert]')&&(b.textContent+' '+(b.getAttribute('aria-label')||'')).includes(t)).pop();
+async function tap(i,t,ms=500){const b=has(i,t);say(N[i],'>',t,b?'':'!! NOT THERE');b&&b.click();await nap(ms)}
+const hash=i=>F[i].contentWindow.location.hash,text=i=>[...F[i].contentDocument.querySelectorAll('.pg:not([inert])')].pop().innerText.replace(/\s+/g,' ').slice(0,160);
+const pair=async()=>{localStorage.removeItem('even-server');await open(0,'#/room/new');await open(1,hash(0));await nap(600)};
+const S={
+ alone:async()=>{localStorage.removeItem('even-server');await open(0,'#/room/new')},
+ pick:async()=>{await pair();await tap(0,'Walk')},
+ differ:async()=>{await pair();await tap(0,'Walk');await tap(1,'Exercise')},
+ stay:async()=>{await S.differ();await tap(0,'I stay')},
+ own:async()=>{await S.stay();await tap(1,'I stay')},
+ jinx:async()=>{await pair();await tap(0,'Walk');await tap(1,'Walk')},
+ swap:async()=>{await S.differ();has(0,'Exercise with').click();has(1,'Walk with').click();await nap(700)},
+ change:async()=>{await S.differ();await tap(0,'Exercise with')},
+ count:async()=>{await S.jinx();await tap(0,'Yes, start',1500)},
+ late:async()=>{await S.count();await nap(9000)},
+ go:async()=>{await S.jinx();await tap(0,'Yes, start',100);await tap(1,'Yes, start',+q.get('t')||9000)},
+ goown:async()=>{await S.own();await tap(0,'Yes, start',100);await tap(1,'Yes, start',+q.get('t')||18000)},
+ ride:async()=>{await pair();await tap(0,'Ride');await tap(1,'Ride');await tap(0,'Yes, start',100);await tap(1,'Yes, start',+q.get('t')||16000)},
+ left:async()=>{await S.jinx();await tap(1,'Leave',800)},
+ ask:async()=>{localStorage.removeItem('even-server');await open(1,'#/today');await F[1].contentWindow.eval('0');await open(0,'#/wall');},
+ group:async()=>{localStorage.removeItem('even-server');await open(0,'#/group/new');await tap(0,'Make the group',1500);const h=hash(0);await open(1,h);await tap(1,'Join the group');await open(2,h);await tap(2,'Join the group');await nap(800)},
+ plan:async()=>{await S.group();await tap(0,'Say a time');if(q.get('stop'))return;await tap(0,'Tell the group',1200);await tap(1,'I’m in');await tap(2,'Can’t')},
+ call:async()=>{await S.group();for(const i of [1,2])F[i].contentWindow.location.hash='#/today';await nap(1500);await tap(0,'Come now',1500)},
+ gmeet:async()=>{await S.call();await tap(1,'coming',1600);await tap(2,'coming',1600)},
+ gask:async()=>{await S.gmeet();await tap(0,'Can we start',300);await tap(1,'ready',900)},
+ ggo:async()=>{await S.gask();await nap(9500)},
+};
+(async()=>{try{await S[q.get('s')]()}catch(e){say(e.stack)}for(const i in F)say(N[i]+':',hash(i),text(i));say('END')})();
+</script>
