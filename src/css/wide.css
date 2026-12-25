@@ -32,8 +32,16 @@
 [data-device='laptop'] .today .with > div:nth-child(2) { flex: 0 1 auto; margin-right: 10px; }
 [data-device='laptop'] .today .main-btn { grid-column: 10 / -1; align-self: end; margin-bottom: 14px; }
 [data-device='laptop'] .today .main-btn + .row { grid-column: 10 / -1; }
-[data-device='laptop'] .today .part { margin-top: 40px; grid-column: span 6; }
-[data-device='laptop'] .today .fact { grid-column: 1 / 9; margin-top: 14px; }
+[data-device='laptop'] .today .hello, [data-device='laptop'] .today .now { grid-row: 1; }
+[data-device='laptop'] .today .now { grid-column: 9 / -1; align-self: end; }
+[data-device='laptop'] .today .time { grid-row: 2 / span 2; }
+[data-device='laptop'] .today .what { grid-row: 2; grid-column: 6 / 10; align-self: end; margin: 0; }
+[data-device='laptop'] .today .with { grid-row: 3; }
+[data-device='laptop'] .today .main-btn { grid-row: 2 / span 2; }
+[data-device='laptop'] .today .main-btn + .row { grid-row: 4; }
+[data-device='laptop'] .today .tip { grid-row: 4; grid-column: 1 / 10; }
+[data-device='laptop'] .today .part { grid-row: 5; margin-top: 40px; grid-column: span 6; }
+[data-device='laptop'] .today .fact { grid-row: auto; grid-column: 1 / 9; margin-top: 14px; }
 [data-device='laptop'] .today .fact .d { font-size: calc(var(--k) * 34px); }
 [data-device='laptop'] .today .fact + .row, [data-device='laptop'] .today .hello + .row { grid-column: 9 / -1; align-self: end; }
 [data-device='laptop'] .days .d { font-size: calc(var(--k) * 44px); }
@@ -120,3 +128,4 @@
 [data-device='laptop'] .one.streak > .row:first-child { grid-column: 1 / -1; }
 [data-device='laptop'] .one.streak > .shot { grid-column: 1; grid-row: 2 / span 9; height: calc(100vh - 130px); margin: 0 0 0 calc(var(--side) * -1); }
 [data-device='laptop'] .shot .on { left: var(--side); }
+[data-device='laptop'] .pick-theirs { left: var(--side); right: var(--side); }

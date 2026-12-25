@@ -80,7 +80,7 @@ function Start() {
           </button>
         ))}
       </div>
-      {ACTIVITY[activity].tip && <p className="fine tip">{ACTIVITY[activity].tip}</p>}
+      {ACTIVITY[activity].short && <p className="fine tip">{ACTIVITY[activity].short}</p>}
       <Now />
       <Beside />
       <MainButton text="Go" carry onPress={(from) => go('workout', '', from)} />
@@ -112,7 +112,7 @@ function Start() {
 /** Only when a friend is moving right now. */
 function Now() {
   const friend = useInbox((s) => s.friends).find((f) => f.moving && f.moving.until > together.now());
-  return friend ? <p><Cheer friend={friend} /></p> : null;
+  return friend ? <p className="now"><Cheer friend={friend} /></p> : null;
 }
 /** Who moves beside you. */
 function Beside() {

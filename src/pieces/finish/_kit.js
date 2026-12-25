@@ -148,7 +148,9 @@ ${P} .acts{grid-column:2;gap:26px}${P} .demo{left:auto;width:300px}}`; };
   K.page = (ctx, o) => {
     const { root, W, H } = ctx, phone = ctx.device === 'phone', t = App.kit.tones(ctx), done = K.day(o.kind), again = ctx.pageRec && ctx.pageRec.again && ctx.pageRec.again.length;
     const every = [...(o.scenes.home || []), ...(o.scenes.walk || []), ...(o.scenes.ride || [])];
-    const list = (done.kind !== 'home' && o.scenes[done.kind] ? o.scenes[done.kind] : every).map((s) => (typeof s === 'string' ? K.scene(s) : s)), asked = list.findIndex((s) => s.id === trial('scene'));
+    const all = every.map((s) => (typeof s === 'string' ? K.scene(s) : s)), bike = (s) => (App.sceneList || []).some((x) => x.photo === s.photo && (x.tags || []).includes('ride'));
+    // the photo follows what you did: a bike after a ride, and only then
+    const fits = all.filter((s) => bike(s) === (done.kind === 'ride')), list = fits.length ? fits : all, asked = list.findIndex((s) => s.id === trial('scene'));
     const lines = K.lines.filter((l) => (l.kind === 'any' || l.kind === done.kind) && (done.friend || !l.n.includes('{friend}')));
     const m = mem[o.id] = mem[o.id] || { p: (asked >= 0 ? asked : Math.floor(Math.random() * list.length)) - 1, l: Math.max(0, lines.findIndex((l) => l.n === o.line)) - 1 };
     const po = ctx.el(`<div class="po"><div class="pic"><div class="dusk"></div></div><h1 class="read"></h1>

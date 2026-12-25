@@ -38,6 +38,12 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 **Meeting first.** Nobody is pulled into a workout. "Move with me" sends a request, and the other person says yes, later or not now. Then both pick: exercise, walk or ride. The same pick is a "Jinx!". Different picks: one changes, or both do their own. Then everybody is asked "Can we start?". If only some say yes, the others have five seconds, and it starts with those who did. All these rules are in one file without a database, `convex/meeting.ts`.
 
+**Small things for two.** In a rest you can choose the next move of your friend, only from moves that fit them. One tap on "Breathe with me" stops both clocks for ten seconds, twice for each person. At the end both press for a high five. If one does not press, the finish card opens anyway.
+
+**Cheers.** A friend who is not moving sees that you are, and taps Cheer. The voice in your ear says "Meera says: keep going!". Only the number of a line goes over the internet, so nobody can write anything else, and one friend can send one every 15 seconds.
+
+**Walk and jog.** On a walk, "Add a jog" turns one minute in three into a slow jog. Your friend can keep walking: the parts have the same length, so you still finish together. Start slow.
+
 **Groups.** A name, one admin, up to 20 members. The admin writes when and what, the others answer with a button. When the admin calls, the room opens and the same start rule counts.
 
 **Streaks, only between two friends.** Friends say yes to each other first. Then they can send a picture with what they did today, taken now or one of our photos. The number goes up when both sent on the same date, each in their own time zone (`convex/streak.ts`). After a missed day it sleeps and goes on when both send again. `MISSED` in that file changes this in one word. A picture of your own is made small on the phone first, which also removes the place where it was taken. Only the two people can open it, it has no web address, and the server deletes it after 24 hours (`convex/friends.ts`).

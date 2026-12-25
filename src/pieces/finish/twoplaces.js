@@ -4,7 +4,7 @@ import './_kit';
 (() => {
   const FK = App.finishKit, P = '.v-finish-twoplaces', S = FK.scene;
   /* where a person stands from behind: head = middle of the head, h = head to feet, parts of the photo */
-  const WHO = { liked09: { head: [.735, .385], h: .5, fx: 'none' }, liked38: { head: [.46, .345], h: .5, fx: 'none' }, liked102: { head: [.557, .43], h: .39, fx: 'none' }, liked84: { head: [.525, .43], h: .39, fx: 'none' } };
+  const WHO = { liked09: { head: [.735, .385], h: .5, fx: 'none' }, liked38: { head: [.46, .345], h: .5, fx: 'none' }, liked84: { head: [.525, .43], h: .39, fx: 'none' } };
   const pair = (you, friend) => S(you + '+' + friend, { photo: you, friend, phone: { tone: 'light' }, laptop: { tone: 'light' } });
   App.add('finish', 'twoplaces', {
     css: FK.css('twoplaces') + `
@@ -16,10 +16,10 @@ ${P} .who2{display:flex;justify-content:space-between;gap:24px}${P} .who2 span:l
     mount(ctx) {
       const place = ctx.device === 'phone' ? { x: .5, home: .5 } : { x: .42, home: .42 }, page = FK.page(ctx, {
         id: 'twoplaces', kind: 'walk', line: '{me} and {friend}, done', big: (d) => d.to,
-        meta: (d) => `<span class="who2"><span><b>${ctx.esc(App.me || 'You')} ${ctx.esc(d.me)}</b><br>${ctx.esc(d.what)}, ${d.min} min</span><span><b>${ctx.esc(d.friend)} ${ctx.esc(d.friendDid)}</b><br>${ctx.esc(d.friendCity)} (sample)</span></span>`,
-        scenes: { home: [pair('liked09', 'liked102'), pair('liked38', 'liked84'), pair('liked38', 'liked102')] },
+        meta: (d) => `<span class="who2"><span><b>${ctx.esc(App.me || 'You')} ${ctx.esc(d.me)}</b><br>${ctx.esc(d.what)}, ${d.min} min</span><span><b>${ctx.esc(d.friend)} ${ctx.esc(d.friendDid)}</b><br>${d.friendCity ? ctx.esc(d.friendCity) + ' (sample)' : d.together ? 'same finish' : ''}</span></span>`,
+        scenes: { home: [pair('liked38', 'liked84'), pair('liked09', 'liked84')] },
         make(e) {
-          const { W, H } = e, X = place.home * W, headY = e.phone ? .375 : .37, T = App.kit.tones(ctx), left = [0, e.phone ? W : W * .6], right = e.phone ? [0, W] : [W * .3, W], two = [[e.s.photo, left], [e.s.friend || 'liked102', right]];
+          const { W, H } = e, X = place.home * W, headY = e.phone ? .375 : .37, T = App.kit.tones(ctx), left = [0, e.phone ? W : W * .6], right = e.phone ? [0, W] : [W * .3, W], two = [[e.s.photo, left], [e.s.friend || 'liked84', right]];
           const facts = (photo) => WHO[photo] || { head: [.5, .4], h: .6, fx: 'none' };
           // both bodies as tall as each other, the heads on one line, and no photo ever ends inside the screen
           const tall = Math.max(H * (e.phone ? .53 : .62), ...two.map(([n, [x0, x1]]) => { const f = App.photos[n], p = facts(n); return p.h * f.h * 1.05 * Math.max((X - x0) / (p.head[0] * f.w), (x1 - X) / ((1 - p.head[0]) * f.w), headY * H / (p.head[1] * f.h), (1 - headY) * H / ((1 - p.head[1]) * f.h)); }));

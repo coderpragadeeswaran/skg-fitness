@@ -50,9 +50,9 @@ section + section.part, .part { margin-top: 34px; }
 /* ------------------------------------------------ today */
 .hero { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent 85%); mask-image: linear-gradient(#000 60%, transparent 85%); }
 .today { position: relative; }
-.today .under { position: relative; padding-top: max(300px, 51.5vh); pointer-events: none; } /* the photo behind it answers to the mouse */
+.today .under { position: relative; padding-top: 44vh; pointer-events: none; } /* the photo behind it answers to the mouse */
 .today .under > * { pointer-events: auto; }
-[data-theme='skg'] .today .under { padding-top: max(280px, 47vh); } /* wider letters need one line more */
+[data-theme='skg'] .today .under { padding-top: 40vh; } /* wider letters need one line more */
 .hello { font-size: 20px; line-height: 1.25; font-weight: var(--t-b); margin-bottom: 2px; }
 .time { display: flex; align-items: baseline; gap: 10px; margin-left: -20px; height: 104px; }
 .time button { padding: 0 6px; min-width: 48px; height: 104px; display: flex; align-items: flex-end; opacity: 0.62; }
@@ -145,8 +145,15 @@ section + section.part, .part { margin-top: 34px; }
 [data-theme='skg'] .pad .pad.card, [data-theme='skg'] .pad .card { margin-left: 0; margin-right: 0; }
 
 @media (max-height: 700px) {
+  .today .under { padding-top: 37vh; }
+  [data-theme='skg'] .today .under { padding-top: 33vh; }
   .time, .time button { height: 82px; }
   .time button[aria-checked='true'] .d { font-size: calc(var(--k) * 72px); }
+}
+@media (max-height: 640px) {
+  .today .under { padding-top: 32vh; }
+  [data-theme='skg'] .today .under { padding-top: 26vh; }
+  .hello { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bar .to.here .w { animation: none; }

@@ -259,6 +259,7 @@ function finish(s: Session, from: Date) {
     day: new Date(today() + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long' }),
     me: 'here',
     friend: beside?.name ?? '',
+    together: s.together,
     friendCity: sample?.city ?? '',
     friendDid: s.together ? 'there' : (beside?.note ?? ''),
     withWhom: beside ? `with ${s.together ? all : `${beside.name}, ${beside.note}`}` : 'just me and a beat',
