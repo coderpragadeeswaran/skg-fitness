@@ -112,6 +112,9 @@
   .ask-name { --row: 52px; }
   .ask-name input { height: 58px; font-size: calc(var(--k) * 42px); }
 }
+@media (max-width: 380px) {
+  .week-slices .d { font-size: calc(var(--k) * 21px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .ask-photo + .ask-photo, .ask .strip, .week-slices button, .ask-low > .ask-line, .seen-by i { animation: none; }
 }
