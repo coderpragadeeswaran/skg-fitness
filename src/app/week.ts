@@ -39,3 +39,7 @@ export function dayName(day: Day, today: Day, long = true): string {
   if (n === 1) return 'Tomorrow';
   return toDate(day).toLocaleDateString('en-GB', { weekday: long ? 'long' : 'short' });
 }
+
+/** The words of a great lie over the page once a day, but only for people who come back: they moved at least once, on an earlier day.
+    A first visit goes straight to Go. moved = the days with a workout, shown = the last day with such words. */
+export const timeForWords = (moved: Day[], shown: Day, today: Day) => shown !== today && moved.some((d) => d < today);

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { afterWorkout, addDays, firstPlan, flow, later } from '../src/app/week';
+import { afterWorkout, addDays, firstPlan, flow, later, timeForWords } from '../src/app/week';
 import { FAMILIES, NO_LIMITS, versionsFor, type Family } from '../src/workout/moves';
 import { Session } from '../src/workout/session';
 import { lengthOf, momentAt, type Minutes } from '../src/workout/plan';
@@ -22,6 +22,15 @@ test('after a workout today is used up and the week has three days again', () =>
   const plan = afterWorkout(firstPlan(today), today);
   expect(plan).toHaveLength(3);
   expect(plan[0] > today).toBe(true);
+});
+
+test('the words of a great never cover Go on a first visit, only from the day after the first workout, once a day', () => {
+  expect(timeForWords([], '', today)).toBe(false); // new
+  expect(timeForWords([], '2026-12-20', today)).toBe(false); // came back, but never moved
+  expect(timeForWords([today], '', today)).toBe(false); // the first workout was today
+  expect(timeForWords(['2026-12-23'], '', today)).toBe(true);
+  expect(timeForWords(['2026-12-23'], today, today)).toBe(false); // seen today
+  expect(timeForWords(['2026-12-10'], '2026-12-10', today)).toBe(true); // after days away
 });
 
 test('10, 6 and 3 minutes really take that long', () => {

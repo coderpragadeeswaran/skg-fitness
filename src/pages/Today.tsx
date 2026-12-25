@@ -3,13 +3,13 @@ import { App } from '../stage';
 import facts from '../app/facts.json';
 import { alone, useCompanion, withSample } from '../app/companion';
 import { useInbox } from '../app/inbox';
-import { go } from '../app/nav';
+import { go, useNav } from '../app/nav';
 import { together } from '../together';
 import { Cheer } from './People';
 import { SAMPLES } from '../app/people';
 import { daysAway, doneToday, today, useStore, weekMinutes } from '../app/store';
 import { trial } from '../app/trial';
-import { dayName } from '../app/week';
+import { dayName, timeForWords } from '../app/week';
 import { ACTIVITY, ORDER } from '../app/activity';
 import { Hero, sceneNow } from '../ui/Hero';
 import { showGreat } from '../ui/Over';
@@ -30,8 +30,8 @@ export function Today() {
   const away = daysAway(log) > 3;
 
   useEffect(() => {
-    if (greatDay === today() && !trial('greats')) return;
-    const timer = setTimeout(() => showGreat(), 1400); // once a day, after the page has settled
+    if (!trial('greats') && !timeForWords(log.map((d) => d.day), greatDay, today())) return;
+    const timer = setTimeout(() => useNav.getState().page === 'today' && showGreat(), 1400); // once a day, after the page has settled
     return () => clearTimeout(timer);
   }, []);
 
