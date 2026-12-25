@@ -4,10 +4,11 @@ import { go } from '../app/nav';
 import { useStore } from '../app/store';
 import { FAMILIES, versionsFor, type Family } from '../workout/moves';
 import { BEAT } from '../workout/session';
-import { speak } from '../workout/sound';
+import { countIn, speak } from '../workout/sound';
 import { Big, Link, MainButton, useAwake } from '../ui/parts';
 
 const TIMES = 5;
+const TALK = 4.5; // seconds for the first sentence, then 3, 2, 1, Go
 const TURN: Family[] = ['legs', 'reach'];
 
 /** For days when ten minutes are too much: one move, five times, in one go. */
@@ -19,49 +20,59 @@ export function OneMove() {
   const move = list[Math.min(levels[family] ?? 0, list.length - 1)] ?? FAMILIES.reach[0];
   const [left, setLeft] = useState(TIMES);
   const [round, setRound] = useState(0);
+  const [count, setCount] = useState(0); // 3, 2, 1 before the first one
   const canvas = useRef<HTMLCanvasElement>(null);
   const start = useRef(0);
   useAwake();
 
   useLayoutEffect(() => {
     const ctx = App.makeCtx(canvas.current, 'onemove');
-    ctx.fig(canvas.current, { motion: move.motion, t: (ms: number) => ((ms - start.current) / 1000 / BEAT) % 1 });
+    ctx.fig(canvas.current, { motion: move.motion, t: (ms: number) => (Math.max(0, ms - start.current) / 1000 / BEAT) % 1 });
     return () => ctx.end();
   }, [move.motion]);
 
   useEffect(() => {
-    start.current = performance.now() + 1400; // a moment to stand up
+    const wait = (round ? 0.6 : TALK) + 3;
+    start.current = performance.now() + wait * 1000;
     setLeft(TIMES);
-    if (!muted) speak(`${move.name}, five times. ${round ? '' : move.help}`);
+    setCount(0);
+    if (!muted) speak(round ? 'Five more.' : `${move.name}, five times. ${move.help}`);
+    let last = 9; // the second before the start: 3, 2, 1, and 0 = Go
     let n = TIMES;
     const timer = setInterval(() => {
-      const done = Math.floor((performance.now() - start.current) / 1000 / BEAT);
-      const now = Math.max(0, TIMES - Math.max(0, done));
+      const t = (performance.now() - start.current) / 1000;
+      const before = Math.max(0, Math.ceil(-t));
+      if (before !== last) {
+        last = before;
+        if (before <= 3 && !muted) countIn(before);
+        setCount(before <= 3 ? before : 0);
+      }
+      const now = Math.max(0, TIMES - Math.max(0, Math.floor(t / BEAT)));
       if (now === n) return;
       n = now;
       setLeft(now);
       if (!muted) speak(now ? String(now) : 'Done.');
       if (!now) clearInterval(timer);
-    }, 100);
+    }, 50);
     return () => clearInterval(timer);
   }, [round]);
 
   const finished = left === 0;
-  const count = (then: () => void) => {
+  const save = (then: () => void) => {
     useStore.getState().finish({ minutes: 1, what: move.name + ', ' + TIMES * (round + 1), levels: {} });
     then();
   };
   return (
     <div className="one move">
-      <Link onPress={() => (finished || round ? count(() => go('today')) : go('today'))}>Back</Link>
+      <Link onPress={() => (finished || round ? save(() => go('today')) : go('today'))}>Back</Link>
       <Big text={finished ? 'That counts' : move.name} height={62} />
       <p style={{ minHeight: 44, marginTop: 6 }}>{finished ? 'Five is more than zero. Five more, or enough?' : move.help}</p>
       <div className="stand">
-        <p className="d" aria-live="off" dangerouslySetInnerHTML={{ __html: App.digits(finished ? TIMES : left) }} />
+        <p className="d" aria-live="off" dangerouslySetInnerHTML={{ __html: App.digits(finished ? TIMES : count || left) }} />
         <canvas ref={canvas} aria-hidden="true" />
       </div>
       <div style={{ minHeight: 122, visibility: finished ? 'visible' : 'hidden' }}>
-        <MainButton text="Done" onPress={() => count(() => go('today'))} />
+        <MainButton text="Done" onPress={() => save(() => go('today'))} />
         <Link onPress={() => setRound(round + 1)}>Five more</Link>
       </div>
     </div>

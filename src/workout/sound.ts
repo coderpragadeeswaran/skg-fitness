@@ -23,15 +23,51 @@ export function unlockSound() {
 }
 
 let voice: SpeechSynthesisVoice | undefined;
+let saying: SpeechSynthesisUtterance | undefined; // kept, or some phones forget it in the middle of a sentence
+let next = 0;
 export function speak(text: string) {
   if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
+  const u = (saying = new SpeechSynthesisUtterance(text));
   const all = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));
   voice ??= all.find((v) => /natural|enhanced|premium|samantha|google/i.test(v.name)) ?? all[0];
   if (voice) u.voice = voice;
   u.rate = 0.96;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  // a new sentence stops the old one. Phones need a short moment between the two, or they stay silent
+  clearTimeout(next);
+  const busy = speechSynthesis.speaking || speechSynthesis.pending;
+  if (busy) speechSynthesis.cancel();
+  next = window.setTimeout(() => speechSynthesis.speak(saying ?? u), busy ? 60 : 0);
+}
+
+export function hush() {
+  clearTimeout(next);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+/** A short clear tone beside the voice, because some phones speak late or have no voice at all. */
+function ping(freq: number, long = 0.12, after = 0) {
+  if (!audio) return;
+  const t = audio.currentTime + after;
+  const o = audio.createOscillator();
+  const g = audio.createGain();
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.22, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + long);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + long + 0.05);
+}
+const COUNT = ['Go!', 'One.', 'Two.', 'Three.'];
+/** Three, two, one, Go: said and played. n = 3, 2, 1 or 0. */
+export function countIn(n: number) {
+  speak(COUNT[n]);
+  ping(n ? 660 : 990, n ? 0.12 : 0.45);
+}
+/** Two notes up: something nice happened with somebody else. */
+export function nice() {
+  ping(660, 0.16);
+  ping(880, 0.3, 0.13);
 }
 
 const NOTES = [110, 110, 146.83, 98]; // A, A, D, G: one bass note for each beat of 3.2 seconds
@@ -90,11 +126,10 @@ export function playAlong(s: Session, muted: boolean) {
     }),
     s.on('go', () => {
       loud(0.8, 0.4);
-      say('Go.');
+      if (on) countIn(0);
     }),
     s.on('second', (n) => {
-      if (s.resting && n === 3) say('Three.');
-      if (s.resting) return;
+      if (s.resting) return void (on && n! <= 3 && countIn(n!));
       if (n === 20) say('Half way.');
       if (n === 10 && s.family === 'core') loud(0, 0.8); // quiet: only you and your breath
       if (n === 5) say('Last five.');
@@ -111,19 +146,19 @@ export function playAlong(s: Session, muted: boolean) {
     }),
     s.on('end', () => {
       loud(0, 2.5);
-      say(s.friend ? 'Done. Both of you.' : 'Done. That was it.');
+      say(s.together ? 'Done. Together.' : 'Done. That was it.');
     }),
   ];
   return {
     mute(off: boolean) {
       on = !off;
       loud(on ? 0.7 : 0, 0.3);
-      if (off && 'speechSynthesis' in window) speechSynthesis.cancel();
+      if (off) hush();
     },
     stop() {
       offs.forEach((off) => off());
       loud(0, 0.6);
-      if ('speechSynthesis' in window && !s.ended) speechSynthesis.cancel();
+      if (!s.ended) hush();
     },
   };
 }
