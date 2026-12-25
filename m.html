@@ -7,9 +7,9 @@ async function open(i,h,o){sessionStorage['even-key']='key-'+N[i];store(N[i],o);
 const has=(i,t)=>[...F[i].contentDocument.querySelectorAll('button')].filter(b=>!b.closest('[inert]')&&(b.textContent+' '+(b.getAttribute('aria-label')||'')).includes(t)).pop();
 async function tap(i,t,ms=500){const b=has(i,t);say(N[i],'>',t,b?'':'!! NOT THERE');b&&b.click();await nap(ms)}
 const hash=i=>F[i].contentWindow.location.hash,text=i=>[...F[i].contentDocument.querySelectorAll('.pg:not([inert])')].pop().innerText.replace(/\s+/g,' ').slice(0,160);
-const pair=async()=>{localStorage.removeItem('even-server');await open(0,'#/room/new');await open(1,hash(0));await nap(600)};
+const pair=async()=>{await open(0,'#/room/new');await open(1,hash(0));await nap(600)};
 const S={
- alone:async()=>{localStorage.removeItem('even-server');await open(0,'#/room/new')},
+ alone:async()=>{await open(0,'#/room/new')},
  pick:async()=>{await pair();await tap(0,'Walk')},
  differ:async()=>{await pair();await tap(0,'Walk');await tap(1,'Exercise')},
  stay:async()=>{await S.differ();await tap(0,'I stay')},
@@ -23,13 +23,13 @@ const S={
  goown:async()=>{await S.own();await tap(0,'Yes, start',100);await tap(1,'Yes, start',+q.get('t')||18000)},
  ride:async()=>{await pair();await tap(0,'Ride');await tap(1,'Ride');await tap(0,'Yes, start',100);await tap(1,'Yes, start',+q.get('t')||16000)},
  left:async()=>{await S.jinx();await tap(1,'Leave',800)},
- ask:async()=>{localStorage.removeItem('even-server');await open(1,'#/today');await F[1].contentWindow.eval('0');await open(0,'#/wall');},
- group:async()=>{localStorage.removeItem('even-server');await open(0,'#/group/new');await tap(0,'Make the group',1500);const h=hash(0);await open(1,h);await tap(1,'Join the group');await open(2,h);await tap(2,'Join the group');await nap(800)},
+ ask:async()=>{await open(1,'#/today');await F[1].contentWindow.eval('0');await open(0,'#/wall');},
+ group:async()=>{await open(0,'#/group/new');await tap(0,'Make the group',1500);const h=hash(0);await open(1,h);await tap(1,'Join the group');await open(2,h);await tap(2,'Join the group');await nap(800)},
  plan:async()=>{await S.group();await tap(0,'Say a time');if(q.get('stop'))return;await tap(0,'Tell the group',1200);await tap(1,'I’m in');await tap(2,'Can’t')},
  call:async()=>{await S.group();for(const i of [1,2])F[i].contentWindow.location.hash='#/today';await nap(1500);await tap(0,'Come now',1500)},
  gmeet:async()=>{await S.call();await tap(1,'coming',1600);await tap(2,'coming',1600)},
  gask:async()=>{await S.gmeet();await tap(0,'Can we start',300);await tap(1,'Yes',900)},
  ggo:async()=>{await S.gask();await nap(9500)},
 };
-(async()=>{try{await S[q.get('s')]()}catch(e){say(e.stack)}for(const i in F)say(N[i]+':',hash(i),text(i));say('END')})();
+(async()=>{if(!q.get('keep')){localStorage.removeItem('even-server');localStorage.removeItem('even-shut')}for(const s of q.get('s').split(',')){F.length=0;try{await S[s]()}catch(e){say(e.stack)}if(q.get('v'))for(const i in F)say(N[i]+':',hash(i),text(i));}say('END')})();
 </script>
