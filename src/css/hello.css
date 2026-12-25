@@ -75,6 +75,7 @@
 .hud.asleep .seen-by:not(.on) { opacity: 0; }
 .notice .togs.who { max-height: 34vh; overflow: auto; margin-bottom: 12px; }
 .watching .tools { align-items: center; }
+[data-scene='live'] .tag { display: none; } /* the name stands at the top already */
 .watching .tools .seen-by { padding-right: 8px; }
 .watch-low { position: absolute; left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); }
 .watch-low > * { pointer-events: auto; }
@@ -107,16 +108,19 @@
   .ask .strips { height: calc(var(--n) * 60px); }
   .ask .n2.long { --n: 2.7; }
   .ask .n3.long { --n: 3.9; }
-  .ask .long .strip { gap: 0; padding-top: 6px; }
+  .ask .long .strip { gap: 3px; padding-top: 6px; }
   .ask .long .strip .d { font-size: calc(var(--k) * 33px); }
   .ask-name { --row: 52px; }
   .ask-name input { height: 58px; font-size: calc(var(--k) * 42px); }
 }
 @media (max-width: 380px) {
-  .week-slices .d { font-size: calc(var(--k) * 21px); }
+  .week-slices .d { font-size: calc(var(--k) * 19px); }
+  .week-slices button:first-child { flex-grow: 1.4; }
+  .week-slices button:first-child .d { margin-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-photo + .ask-photo, .ask .strip, .week-slices button, .ask-low > .ask-line, .seen-by i { animation: none; }
 }
 
 [data-device='laptop'] .ask-low > .ask-line, [data-device='laptop'] .week-slices { background: none; }
+.cheer .lnk + .lnk { margin-left: 14px; }
