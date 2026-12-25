@@ -19,12 +19,15 @@ function database(t: Tables) {
   const some = (rows: Row[]) => ({
     withIndex(_name: string, where: (q: unknown) => unknown) {
       const want: ((r: Row) => boolean)[] = [];
+      let by = ''; // a range also sorts by its field, like an index does
       const q = {
         eq: (field: string, value: unknown) => (want.push((r) => r[field] === value), q),
-        lt: (field: string, value: number) => (want.push((r) => (r[field] as number) < value), q),
+        lt: (field: string, value: number) => ((by = field), want.push((r) => (r[field] as number) < value), q),
+        gt: (field: string, value: number) => ((by = field), want.push((r) => (r[field] as number) > value), q),
       };
       where(q);
-      return some(rows.filter((r) => want.every((fits) => fits(r))));
+      const found = rows.filter((r) => want.every((fits) => fits(r)));
+      return some(by ? found.sort((a, b) => (a[by] as number) - (b[by] as number)) : found);
     },
     order: (way: string) => some(way === 'desc' ? [...rows].reverse() : rows),
     take: async (n: number) => structuredClone(rows.slice(0, n)),

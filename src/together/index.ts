@@ -2,7 +2,7 @@
 import type { Minutes } from '../workout/plan';
 import { liveWire } from './live';
 import { localWire } from './local';
-import { deviceKey, type Activity, type Ask, type FeedPage, type Friend, type GroupView, type Inbox, type Person, type Pick, type RoomView } from './types';
+import { deviceKey, type Activity, type Ask, type FeedPage, type Friend, type GroupView, type Found, type Inbox, type LiveNow, type Person, type Pick, type RoomView } from './types';
 export * from './types';
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
@@ -61,7 +61,13 @@ export const together = {
   },
 
   // ------------------------------------------------------------ requests, and what waits for you
-  hello: (name: string) => run<void>('phones:hello', { key, name, zone: zone() }),
+  hello: (name: string, adult: boolean) => run<void>('phones:hello', { key, name, adult, zone: zone() }),
+  /** Which of these usernames nobody else has. */
+  free: (handles: string[]) => read<string[]>('phones:free', { key, handles }),
+  /** Takes a username. false = somebody was quicker. */
+  claim: (handle: string, name: string) => run<boolean>('phones:claim', { key, handle, name }),
+  find: (handle: string) => read<Found | null>('phones:find', { key, handle }),
+  online: () => read<Found[]>('phones:online', { key }).then((list) => list.filter((p) => now() - p.seen < AWAY)),
   ask: (to: { post?: string; phone?: string }, minutes: Minutes, name: string) => run<{ code: string; why?: 'no' | 'many' }>('asks:ask', { key, name, minutes, ...to }),
   answer: (id: string, say: 'yes' | 'later' | 'no' | 'gone') => run<void>('asks:answer', { key, id, say }),
   inbox: (got: (inbox: Inbox | null) => void) =>
@@ -80,10 +86,16 @@ export const together = {
     block: (phone: string) => run<void>('friends:block', { key, phone }),
     /** Says how many got it. picture = your own one as text, else one of the app's photos (scene). */
     send: (phones: string[], what: { scene: string; picture?: string; did: string; minutes: number }, name: string) => run<number>('friends:send', { key, name, phones, ...what, zone: zone() }),
-    moving: (activity: Activity, seconds: number) => run<void>('friends:moving', { key, activity, seconds }),
-    cheer: (phone: string, line: number) => run<void>('friends:cheer', { key, phone, line }),
     seen: (id: string) => run<void>('friends:seen', { key, id }),
     picture: (id: string) => read<string | null>('friends:picture', { key, id }),
+  },
+
+  // ------------------------------------------------------------ live sharing
+  live: {
+    share: (phone: string, on: boolean) => run<void>('live:share', { key, phone, on }),
+    stop: () => run<void>('live:stop', { key }),
+    say: (now: LiveNow | null) => run<void>('live:say', { key, now }),
+    cheer: (phone: string, line: number) => run<void>('live:cheer', { key, phone, line }),
   },
 
   // ------------------------------------------------------------ groups

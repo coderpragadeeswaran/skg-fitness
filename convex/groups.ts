@@ -2,7 +2,7 @@
    Only the admin writes, everybody else answers with a button. So a group never becomes a chat with strangers. */
 import { mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
 import { v } from 'convex/values';
-import { blocked } from './friends';
+import { blocked } from './pairs';
 import { here } from './phones';
 import { makeRoom, MOST } from './rooms';
 import { activity, type Model, type Read, type Write } from './schema';

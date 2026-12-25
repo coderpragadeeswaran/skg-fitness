@@ -3,38 +3,18 @@
 
    Own pictures: they lie in the database, not behind a web address, so there is no link that somebody could guess or pass on.
    `picture` gives one only to the person who sent it and to the person who got it. After 24 hours `fade` deletes it. */
-import { internalMutationGeneric as internalMutation, makeFunctionReference, mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
+import { internalMutationGeneric as internalMutation, makeFunctionReference, mutationGeneric as mutation, queryGeneric as query } from 'convex/server';
 import { v } from 'convex/values';
+import { hush, MOST, other, pairOf, pairsOf, shows, type Pair } from './pairs';
 import { here, phoneOf } from './phones';
-import { activity, type Model, type Read, type Write } from './schema';
+import type { Read, Write } from './schema';
 import { dayAt, overdue, sent, type Streak } from './streak';
 import { cleanText } from './words';
 
-type Pair = DocumentByName<Model, 'friends'>;
 export const KEPT = 24 * 60 * 60_000;
-const MOST = 100; // friends of one phone
 const BIG = 400_000; // letters of a picture, about 300 KB
 const mine = { key: v.string(), phone: v.string() }; // phone = the public id of the other one
 const NEW: Streak = { days: 0, last: '', one: [], two: [] };
-
-async function pairOf(ctx: Read, a: string, b: string) {
-  const find = (one: string, two: string) => ctx.db.query('friends').withIndex('by_one', (q) => q.eq('one', one).eq('two', two)).unique();
-  return (await find(a, b)) ?? (await find(b, a));
-}
-async function pairsOf(ctx: Read, key: string) {
-  const asked = await ctx.db.query('friends').withIndex('by_one', (q) => q.eq('one', key)).take(MOST);
-  const got = await ctx.db.query('friends').withIndex('by_two', (q) => q.eq('two', key)).take(MOST);
-  return [...asked, ...got];
-}
-async function other(ctx: Read, key: string, phone: string) {
-  const id = ctx.db.normalizeId('phones', phone);
-  const row = id && (await ctx.db.get(id));
-  return row && row.key !== key ? row : null;
-}
-/** True when one of the two blocked the other. Then there are no requests and no invites. */
-export const blocked = async (ctx: Read, a: string, b: string) => (await pairOf(ctx, a, b))?.state === 'blocked';
-/** Everybody this phone has nothing to do with any more. */
-export const blockedBy = async (ctx: Read, key: string) => new Set((await pairsOf(ctx, key)).filter((p) => p.state === 'blocked').map((p) => (p.one === key ? p.two : p.one)));
 
 /** "Be friends?" If the other one asked already, this is the yes. */
 export const add = mutation({
@@ -55,7 +35,7 @@ export const remove = mutation({
     const them = await other(ctx, key, phone);
     const pair = them && (await pairOf(ctx, key, them.key));
     if (!pair || (pair.state === 'blocked' && pair.by !== key)) return;
-    await ctx.db.delete(pair._id);
+    await ctx.db.delete(pair._id); // live sharing is gone with it, in both directions
     await clear(ctx, pair);
   },
 });
@@ -65,7 +45,7 @@ export const block = mutation({
     const them = await other(ctx, key, phone);
     if (!them) return;
     const pair = await pairOf(ctx, key, them.key);
-    const now = { state: 'blocked' as const, by: key, at: Date.now(), streak: NEW };
+    const now = { state: 'blocked' as const, by: key, at: Date.now(), streak: NEW, shows: undefined };
     if (!pair) return void (await ctx.db.insert('friends', { one: key, two: them.key, ...now }));
     if (pair.state === 'blocked') return;
     await ctx.db.patch(pair._id, now);
@@ -76,6 +56,7 @@ export const block = mutation({
 async function clear(ctx: Write, { one, two }: Pair) {
   for (const [from, to] of [[one, two], [two, one]])
     for (const s of await ctx.db.query('sends').withIndex('by_to', (q) => q.eq('to', to).eq('from', from)).take(10)) await ctx.db.delete(s._id);
+  for (const key of [one, two]) await hush(ctx, key);
 }
 
 /** One picture to everybody who is ticked. The number of each pair counts for itself. */
@@ -83,7 +64,7 @@ export const send = mutation({
   args: { key: v.string(), name: v.string(), phones: v.array(v.string()), scene: v.string(), picture: v.optional(v.string()), did: v.string(), minutes: v.number(), zone: v.number() },
   handler: async (ctx: Write, { key, name, phones, scene, picture, did, minutes, zone }) => {
     if (picture && (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(picture) || picture.length > BIG)) throw new Error('Not a picture');
-    await here(ctx, key, name, zone);
+    await here(ctx, key, name, { zone });
     const now = Date.now();
     const day = dayAt(now, zone);
     const file = picture ? await ctx.db.insert('pictures', { data: picture }) : undefined;
@@ -127,27 +108,6 @@ export const picture = query({
   },
 });
 
-const CHEER = 15_000; // ms between two cheers of the same person
-/** This phone is in a workout, or it ended (seconds 0). Friends see it and can cheer. */
-export const moving = mutation({
-  args: { key: v.string(), activity, seconds: v.number() },
-  handler: async (ctx: Write, { key, activity, seconds }) => {
-    const me = await phoneOf(ctx, key);
-    if (me) await ctx.db.patch(me._id, { moving: seconds > 0 ? { until: Date.now() + Math.min(seconds, 700) * 1000, activity } : undefined });
-  },
-});
-/** Not words, only the number of a line the app knows. So a cheer is always a kind one. */
-export const cheer = mutation({
-  args: { ...mine, line: v.number() },
-  handler: async (ctx: Write, { key, phone, line }) => {
-    const them = await other(ctx, key, phone);
-    const pair = them && (await pairOf(ctx, key, them.key));
-    if (pair?.state !== 'yes' || !them?.moving || them.moving.until < Date.now()) return;
-    const field = pair.one === key ? 'cheerOne' : 'cheerTwo';
-    if (Date.now() - (pair[field]?.at ?? 0) >= CHEER) await ctx.db.patch(pair._id, { [field]: { at: Date.now(), line } });
-  },
-});
-
 /** For the inbox: friends, requests, their numbers, and what came today. */
 export async function friendsOf(ctx: Read, key: string) {
   const now = Date.now();
@@ -164,13 +124,15 @@ export async function friendsOf(ctx: Read, key: string) {
     list.push({
       phone: them._id as string,
       name: them.name,
+      handle: them.handle ?? '',
       seen: them.seen,
       state: p.state === 'asked' ? (first ? ('waiting' as const) : ('asks' as const)) : p.state,
       days: s.days,
       sent: s[first ? 'one' : 'two'].includes(today),
       got: s[first ? 'two' : 'one'].includes(today),
       sleeps: overdue(s, today, theirDay),
-      moving: p.state === 'yes' && them.moving && them.moving.until > now ? them.moving : null,
+      shows: shows(p, key), // you let them watch
+      live: shows(p, them.key) && them.live && them.live.until > now ? them.live : null, // they let you
       cheer: (first ? p.cheerTwo : p.cheerOne) ?? null,
       send: got && now - got.at < KEPT ? { id: got._id as string, at: got.at, scene: got.scene, own: !!got.picture, did: got.did, minutes: got.minutes, seen: got.seen } : null,
     });

@@ -1,4 +1,4 @@
-/* What the server keeps: phones (a name and when it was last here), rooms, groups, requests and the wall.
+/* What the server keeps: phones (a name, a username and when it was last here), rooms, groups, requests and the wall.
    No accounts, no email, nothing about health. A picture that somebody sends to a friend is deleted after 24 hours.
    `key` is a random secret made by each phone. It is never sent back to anybody. Others know a phone by the id of its row in `phones`. */
 import { defineSchema, defineTable, type DataModelFromSchemaDefinition, type GenericMutationCtx, type GenericQueryCtx } from 'convex/server';
@@ -15,9 +15,16 @@ const schema = defineSchema({
     name: v.string(),
     seen: v.number(), // the app was open
     last: v.union(v.null(), v.object({ at: v.number(), minutes: v.number(), activity })), // the last workout with others
-    moving: v.optional(v.object({ until: v.number(), activity })), // in a workout until then. Only friends see it
+    handle: v.optional(v.string()), // the username, like praga45. Nobody else has the same
+    adult: v.optional(v.boolean()), // said 18 or over. Only they are in the list of who is here now
+    // the workout that runs now, see live.ts. Only friends you share with get it
+    live: v.optional(v.object({ at: v.number(), until: v.number(), activity, minutes: v.number(), t: v.number(), still: v.boolean(), paused: v.boolean(), done: v.boolean(), move: v.string() })),
+    moving: v.optional(v.object({ until: v.number(), activity })), // from an older version, not used any more
     zone: v.optional(v.number()), // minutes ahead of London time, so that a day of a streak ends at midnight at home
-  }).index('by_key', ['key']),
+  })
+    .index('by_key', ['key'])
+    .index('by_handle', ['handle'])
+    .index('by_adult', ['adult', 'seen']),
 
   meetings: defineTable({
     code: v.string(),
@@ -94,6 +101,7 @@ const schema = defineSchema({
     by: v.string(), // who asked, or who blocked
     at: v.number(),
     streak: v.object({ days: v.number(), last: v.string(), one: v.array(v.string()), two: v.array(v.string()) }), // see streak.ts
+    shows: v.optional(v.object({ one: v.boolean(), two: v.boolean() })), // one: true = `two` may watch the workouts of `one`, see live.ts
     cheerOne: v.optional(v.object({ at: v.number(), line: v.number() })), // the last cheer that `one` sent
     cheerTwo: v.optional(v.object({ at: v.number(), line: v.number() })),
   })

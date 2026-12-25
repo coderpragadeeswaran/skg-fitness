@@ -349,25 +349,142 @@ test('two in a workout: breathe together, choose the next move for the other, hi
   await t.mutation(rooms.five, asha.me);
   expect((await ben.view()).people.map((p: { five: boolean }) => p.five)).toEqual([true, false]);
 });
-test('a cheer: only from a friend, only while you move, and not all the time', async () => {
-  vi.useFakeTimers({ now: new Date('2026-12-26T06:00:00Z'), toFake: ['Date'] });
+/** Some phones that are known to the server. id.a = the public id of the phone with the key a. */
+async function crowd(...names: string[]) {
   const t = server();
+  const id: Record<string, string> = {};
+  for (const name of names) await t.mutation(phones.hello, { key: name[0].toLowerCase(), name });
+  await t.run(async (ctx) => (await ctx.db.query('phones').take(20)).forEach((p) => (id[p.key] = p._id)));
   const { friends } = anyApi;
-  for (const [key, name] of [['a', 'Asha'], ['b', 'Ben']]) await t.mutation(phones.hello, { key, name });
-  const [asha, ben] = await t.run(async (ctx) => (await ctx.db.query('phones').take(2)).map((p) => p._id as string));
-  const mine = async (key: string) => (await t.query(asks.inbox, { key })).friends[0];
-  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 1 });
-  await t.mutation(friends.add, { key: 'a', name: 'Asha', phone: ben });
-  await t.mutation(friends.moving, { key: 'a', activity: 'walk', seconds: 590 });
-  expect(await mine('b')).toMatchObject({ state: 'asks', moving: null }); // not friends yet: he does not see it
-  await t.mutation(friends.add, { key: 'b', name: 'Ben', phone: asha });
-  expect((await mine('b')).moving).toMatchObject({ activity: 'walk' });
-  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 1 });
-  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 2 }); // too soon
-  expect((await mine('a')).cheer).toMatchObject({ line: 1 });
+  const sees = async (key: string, who: string) => (await t.query(asks.inbox, { key })).friends.find((f: { phone: string }) => f.phone === id[who]);
+  const friend = async (a: string, b: string) => {
+    await t.mutation(friends.add, { key: a, name: a, phone: id[b] });
+    await t.mutation(friends.add, { key: b, name: b, phone: id[a] });
+  };
+  return { t, id, sees, friend };
+}
+const walking = { activity: 'walk', minutes: 10, t: 60, still: false, paused: false, done: false, move: 'Easy walk' };
+
+test('live sharing: nobody sees a workout without permission, for each friend alone, and stopping cuts it at once', async () => {
+  vi.useFakeTimers({ now: new Date('2026-12-26T06:00:00Z'), toFake: ['Date'] });
+  const { t, id, sees, friend } = await crowd('Asha', 'Ben', 'Cleo', 'Dan');
+  const { live, friends } = anyApi;
+  const share = (who: string, on: boolean) => t.mutation(live.share, { key: 'a', phone: id[who], on });
+  const say = (more = {}) => t.mutation(live.say, { key: 'a', now: { ...walking, ...more } });
+  const kept = () => t.run(async (ctx) => (await ctx.db.query('phones').take(9)).find((p) => p.key === 'a')?.live);
+
+  await share('b', true); // not friends: nothing happens
+  await friend('a', 'b');
+  await friend('a', 'c');
+  await say();
+  expect(await sees('b', 'a')).toMatchObject({ state: 'yes', live: null }); // friends, but nothing was shared
+  expect(await kept()).toBeFalsy(); // it is not even written down
+
+  await share('b', true);
+  await say();
+  expect((await sees('b', 'a')).live).toMatchObject({ activity: 'walk', minutes: 10, t: 60, move: 'Easy walk' });
+  expect((await sees('c', 'a')).live).toBeNull(); // Cleo is a friend too, but was not ticked
+  expect(JSON.stringify(await t.query(asks.inbox, { key: 'c' }))).not.toContain('Easy walk');
+  expect(JSON.stringify([await t.query(asks.inbox, { key: 'd' }), await t.query(phones.find, { key: 'd', handle: 'asha' })])).not.toContain('Easy walk'); // Dan is nobody
+  expect(await sees('b', 'a')).toMatchObject({ shows: false }); // Ben sees her, she does not see him
+  expect((await sees('a', 'b')).live).toBeNull();
+  await t.mutation(live.share, { key: 'b', phone: id.c, on: true }); // Ben cannot pass it on
+  expect((await sees('c', 'a')).live).toBeNull();
+
+  // in the middle of the workout
+  await share('c', true);
+  await share('b', false);
+  expect((await sees('b', 'a')).live).toBeNull();
+  expect((await sees('c', 'a')).live).not.toBeNull();
+  await t.mutation(live.stop, { key: 'a' });
+  expect((await sees('c', 'a')).live).toBeNull();
+  expect(await kept()).toBeFalsy();
+
+  // the end of a friendship is the end of it, and new friends begin with "off"
+  await share('b', true);
+  await say();
+  await t.mutation(friends.remove, { key: 'a', phone: id.b });
+  expect(await sees('b', 'a')).toBeUndefined();
+  expect(await kept()).toBeFalsy();
+  await friend('b', 'a');
+  await say();
+  expect((await sees('b', 'a')).live).toBeNull();
+
+  // a phone that goes dark is not live for ever
+  await share('b', true);
+  await say();
+  vi.setSystemTime(new Date('2026-12-26T06:12:00Z'));
+  expect((await sees('b', 'a')).live).toBeNull();
+});
+test('a request from somebody shows no workout of the other one, unless they share', async () => {
+  const { t, id, friend } = await crowd('Asha', 'Ben');
+  await t.run(async (ctx) => ctx.db.patch(id.b as never, { last: { at: Date.now(), minutes: 10, activity: 'walk' } }));
+  await t.mutation(asks.ask, { key: 'a', name: 'Asha', minutes: 6, phone: id.b });
+  const mine = async () => (await t.query(asks.inbox, { key: 'a' })).asks[0];
+  expect(await mine()).toMatchObject({ name: 'Ben', last: null });
+  await friend('a', 'b');
+  expect((await mine()).last).toBeNull();
+  await t.mutation(anyApi.live.share, { key: 'b', phone: id.a, on: true });
+  expect((await mine()).last).toMatchObject({ activity: 'walk' });
+});
+test('a username belongs to one phone', async () => {
+  const { t } = await crowd('Asha', 'Ben');
+  const claim = (key: string, handle: string) => t.mutation(phones.claim, { key, name: 'Praga', handle });
+  const both = await Promise.all([claim('a', 'praga45'), claim('b', 'praga45')]); // at the same moment
+  expect(both.filter(Boolean)).toHaveLength(1);
+  const [owner, late] = both[0] ? ['a', 'b'] : ['b', 'a'];
+  expect(await t.query(phones.free, { key: late, handles: ['praga45', 'praga2', 'x', 'Praga 9'] })).toEqual(['praga2']);
+  expect(await t.query(phones.free, { key: owner, handles: ['praga45'] })).toEqual(['praga45']); // it is mine
+  expect(await claim(late, 'Praga45')).toBe(false); // only the small form counts
+  expect(await claim(late, 'praga2')).toBe(true);
+  expect(await claim(owner, 'praga7')).toBe(true); // a new one, and the old one is free again
+  expect(await claim(late, 'praga45')).toBe(true);
+  expect(await claim('x', 'பிரகா7')).toBe(true); // any language, also as the first thing a phone does
+});
+test('finding people: the whole username, and who is here now only between adults', async () => {
+  vi.useFakeTimers({ now: new Date('2026-12-26T06:00:00Z'), toFake: ['Date'] });
+  const { t, id } = await crowd('Asha', 'Ben', 'Cleo');
+  await t.mutation(phones.claim, { key: 'b', name: 'Ben', handle: 'ben12' });
+  const find = (key: string, handle: string) => t.query(phones.find, { key, handle });
+  expect(await find('a', 'Ben12 ')).toMatchObject({ phone: id.b, name: 'Ben', handle: 'ben12' });
+  expect(await find('a', 'ben1')).toBeNull();
+  expect(await find('b', 'ben12')).toBeNull(); // yourself
+  expect(JSON.stringify(await find('a', 'ben12'))).not.toContain('"b"'); // never the secret
+
+  const online = async (key: string) => (await t.query(phones.online, { key })).map((p: { name: string }) => p.name);
+  await t.mutation(phones.hello, { key: 'a', name: 'Asha', adult: true });
+  expect(await online('a')).toEqual([]); // nobody else said 18 or over
+  await t.mutation(phones.hello, { key: 'b', name: 'Ben', adult: true });
+  expect(await online('a')).toEqual(['Ben']);
+  expect(await online('c')).toEqual([]);
+  await t.mutation(anyApi.friends.block, { key: 'b', phone: id.a });
+  expect(await online('a')).toEqual([]);
+  expect(await find('a', 'ben12')).toBeNull();
+  await t.mutation(anyApi.friends.remove, { key: 'b', phone: id.a });
+  vi.setSystemTime(new Date('2026-12-26T06:02:00Z'));
+  await t.mutation(phones.hello, { key: 'a', name: 'Asha' });
+  expect(await online('a')).toEqual([]); // Ben closed the app
+});
+
+test('a cheer: only from somebody you share with, only while you move, and not all the time', async () => {
+  vi.useFakeTimers({ now: new Date('2026-12-26T06:00:00Z'), toFake: ['Date'] });
+  const { t, id, sees, friend } = await crowd('Asha', 'Ben');
+  const { live } = anyApi;
+  const cheer = (line: number) => t.mutation(live.cheer, { key: 'b', phone: id.a, line });
+  await friend('a', 'b');
+  await t.mutation(live.say, { key: 'a', now: walking });
+  await cheer(1);
+  expect((await sees('a', 'b')).cheer).toBeNull(); // she does not share with him
+  await t.mutation(live.share, { key: 'a', phone: id.b, on: true });
+  await cheer(1);
+  expect((await sees('a', 'b')).cheer).toBeNull(); // no workout
+  await t.mutation(live.say, { key: 'a', now: walking });
+  await cheer(1);
+  await cheer(2); // too soon
+  expect((await sees('a', 'b')).cheer).toMatchObject({ line: 1 });
   vi.setSystemTime(new Date('2026-12-26T06:00:20Z'));
-  await t.mutation(friends.cheer, { key: 'b', phone: asha, line: 2 });
-  expect((await mine('a')).cheer).toMatchObject({ line: 2 });
-  await t.mutation(friends.moving, { key: 'a', activity: 'walk', seconds: 0 });
-  expect((await mine('b')).moving).toBeNull();
+  await cheer(2);
+  expect((await sees('a', 'b')).cheer).toMatchObject({ line: 2 });
+  await t.mutation(live.say, { key: 'a', now: null });
+  expect((await sees('b', 'a')).live).toBeNull();
 });

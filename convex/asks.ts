@@ -2,7 +2,8 @@
    Also here: everything that waits for a phone (`inbox`): requests, answers, friends with their streaks, and the news of its groups. */
 import { mutationGeneric as mutation, queryGeneric as query } from 'convex/server';
 import { v } from 'convex/values';
-import { blocked, friendsOf } from './friends';
+import { friendsOf } from './friends';
+import { pairOf, shows } from './pairs';
 import { here, phoneOf } from './phones';
 import { makeRoom, roomOf } from './rooms';
 import type { Read, Write } from './schema';
@@ -23,7 +24,8 @@ export const ask = mutation({
     if (!to || to === key) throw new Error('Nobody to ask');
     const target = await phoneOf(ctx, to);
     if (!target) throw new Error('Nobody to ask');
-    if (await blocked(ctx, key, to)) return { code: '', why: 'no' as const };
+    const pair = await pairOf(ctx, key, to);
+    if (pair?.state === 'blocked') return { code: '', why: 'no' as const };
     const mine = (await ctx.db.query('asks').withIndex('by_from', (q) => q.eq('from', key)).order('desc').take(PER_DAY)).filter((a) => Date.now() - a.at < DAY);
     const before = mine.find((a) => a.to === to && a.answer !== 'gone');
     if (before?.answer === 'no') return { code: '', why: 'no' as const }; // one no is enough for today
@@ -34,7 +36,7 @@ export const ask = mutation({
     if (mine.length >= PER_DAY) return { code: '', why: 'many' as const };
     const code = await makeRoom(ctx, minutes);
     if (postId) await ctx.db.patch(postId, { answered: true });
-    await ctx.db.insert('asks', { from: key, to, code, stranger: !!postId, at: Date.now(), answer: 'open' });
+    await ctx.db.insert('asks', { from: key, to, code, stranger: pair?.state !== 'yes', at: Date.now(), answer: 'open' });
     return { code };
   },
 });
@@ -55,14 +57,18 @@ export const inbox = query({
     const now = Date.now();
     const who = async (k: string) => {
       const p = await phoneOf(ctx, k);
-      return { phone: p?._id as string, name: p?.name ?? 'Someone', seen: p?.seen ?? 0, last: p?.last ?? null };
+      const pair = await pairOf(ctx, key, k);
+      // the last workout is only for friends they share with
+      return { phone: p?._id as string, name: p?.name ?? 'Someone', handle: p?.handle ?? '', seen: p?.seen ?? 0, last: shows(pair, k) ? (p?.last ?? null) : null, blocked: pair?.state === 'blocked' };
     };
     const asks = [];
     for (const [index, side] of [['by_to', 'to'], ['by_from', 'from']] as const) {
       const rows = await ctx.db.query('asks').withIndex(index as 'by_to', (q) => q.eq(side as 'to', key)).order('desc').take(20);
       for (const a of rows) {
-        if (now - a.at > DAY || a.answer === 'gone' || (side === 'to' && (await blocked(ctx, a.from, a.to)))) continue;
-        asks.push({ id: a._id as string, mine: side === 'from', code: a.code, stranger: a.stranger, at: a.at, answer: a.answer, ...(await who(side === 'to' ? a.from : a.to)) });
+        if (now - a.at > DAY || a.answer === 'gone') continue;
+        const { blocked, ...them } = await who(side === 'to' ? a.from : a.to);
+        if (side === 'to' && blocked) continue;
+        asks.push({ id: a._id as string, mine: side === 'from', code: a.code, stranger: a.stranger, at: a.at, answer: a.answer, ...them });
       }
     }
     const groups = [];

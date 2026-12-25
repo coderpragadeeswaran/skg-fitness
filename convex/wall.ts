@@ -3,7 +3,7 @@
    The order in each ten: (first time only) people you moved with and your groups, then a few that nobody answered yet, then the newest. */
 import { mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
 import { v } from 'convex/values';
-import { blockedBy } from './friends';
+import { blockedBy } from './pairs';
 import type { Model, Read, Write } from './schema';
 import { cleanName, cleanText } from './words';
 

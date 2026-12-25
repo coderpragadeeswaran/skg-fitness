@@ -34,14 +34,33 @@ export interface RoomView {
   gone: string[]; // names of people who left
   runs: { name: string; at: number }[]; // did this workout earlier: you can still go beside them
 }
+/** Somebody you found by username or in the list of who is here. */
+export interface Found {
+  phone: string;
+  name: string;
+  handle: string;
+  seen: number;
+}
+/** Where somebody is in a workout. Only friends they share with get it. */
+export interface LiveNow {
+  activity: Activity;
+  minutes: number;
+  t: number; // seconds into the workout
+  still: boolean; // the clock stands
+  paused: boolean; // they take a break
+  done: boolean;
+  move: string; // the name of the move, as in src/workout/moves.ts
+}
+export type Live = LiveNow & { at: number; until: number }; // at = when it was said, until = over by then
 export interface Ask {
   id: string;
   mine: boolean; // you asked, or they
   phone: string;
   name: string;
+  handle: string;
   here: boolean; // they have the app open now
   code: string; // the room
-  stranger: boolean;
+  stranger: boolean; // not friends
   at: number;
   answer: 'open' | 'yes' | 'later' | 'no';
   last: { at: number; minutes: number; activity: Activity } | null;
@@ -76,12 +95,14 @@ export interface GroupView {
 export interface Friend {
   phone: string;
   name: string;
+  handle: string;
   here: boolean;
   state: 'waiting' | 'asks' | 'yes' | 'blocked'; // waiting = you asked, asks = they asked
   days: number;
   sent: boolean; // you sent something today
   got: boolean; // they did, for the same day
-  moving: { until: number; activity: Activity } | null; // in a workout right now
+  shows: boolean; // you let them watch your workouts
+  live: Live | null; // they let you watch, and they are in a workout right now
   cheer: { at: number; line: number } | null; // the last one they sent you
   sleeps: boolean; // a day was missed. It goes on when both send again
   send: { id: string; at: number; scene: string; own: boolean; did: string; minutes: number; seen: boolean } | null; // what they sent, for 24 hours
