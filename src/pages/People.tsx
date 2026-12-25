@@ -185,7 +185,7 @@ export function People() {
   const mine = groups.filter((g) => g.joined);
   const title = useLine(() => App.say('people.title').replace(', ', ',\n'));
   return (
-    <>
+    <div className="folk">
       <Hero scene="liked35" words={title} high={0.52} line={0.4} />
       <header className="head">
         <h1 className="sr">{title}</h1>
@@ -248,6 +248,6 @@ export function People() {
         </p>
       </section>
       <div className="end" />
-    </>
+    </div>
   );
 }

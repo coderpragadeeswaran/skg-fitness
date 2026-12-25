@@ -5,7 +5,7 @@ import { today, useStore } from '../app/store';
 import { addDays, dayName, dayOf } from '../app/week';
 import { together, type Activity, type GroupView, type Plan } from '../together';
 import type { Minutes } from '../workout/plan';
-import { Length } from '../ui/Strips';
+import { Length } from '../ui/Minutes';
 import { Big, Link, MainButton, NameField, Toggle } from '../ui/parts';
 import { linkTo, send } from './Room';
 

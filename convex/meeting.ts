@@ -28,6 +28,9 @@ export interface Meeting {
   asked: boolean; // groups: the admin asked "Can we start?"
   countTo: number | null; // end of the five seconds
 }
+export const LEAST = 3; // minutes of the shortest workout
+export const MOST = 30; // and of the longest
+export const rightLength = (minutes: number) => Number.isInteger(minutes) && minutes >= LEAST && minutes <= MOST;
 export const GRACE = 5000; // ms for those who did not say yes yet
 export const STOP = 10_000; // ms of "breathe with me"
 type Dice = () => number;

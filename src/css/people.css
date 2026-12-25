@@ -4,7 +4,7 @@
 
 /* the photo at the top of the page */
 [data-scene='people'] .hero { -webkit-mask-image: linear-gradient(#000 68%, transparent 92%); mask-image: linear-gradient(#000 68%, transparent 92%); }
-.hero ~ .head { position: relative; padding-top: max(290px, 46vh); pointer-events: none; }
+.hero ~ .head { position: relative; padding-top: max(290px, 46vh, var(--words, 0px) + 16px); pointer-events: none; }
 .hero ~ .head > * { pointer-events: auto; }
 
 /* bands: printed in dots, their sky now */

@@ -9,7 +9,8 @@ import { useStore } from '../app/store';
 import { together, type Ask, type Pick, type RoomView } from '../together';
 import { isPractice, practiceCode, usePractice } from '../together/practice';
 import { meIn, othersIn, stepOf } from '../together/step';
-import { Length, Strips } from '../ui/Strips';
+import { Length } from '../ui/Minutes';
+import { Strips } from '../ui/Strips';
 import { Big, Link, MainButton, NameField } from '../ui/parts';
 import { nice, unlockSound } from '../workout/sound';
 
@@ -138,7 +139,7 @@ export function Room({ arg }: { arg: string }) {
     );
 
   const step = room ? stepOf(room, together.now()) : 'alone';
-  const set = room && (!room.lead || leads) && step !== 'running' ? (m: 3 | 6 | 10) => void together.minutes(code, m) : undefined;
+  const set = room && (!room.lead || leads) && step !== 'running' ? (m: number) => void together.minutes(code, m) : undefined;
   return (
     <div className={'one room meet step-' + step}>
       <div className="row">

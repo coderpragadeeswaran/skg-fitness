@@ -2,7 +2,6 @@
    you see who stands on which one, and when all agree, one strip takes the whole place. */
 import { ACTIVITY, ORDER } from '../app/activity';
 import type { Activity, Pick } from '../together';
-import type { Minutes } from '../workout/plan';
 
 export interface OnStrip {
   name: string;
@@ -31,21 +30,6 @@ export function Strips({ on, chosen, mine, count, onPick }: { on: OnStrip[]; cou
           </button>
         );
       })}
-    </div>
-  );
-}
-
-const TIMES: Minutes[] = [10, 6, 3];
-/** 10, 6 or 3 minutes, small. */
-export function Length({ now, onPick }: { now: Minutes; onPick?: (m: Minutes) => void }) {
-  return (
-    <div className="length" role="radiogroup" aria-label="How long">
-      {TIMES.map((m) => (
-        <button key={m} type="button" role="radio" aria-checked={m === now} aria-label={`${m} minutes`} disabled={!onPick && m !== now} onClick={() => onPick?.(m)}>
-          {m}
-        </button>
-      ))}
-      <span>min</span>
     </div>
   );
 }

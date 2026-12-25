@@ -3,7 +3,8 @@ import { ACTIVITY } from '../app/activity';
 import { alone, useCompanion } from '../app/companion';
 import { go } from '../app/nav';
 import { useStore } from '../app/store';
-import { Length, Strips } from '../ui/Strips';
+import { Length } from '../ui/Minutes';
+import { Strips } from '../ui/Strips';
 import { Big, Link, MainButton } from '../ui/parts';
 
 /** Beside a workout that a friend really did earlier. They are not here now, and the page says so. Only you pick, only you start. */

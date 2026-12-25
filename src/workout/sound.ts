@@ -152,7 +152,7 @@ export function playAlong(s: Session, muted: boolean) {
       if (n! <= 3) say(n ? String(n) : 'And go on.');
     }),
     s.on('shift', () => {
-      if (s.activity === 'walk') return say(s.softest ? 'Okay, just walking.' : 'Two minutes walk, one minute slow jog. Start slow.');
+      if (s.activity === 'walk') return say(s.softest ? 'Okay, just walking.' : 'An easy walk and a slow jog take turns. Start slow.');
       if (!s.resting) say(`${s.move.name}.${way ? ' ' + s.move.help : ''}`);
     }),
     s.on('frame', () => {

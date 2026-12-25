@@ -3,9 +3,9 @@
 
 /* the bar */
 [data-device='laptop'] .bar { padding: 0 var(--side); }
-[data-device='laptop'][data-theme]:not([data-theme='skg']) .bar .pill { max-width: none; justify-content: flex-start; gap: 22px; margin-left: -7px; }
+[data-device='laptop'][data-theme]:not([data-theme='skg']) .bar .pill { max-width: none; justify-content: flex-start; gap: 14px; margin-left: -20px; }
 [data-device='laptop'][data-theme]:not([data-theme='skg']) .bar .to { font-size: 19px; }
-[data-device='laptop'][data-theme]:not([data-theme='skg']) .bar .to.here .w { font-size: calc(var(--k) * 50px); }
+[data-device='laptop'][data-theme]:not([data-theme='skg']) .bar .to.here .w { font-size: calc(var(--k) * 38px); }
 [data-device='laptop'] .bar .to:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 [data-device='laptop'] .bar .to.here:hover { text-decoration: none; }
 [data-device='laptop'][data-theme='skg'] .bar { justify-content: center; }
@@ -20,14 +20,12 @@
 
 /* today: the photo fills the window, the three things you can choose stand in one line below the words */
 [data-device='laptop'] .hero { -webkit-mask-image: linear-gradient(#000 44%, rgb(0 0 0 / 0.25) 64%, transparent 82%); mask-image: linear-gradient(#000 44%, rgb(0 0 0 / 0.25) 64%, transparent 82%); }
-[data-device='laptop'] .today .under { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 28px; padding-top: max(330px, calc(100vh - var(--bar-h) - 250px)); }
+[data-device='laptop'] .today .under { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 28px; padding-top: max(var(--words, 0px) + 14px, 100vh - var(--bar-h) - var(--free, 250px)); }
 [data-device='laptop'] .today .under > * { grid-column: 1 / -1; }
 [data-device='laptop'] .today .hello { font-size: 24px; grid-column: 1 / 9; }
-[data-device='laptop'] .today .time { grid-column: 1 / 6; height: 132px; margin-left: -26px; }
-[data-device='laptop'] .today .time button { height: 132px; }
-[data-device='laptop'] .today .time button .d { font-size: calc(var(--k) * 50px); }
-[data-device='laptop'] .today .time button[aria-checked='true'] .d { font-size: calc(var(--k) * 124px); }
-[data-device='laptop'] .today .time .unit { margin-left: 8px; text-align: left; }
+[data-device='laptop'] .today .time { grid-column: 1 / 6; height: 132px; margin-left: -14px; }
+[data-device='laptop'] .today .time .dial { height: 132px; font-size: calc(var(--k) * 124px); }
+[data-device='laptop'] .today .time .unit { margin-left: 18px; }
 [data-device='laptop'] .today .with { grid-column: 6 / 10; align-self: start; margin: 6px 0 0; }
 [data-device='laptop'] .today .main-btn { grid-column: 10 / -1; align-self: end; margin-bottom: 14px; }
 [data-device='laptop'] .today .main-btn + .row { grid-column: 10 / -1; }
@@ -47,7 +45,7 @@
 [data-device='laptop'] .days .d { font-size: calc(var(--k) * 44px); }
 
 /* people: the words left, the invitation right, then everybody large */
-[data-device='laptop'] [data-scene='people'] .head { padding: calc(100vh - var(--bar-h) - 270px) var(--side) 0; }
+[data-device='laptop'] [data-scene='people'] .head { padding: max(100vh - var(--bar-h) - 270px, var(--words, 0px) + 18px) var(--side) 0; }
 /* the photo is gone only where the text stands, at the bottom left */
 [data-device='laptop'] [data-scene='people'] .hero {
   --fade: linear-gradient(#000 74%, transparent), radial-gradient(48% 50% at 8% 100%, transparent 66%, #000);

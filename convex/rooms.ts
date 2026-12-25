@@ -22,7 +22,7 @@ const present = (all: Person[]) => all.filter((p) => p.here && Date.now() - p.se
 const running = (r: Room) => r.startsAt !== null && Date.now() < r.startsAt + r.minutes * 60_000 + (r.pauses?.length ?? 0) * rules.STOP;
 
 export async function makeRoom(ctx: Write, minutes: number, lead: string | null = null, first: rules.Activity | null = null) {
-  if (![3, 6, 10].includes(minutes)) throw new Error('No workout with this length');
+  if (!rules.rightLength(minutes)) throw new Error('No workout with this length');
   let code = '';
   do code = newCode();
   while (await roomOf(ctx, code));
@@ -119,7 +119,7 @@ export const minutes = mutation({
   args: { ...asked, minutes: v.number() },
   handler: (ctx: Write, { code, key, minutes }) =>
     meet(ctx, code, key, (room, all) => {
-      if (![3, 6, 10].includes(minutes) || minutes === room.minutes || (room.lead && room.lead !== key)) return;
+      if (!rules.rightLength(minutes) || minutes === room.minutes || (room.lead && room.lead !== key)) return;
       room.minutes = minutes;
       rules.again(room, all);
     }),

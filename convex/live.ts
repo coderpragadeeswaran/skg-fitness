@@ -3,6 +3,7 @@
    What goes out is small: which move, how far you are, paused or done. No picture, no camera, no place. */
 import { mutationGeneric as mutation } from 'convex/server';
 import { v } from 'convex/values';
+import { rightLength } from './meeting';
 import { hush, other, pairOf, pairsOf, shows, sideOf } from './pairs';
 import { phoneOf } from './phones';
 import { activity, type Write } from './schema';
@@ -40,7 +41,7 @@ export const say = mutation({
   handler: async (ctx: Write, { key, now }) => {
     const me = await phoneOf(ctx, key);
     if (!me || (now && !(await pairsOf(ctx, key)).some((p) => shows(p, key)))) return;
-    if (!now || ![3, 6, 10].includes(now.minutes)) return ctx.db.patch(me._id, { live: undefined });
+    if (!now || !rightLength(now.minutes)) return ctx.db.patch(me._id, { live: undefined });
     const at = Date.now();
     const left = Math.max(0, now.minutes * 60 - Math.max(0, now.t)) + 20;
     const until = at + (now.done ? 60 : now.still ? left + 600 : left) * 1000; // a phone that goes dark is not live for ever

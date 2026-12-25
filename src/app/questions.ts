@@ -180,9 +180,10 @@ export function apply(id: keyof About, a: About): Settings {
   }
 }
 
-/** One line on Today: what the answers did. */
-export function summary(a: About): string {
+/** One line on Today: what the answers did. Only as long as it is still true: somebody who picks something else does not need it. */
+export function summary(a: About, now: { activity: Activity; minutes: Minutes }): string {
   if (!a.level || !a.most || !a.time) return '';
+  if (apply('most', a).activity !== now.activity || apply('time', a).minutes !== now.minutes) return '';
   const what = { walk: 'a walk', run: 'walk and jog', ride: 'a ride', home: 'exercise' }[a.most];
   const how = { new: 'an easy start', mid: 'middle moves', pro: 'strong moves' }[a.level];
   return `Set for you: ${what}, ${a.time} min, ${how}.`;

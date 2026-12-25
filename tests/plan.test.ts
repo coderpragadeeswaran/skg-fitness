@@ -3,7 +3,8 @@ import { apply, more, must, type About, type Level } from '../src/app/questions'
 import { afterWorkout, addDays, firstPlan, flow, later, timeForWords } from '../src/app/week';
 import { FAMILIES, NO_LIMITS, versionsFor, type Family } from '../src/workout/moves';
 import { Session } from '../src/workout/session';
-import { lengthOf, momentAt, type Minutes } from '../src/workout/plan';
+import { lengthOf, momentAt, partsFor } from '../src/workout/plan';
+import { LEAST, MOST, rightLength } from '../convex/meeting';
 
 const today = '2026-12-24';
 
@@ -34,11 +35,30 @@ test('the words of a great never cover Go on a first visit, only from the day af
   expect(timeForWords(['2026-12-10'], '2026-12-10', today)).toBe(true); // after days away
 });
 
-test('10, 6 and 3 minutes really take that long', () => {
-  for (const m of [10, 6, 3] as Minutes[]) expect(Math.abs(lengthOf(m) - m * 60)).toBeLessThanOrEqual(10);
+const ALL = Array.from({ length: MOST - LEAST + 1 }, (_, i) => LEAST + i);
+test('every length from 3 to 30 minutes really takes that long, and a walk, a ride and an exercise end on the same second', () => {
+  for (const m of ALL) {
+    expect(lengthOf(m)).toBe(m * 60 - 10);
+    expect([lengthOf(m, 'walk'), lengthOf(m, 'ride')]).toEqual([lengthOf(m), lengthOf(m)]);
+  }
 });
-test('a walk, a ride and an exercise of the same length end on the same second', () => {
-  for (const m of [10, 6, 3] as Minutes[]) expect([lengthOf(m, 'walk'), lengthOf(m, 'ride')]).toEqual([lengthOf(m), lengthOf(m)]);
+test('never the same muscles twice in a row, easy and quicker parts take turns, and the end is calm', () => {
+  for (const m of ALL)
+    for (const activity of ['home', 'walk', 'ride'] as const) {
+      const parts = partsFor(m, activity);
+      parts.slice(1).forEach((p, i) => expect(p.family).not.toBe(parts[i].family));
+      expect(parts.every((p) => p.long >= 40 && p.long <= 180)).toBe(true);
+      expect(['reach', 'stroll', 'roll']).toContain(parts[parts.length - 1].family);
+    }
+});
+test('the three quick picks are what they were', () => {
+  expect(partsFor(6).map((p) => p.family)).toEqual(['reach', 'legs', 'push', 'step', 'core', 'reach']);
+  expect(partsFor(3).map((p) => p.family)).toEqual(['legs', 'push', 'reach']);
+  expect(partsFor(10, 'walk').map((p) => p.long)).toEqual([120, 60, 120, 60, 120, 60, 40]);
+  expect(partsFor(10, 'ride').map((p) => p.long)).toEqual([80, 90, 80, 90, 80, 90, 70]);
+});
+test('only whole minutes from 3 to 30', () => {
+  expect([2, 3, 7.5, 17, 30, 31, NaN].map(rightLength)).toEqual([false, true, false, true, true, false, false]);
 });
 test('two phones with the same start are in the same move at every second', () => {
   for (let t = 0; t < lengthOf(6); t++) expect(momentAt(6, t)).toEqual(momentAt(6, t));

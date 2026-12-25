@@ -2,6 +2,7 @@
    Only the admin writes, everybody else answers with a button. So a group never becomes a chat with strangers. */
 import { mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
 import { v } from 'convex/values';
+import { rightLength } from './meeting';
 import { blocked } from './pairs';
 import { here } from './phones';
 import { makeRoom, MOST } from './rooms';
@@ -98,7 +99,7 @@ export const plan = mutation({
   args: { ...mine, at: v.number(), text: v.string(), activity, minutes: v.number() },
   handler: async (ctx: Write, { key, code, at, text, activity, minutes }) => {
     const g = await asAdmin(ctx, code, key);
-    if (!g || ![3, 6, 10].includes(minutes)) return;
+    if (!g || !rightLength(minutes)) return;
     await ctx.db.patch(g._id, { plan: { at, text: cleanText(text), activity, minutes, said: Date.now() } });
     for (const m of await membersOf(ctx, g)) await ctx.db.patch(m._id, { coming: m.key === key ? true : null });
   },

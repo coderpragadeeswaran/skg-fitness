@@ -9,6 +9,7 @@ import { useNav, type PageName, type Place } from './app/nav';
 import { useStore } from './app/store';
 import { unlockSound } from './workout/sound';
 import { Bar } from './ui/Bar';
+import { More } from './ui/More';
 import { Over, showLoad } from './ui/Over';
 import { Landing } from './pages/Landing';
 import { Today } from './pages/Today';
@@ -70,6 +71,7 @@ export function App() {
   return (
     <div id="app">
       {ready && <Pages />}
+      {ready && <More />}
       <Bar />
       {ready && <Notices />}
       <Over />

@@ -2,7 +2,7 @@
 
 Do the same workout as a friend. Each your own way. Finish together.
 
-Even is for people who are just starting. You exercise at home, walk or ride a bike, for 3, 6 or 10 minutes, with no equipment. A friend, anywhere in the world, starts and ends on the same second, in the version that fits them. Nobody is faster, and there is no score. If no friend is free, you go alone, or beside a workout they really did earlier.
+Even is for people who are just starting. You exercise at home, walk or ride a bike, for 3 to 30 minutes, with no equipment. A friend, anywhere in the world, starts and ends on the same second, in the version that fits them. Nobody is faster, and there is no score. If no friend is free, you go alone, or beside a workout they really did earlier.
 
 No sign up, no install. On a laptop it shows as a phone. The whole window is a choice: **You**, **Settings**, **On a laptop**, or open the link with `?wide` at the end.
 

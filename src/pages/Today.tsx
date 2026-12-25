@@ -16,17 +16,20 @@ import { showGreat } from '../ui/Over';
 import { PersonView } from '../ui/Crew';
 import { LiveLine } from '../ui/Live';
 import { Big, Link, MainButton, Toggle, useLine } from '../ui/parts';
-import type { Minutes } from '../workout/plan';
+import { BigMinutes } from '../ui/Minutes';
 
-const TIMES: Minutes[] = [10, 6, 3];
-const HELLO = ['{me},\nyou in?', '{min} min,\n{me}?', 'Hey\n{me}', 'Shoes on,\n{me}?'];
-const HELLO_PLAIN = ['You\nin?', '{min} min?', 'Hey,\nyou', 'Shoes\non?'];
+const HELLO = ['{me},\nyou in?', 'Got a min,\n{me}?', 'Hey\n{me}', 'Shoes on,\n{me}?'];
+const HELLO_PLAIN = ['You\nin?', 'Got a\nminute?', 'Hey,\nyou', 'Shoes\non?'];
+/** Px above the bar for the line, the minutes, what, with whom, Go and the practice friend: all of it is seen without scrolling. */
+const FREE = { phone: 420, laptop: 318 };
+const TIP = 32; // on a phone the tip for a walk or a ride takes one line more
 const FACT_AFTER = 15; // minutes in one week
 
 /** The home of the app. Everything has a good answer already, so one tap on Go is enough. */
 export function Today() {
   const [scene] = useState(sceneNow);
-  const { log, greatDay, visits, moved, about } = useStore();
+  const { log, greatDay, visits, moved, about, activity, minutes } = useStore();
+  const fromAnswers = log.length ? '' : summary(about, { activity, minutes });
   const done = doneToday(log);
   const away = daysAway(log) > 3;
 
@@ -40,13 +43,16 @@ export function Today() {
     const me = App.me && App.me.length < 11;
     if (done) return me ? `Done,\n${App.me}` : 'That\nwas it';
     const list = me ? HELLO : HELLO_PLAIN;
-    return list[visits % list.length].replace('{me}', App.me).replace('{min}', String(useStore.getState().minutes));
+    return list[visits % list.length].replace('{me}', App.me);
   }, [done]);
-  const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : (!log.length && summary(about)) || 'Your way, alone or with a friend.'), [done]);
+  const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : fromAnswers || 'Your way, alone or with a friend.'), [done, fromAnswers]);
+
+  const phone = App.device !== 'laptop';
+  const free = done ? undefined : phone ? FREE.phone + (ACTIVITY[activity].short ? TIP : 0) : FREE.laptop;
 
   return (
-    <div className="today">
-      <Hero scene={scene} words={words} />
+    <div className="today" style={free ? ({ '--free': free + 'px' } as React.CSSProperties) : undefined}>
+      <Hero scene={scene} words={words} free={free} />
       <div className="pad under">
         <p className="hello">{hello}</p>
         {done ? <After /> : <Start />}
@@ -65,34 +71,25 @@ function Start() {
   const mates = useMates();
   return (
     <>
-      <div className="time" role="radiogroup" aria-label="How long">
-        {TIMES.map((m) => (
-          <button key={m} type="button" role="radio" aria-checked={m === minutes} aria-label={`${m} minutes`} onClick={() => set({ minutes: m })}>
-            <span className="d" data-carry={m === minutes ? 'time' : undefined} dangerouslySetInnerHTML={{ __html: App.digits(m) }} />
-          </button>
-        ))}
-        <span className="unit fine">
-          minutes,
-          <br />
-          you pick
-        </span>
+      <div className="choose">
+        <BigMinutes now={minutes} onPick={(m) => set({ minutes: m })} />
+        <div className="what" role="radiogroup" aria-label="What">
+          {ORDER.map((a) => (
+            <button key={a} type="button" role="radio" aria-checked={a === activity} onClick={() => set({ activity: a })}>
+              {ACTIVITY[a].name}
+            </button>
+          ))}
+        </div>
+        {ACTIVITY[activity].short && <p className="fine tip">{ACTIVITY[activity].short}</p>}
+        <Now />
+        <Who mates={mates} mate={mate} onPick={setMate} />
+        <MainButton key={mate?.id ?? 'me'} text={mate ? `Go with ${mate.name}` : 'Go'} carry onPress={(from) => (mate ? void moveWith({ phone: mate.id }, mate.name) : startAlone(from))} />
+        {!mates.length && <TryIt />}
       </div>
-      <div className="what" role="radiogroup" aria-label="What">
-        {ORDER.map((a) => (
-          <button key={a} type="button" role="radio" aria-checked={a === activity} onClick={() => set({ activity: a })}>
-            {ACTIVITY[a].name}
-          </button>
-        ))}
-      </div>
-      {ACTIVITY[activity].short && <p className="fine tip">{ACTIVITY[activity].short}</p>}
-      <Now />
-      <Who mates={mates} mate={mate} onPick={setMate} />
-      <MainButton key={mate?.id ?? 'me'} text={mate ? `Go with ${mate.name}` : 'Go'} carry onPress={(from) => (mate ? void moveWith({ phone: mate.id }, mate.name) : startAlone(from))} />
       <div className="row" style={{ marginTop: 6 }}>
         <Link onPress={() => go('onemove')}>Just one move</Link>
         {pals.length > 0 && <Link onPress={() => useSheet.setState({ share: true })}>{live ? `Live for ${live}` : 'Share live'}</Link>}
       </div>
-      {!mates.length && <TryIt />}
       {activity === 'home' && <section className="part card">
         <Big as="h2" text="My room" width={190} height={34} />
         <p className="fine" style={{ margin: '4px 0 2px' }}>
