@@ -49,6 +49,11 @@ const S={
  live:async()=>{await S.share1();q.set('o','&move=numeral');F[0].contentWindow.location.hash='#/today';await nap(1500);await open(1,'#/people',{log:q.log,friends:[]});F[1].contentDocument.querySelector('.pals').scrollIntoView();await open(2,'#/people',{log:q.log,friends:[]});F[2].contentDocument.querySelector('.pals').scrollIntoView();await tap(0,'One more',+q.get('t')||14500)},
  live2:async()=>{await S.live();await tap(1,'Watch live',2500)},
  live3:async()=>{await S.live2();await tap(1,'Cheer',900)},
+ places:async()=>{ // ?pl=a,b,.. every photo: the workout while it counts in, or with &watch=1 the live view
+  await S.share1();const me={log:q.log,friends:q.fr,activity:q.get('w')||'home',minutes:10},o=x=>q.set('o','&move=numeral&scene='+x);F[0].remove();
+  const L=q.get('pl').split(',');if(!q.get('watch')){sessionStorage['even-key']='key-Sam';store('Sam',me);await Promise.all(L.map(x=>{o(x);return open(0,'#/workout',me)}));return}
+  o(L[0]);await open(0,'#/workout',me);await nap(1500);F[0].style.width=F[0].style.height='1px';
+  for(const x of L){o(x);await open(1,'#/live/phones-Sam',{log:q.log,friends:[]})}},
  livep:async()=>{await S.live2();await tap(0,'Pause',1500)},
  lsheet:async()=>{await S.live2();await tap(0,'Live for',700)},
  lsure:async()=>{await S.lsheet();[...F[0].contentDocument.querySelectorAll('.notice .tog')].find(b=>b.getAttribute('aria-pressed')=='true').click();await nap(500)},
