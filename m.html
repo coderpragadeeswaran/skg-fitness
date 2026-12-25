@@ -14,6 +14,11 @@ async function tapStrip(i,n){const b=strips(i)[n];say('strip',b?b.textContent:'!
 async function tapT(i,t){const b=strips(i).find(b=>b.textContent.includes(t));say('strip',t,b?'':'!! NONE');b&&b.click()}
 if(q.get('ws')){const [a,b]=q.get('ws').split('x');document.head.insertAdjacentHTML('beforeend',`<style>iframe{width:${a}px!important;height:${b}px!important}</style>`)}
 const S={
+ td:async()=>{ // Today, People, the wall: ?td=new,ride,pals,ask:Name,people@1200,wall  th=themes
+  for(const th of (q.get('th')||'cinema').split(','))for(const x of (q.get('td')||'new,ride,pals,ask:Maya,wall,people@99999').split(',')){q.set('theme',th);localStorage.clear();const me={log:[],friends:[],minutes:10,activity:x=='ride'?'ride':'home'};
+   if(/pals|ask/.test(x)){S.seed();Object.assign(me,{friends:q.fr||[]})}
+   const [pg,y]=x.split('@');await open(0,'#/'+({new:'today',ride:'today',pals:'today'}[x]||(x.startsWith('ask')?'today':pg)),me);if(x.startsWith('ask'))await tap(0,x.split(':')[1],300);
+   if(y){const g=[...F[0].contentDocument.querySelectorAll('.pg')].pop();g.scrollTop=y;await nap(400)}}},
  tr:async()=>{ // practice friends: ?ts=arun@600,arun@4200,arun-p,arun-p-y,meera-p-s,... p=Exercise s=stay c=change to theirs y=yes, wN=wait N s, @ms = only wait
   store('Praga',{minutes:+q.get('m')||3,activity:'home'});const all=[];
   for(const spec of (q.get('ts')||'arun@600,arun@4000,arun,arun-p,arun-p-y,meera-p,meera-p-s,tomas-p-c,tomas-p-s,amara-p-y,amara-p-y-w5').split(',')){const [who,...acts]=spec.split('@')[0].split('-'),ms=spec.split('@')[1];const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&greats=off&theme='+(q.get('theme')||'cinema')+(q.get('o')||'')+'#/room/try-'+who;Z.append(f);const i=F.push(f)-1;N[i]=spec;
