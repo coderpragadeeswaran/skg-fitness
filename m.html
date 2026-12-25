@@ -32,6 +32,20 @@ const S={
  inv:async()=>{await S.group();for(const i of [1,2])F[i].contentWindow.location.hash='#/people';await nap(1000);await tap(0,'Say a time');await tap(0,'Tell the group',1200)},
  people:async()=>{await open(0,'#/people')},ready:async()=>{await open(0,'#/ready/meera')},today:async()=>{await open(0,'#/today')},gnew:async()=>{await open(0,'#/group/new')},wall:async()=>{await open(0,'#/wall')},wsky:async()=>{q.set('o','&wall=onesky');await open(0,'#/wall')},
  posts:async()=>{const db={posts:0};const rows=[];for(let i=0;i<24;i++)rows.push({_id:'notes-'+i,_creationTime:Date.now()-(24-i)*37e5,key:'x'+i,who:['Yuva','Asha','Ravi','Lena','Tom'][i%5],text:['Took the stairs today, all six floors.','Rain, so we danced in the kitchen.','First ride since school. Slow and happy.'][i%3],scene:['liked10','low-sun','liked35','pavement','liked20'][i%5],shown:true,answered:i%2==0,reports:[],cheers:[]});localStorage['even-server']=JSON.stringify({notes:rows});await open(0,'#/wall')},
+ seed:(sam={},pairs={})=>{const now=Date.now(),day=n=>{const d=new Date(now+n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};const phones=N.map(n=>({_id:'phones-'+n,_creationTime:1,key:'key-'+n,name:n,seen:now,last:null}));const streak=(days,last,one=[],two=[])=>({days,last,one,two});
+  const P={Maya:['yes',streak(12,day(-1),[day(-1)],[day(-1)])],Ben:['yes',streak(3,day(-4))],Yuna:['asked',streak(0,'')],...pairs};
+  localStorage['even-server']=JSON.stringify({phones,friends:Object.entries(P).map(([n,[state,s]],i)=>({_id:'friends-'+i,_creationTime:i+1,one:n=='Yuna'?'key-Yuna':'key-Sam',two:n=='Yuna'?'key-Sam':'key-'+n,state,by:'',at:now,streak:s})),...sam});
+  q.log=[{at:now,day:day(0),minutes:10,what:'A walk',levels:{}}];q.fr=[...N.slice(1),'Leo'].map(n=>({id:'phones-'+n,name:n,room:'',at:now-864e5}))},
+ pals:async()=>{S.seed();await open(0,'#/people',{log:q.log,friends:q.fr})},
+ pals2:async()=>{await S.pals();await tap(0,'Later');F[0].contentDocument.querySelectorAll('.pg:not([inert]) section')[1].scrollIntoView();F[0].contentDocument.querySelector('.pg:not([inert])').scrollTop=250;await nap(400)},
+ str:async()=>{S.seed();await open(0,'#/streak',{log:q.log,friends:q.fr})},
+ str0:async()=>{S.seed();await open(0,'#/streak',{log:[],friends:[]})},
+ strno:async()=>{S.seed();await open(0,'#/streak',{log:q.log,friends:[]});localStorage.removeItem('even-server');await nap(200);F[0].contentWindow.location.reload();await nap(2500)},
+ cam:async()=>{await S.str();await tap(0,'Take a picture',1500)},
+ strgo:async()=>{await S.str();await open(1,'#/today',{log:q.log,friends:q.fr});await tap(0,'Send to',1200)},
+ strsee:async()=>{await S.strgo();await tap(1,'See it',900)},
+ strback:async()=>{await S.strsee();await tap(1,'Send Sam one',900);await tap(1,'Send to',900);await tap(0,'Done',900);await tap(0,'Later')},
+ who:async()=>{await S.pals();await tap(0,'Later');[...F[0].contentDocument.querySelectorAll('.pals button.d')][0].click();await nap(500)},
  group:async()=>{await open(0,'#/group/new');await tap(0,'Make the group',1500);const h=hash(0);await open(1,h);await tap(1,'Join the group');await open(2,h);await tap(2,'Join the group');await nap(800)},
  plan:async()=>{await S.group();await tap(0,'Say a time');if(q.get('stop'))return;await tap(0,'Tell the group',1200);await tap(1,'I’m in');await tap(2,'Can’t')},
  call:async()=>{await S.group();for(const i of [1,2])F[i].contentWindow.location.hash='#/today';await nap(1500);await tap(0,'Come now',1500)},
