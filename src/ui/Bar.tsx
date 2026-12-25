@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { App } from '../stage';
 import { startAlone } from '../app/companion';
-import { useSize } from '../app/screen';
+import { onLaptop, showIn, useSize } from '../app/screen';
 import { useStore } from '../app/store';
 import { go, useNav, ALONE, type PageName } from '../app/nav';
 
@@ -84,6 +84,11 @@ export function Bar() {
             ))}
           </div>
         </div>
+        {App.device === 'laptop' && onLaptop() && (
+          <button type="button" className="lnk phone-view" onClick={() => showIn('phone')}>
+            Phone view
+          </button>
+        )}
         {PLACES[here].page !== 'today' && (
           <button type="button" className="go-now" data-main onClick={(e) => startAlone(e.currentTarget)}>
             Go

@@ -124,7 +124,15 @@ export const useStore = create<State>()(
     }),
     {
       name: 'even',
-      version: 1,
+      version: 2,
+      // version 1 had one black and lime look. It is two now, and whoever had it gets our own one
+      migrate: (saved, version) => {
+        const old = saved as Partial<State>;
+        const theme = old.choices?.theme;
+        if (version < 2 && theme === 'skg') old.choices = { ...old.choices!, theme: 'lime' };
+        if (version < 2 && theme === 'cinema') old.choices = { ...old.choices!, theme: START.theme }; // the old start look, nobody had to choose it
+        return old as State;
+      },
       // a new setting that an older visit did not know gets its start value
       merge: (saved, now) => {
         const old = (saved ?? {}) as Partial<State>;

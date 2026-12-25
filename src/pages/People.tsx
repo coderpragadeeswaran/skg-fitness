@@ -192,39 +192,41 @@ export function People() {
         <p style={{ marginBottom: 16 }}>New people come with a link, no sign up, no app store. After that everything happens in here.</p>
         <MainButton text="Invite somebody new" onPress={(from) => go('room', 'new', from)} />
       </header>
-      {waiting.length > 0 && (
+      <div className="all">
+        {waiting.length > 0 && (
+          <section className="part pad card">
+            <Big as="h2" text="They asked you" width={250} height={34} />
+            <ul className="roomies">
+              {waiting.map((a) => (
+                <li key={a.id}>
+                  <span className="d">{a.name}</span>
+                  <span className="fine">
+                    {a.here ? 'here now' : 'not here now'} <Link onPress={() => sayYes(a)}>Meet</Link>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {meetNew && <Find />}
+        <Friends />
+        {!meetNew && <Find />}
         <section className="part pad card">
-          <Big as="h2" text="They asked you" width={250} height={34} />
+          <Big as="h2" text={mine.length ? 'Your groups' : 'A group?'} width={mine.length ? 230 : 180} height={34} />
           <ul className="roomies">
-            {waiting.map((a) => (
-              <li key={a.id}>
-                <span className="d">{a.name}</span>
-                <span className="fine">
-                  {a.here ? 'here now' : 'not here now'} <Link onPress={() => sayYes(a)}>Meet</Link>
-                </span>
+            {mine.map((g) => (
+              <li key={g.code}>
+                <button type="button" className="d" onClick={() => go('group', g.code)}>
+                  {g.name}
+                </button>
+                <span className="fine">{g.call ? 'the room is open' : g.plan ? whenIs(g.plan.at) : g.admin ? 'you lead' : names([g.from]) + ' leads'}</span>
               </li>
             ))}
           </ul>
+          {!mine.length && <p style={{ margin: '4px 0 6px' }}>Friends, neighbours, the team. One says when, the others say “I’m in”, and all start on the same second.</p>}
+          <Link onPress={() => go('group', 'new')}>Make a group</Link>
         </section>
-      )}
-      {meetNew && <Find />}
-      <Friends />
-      {!meetNew && <Find />}
-      <section className="part pad card">
-        <Big as="h2" text={mine.length ? 'Your groups' : 'A group?'} width={mine.length ? 230 : 180} height={34} />
-        <ul className="roomies">
-          {mine.map((g) => (
-            <li key={g.code}>
-              <button type="button" className="d" onClick={() => go('group', g.code)}>
-                {g.name}
-              </button>
-              <span className="fine">{g.call ? 'the room is open' : g.plan ? whenIs(g.plan.at) : g.admin ? 'you lead' : names([g.from]) + ' leads'}</span>
-            </li>
-          ))}
-        </ul>
-        {!mine.length && <p style={{ margin: '4px 0 6px' }}>Friends, neighbours, the team. One says when, the others say “I’m in”, and all start on the same second.</p>}
-        <Link onPress={() => go('group', 'new')}>Make a group</Link>
-      </section>
+      </div>
       {friends.length > 0 && (
         <section className="part">
           <div className="pad">

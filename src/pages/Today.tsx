@@ -22,6 +22,7 @@ const HELLO = ['{me},\nyou in?', 'Got a min,\n{me}?', 'Hey\n{me}', 'Shoes on,\n{
 const HELLO_PLAIN = ['You\nin?', 'Got a\nminute?', 'Hey,\nyou', 'Shoes\non?'];
 /** Px above the bar for the line, the minutes, what, with whom, Go and the practice friend: all of it is seen without scrolling. */
 const FREE = { phone: 420, laptop: 318 };
+const CARD = { phone: 48, laptop: 66 }; // the edges of the one glass card in the black and lime looks
 const TIP = 32; // on a phone the tip for a walk or a ride takes one line more
 const FACT_AFTER = 15; // minutes in one week
 
@@ -29,6 +30,7 @@ const FACT_AFTER = 15; // minutes in one week
 export function Today() {
   const [scene] = useState(sceneNow);
   const { log, greatDay, visits, moved, about, activity, minutes } = useStore();
+  const lime = !!App.themes[useStore((s) => s.choices.theme)].lime;
   const fromAnswers = log.length ? '' : summary(about, { activity, minutes });
   const done = doneToday(log);
   const away = daysAway(log) > 3;
@@ -48,7 +50,8 @@ export function Today() {
   const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : fromAnswers || 'Your way, alone or with a friend.'), [done, fromAnswers]);
 
   const phone = App.device !== 'laptop';
-  const free = done ? undefined : phone ? FREE.phone + (ACTIVITY[activity].short ? TIP : 0) : FREE.laptop;
+  const frame = lime ? CARD[phone ? 'phone' : 'laptop'] : 0;
+  const free = done ? undefined : phone ? FREE.phone + (ACTIVITY[activity].short ? TIP : 0) + frame : FREE.laptop + frame;
 
   return (
     <div className="today" style={free ? ({ '--free': free + 'px' } as React.CSSProperties) : undefined}>

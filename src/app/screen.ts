@@ -2,6 +2,7 @@
    or it fills the window: a choice in Settings, or ?wide in the address. The wide sizes are in src/css/wide.css. */
 import { create } from 'zustand';
 import { App } from '../stage/app';
+import { hasMouse } from './cursor';
 import { useStore } from './store';
 
 const WIDE_FROM = 900; // px
@@ -11,12 +12,20 @@ export const isWide = () => !inPhone && window.innerWidth >= WIDE_FROM && useSto
 /** The choice only makes sense where there is room for it. Inside the drawn phone the window around it counts. */
 export const canBeWide = () => (window.top ?? window).innerWidth >= WIDE_FROM;
 
+/** Phones and tablets never see the buttons that switch the view. */
+export const onLaptop = () => canBeWide() && hasMouse();
+/** The two buttons: "Full laptop view" beside the drawn phone, "Phone view" in the bar. */
+export function showIn(screen: 'phone' | 'wide') {
+  void useStore.persist.rehydrate(); // the page around the phone does not know yet what was saved inside it
+  useStore.getState().choose('screen', screen);
+  reopen();
+}
 /** Opens the same page again in the other view. */
 export function reopen() {
   const top = window.top ?? window;
   const url = new URL(top.location.href);
   url.searchParams.delete('wide');
-  url.hash = location.hash;
+  url.hash = (document.querySelector('iframe')?.contentWindow ?? window).location.hash;
   top.history.replaceState(null, '', url);
   top.location.reload();
 }

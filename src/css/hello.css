@@ -79,7 +79,6 @@
 .hud .tools > button:not(.seen-by) { flex: none; }
 .hud .seen-by.on { text-decoration: none; }
 .seen-by i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ff5d4d; animation: live-dot 1.6s ease-in-out infinite; }
-[data-theme='skg'] .seen-by i { background: var(--pop); }
 @keyframes live-dot { 50% { opacity: 0.35; } }
 .notice .togs.who { max-height: 34vh; overflow: auto; margin-bottom: 12px; }
 .watching .tools { align-items: center; }

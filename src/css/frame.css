@@ -30,3 +30,22 @@
   height: 100%;
   border: 0;
 }
+/* beside the phone, on the empty table */
+.other-view {
+  position: fixed;
+  left: calc(50% + 235px);
+  bottom: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #b7ff00;
+  color: #101800;
+  font: 700 15px 'F-Manrope', sans-serif;
+  cursor: pointer;
+}
+.other-view:hover { background: #cbff4d; }
+.other-view:focus-visible { outline: 3px solid #f4f7f2; outline-offset: 3px; }

@@ -7,6 +7,7 @@ import { useStore } from '../app/store';
 const WIDER = 1.5; // big letters on a wide window
 /** Big letters, as large as the width allows. A line break in the text is a new line. */
 export function Big({ text, width, height, as: Tag = 'h1' }: { text: string; width?: number; height: number; as?: 'h1' | 'h2' | 'p' }) {
+  const [, first, last] = /^([\s\S]*\s)(\S+)$/.exec(text) ?? ['', text, '']; // the last word is lime in the black and lime looks
   const el = useRef<HTMLHeadingElement>(null);
   const theme = useStore((s) => s.choices.theme);
   const size = useSize((s) => s.size);
@@ -21,7 +22,8 @@ export function Big({ text, width, height, as: Tag = 'h1' }: { text: string; wid
   }, [text, width, height, theme, size]);
   return (
     <Tag ref={el} className="d big" style={{ whiteSpace: 'pre' }}>
-      {text}
+      {first}
+      <em>{last}</em>
     </Tag>
   );
 }

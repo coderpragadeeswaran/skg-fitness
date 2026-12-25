@@ -42,6 +42,7 @@ App.kit = (() => {
     node.innerHTML = b.rows.map((r) => `<span style="display:block">${ctx.esc(r)}</span>`).join(' ');
     node.style.fontSize = b.size.toFixed(1) + 'px';
     node.style.lineHeight = lead;
+    node.style.paddingBottom = App.T.big ? '.25em' : ''; // the font of the guide has longer tails, the paint must reach them
     return Object.assign(b, { lead, width: Math.max(...b.wide), height: b.rows.length * lead * b.size });
   };
   kit.aim = (photo, W, H, spec) => {

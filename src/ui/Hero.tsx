@@ -58,6 +58,7 @@ export function Hero({ scene, words, high: part = HEIGHT, line, top, crop, wide:
     const y = top ? top / high : place.y;
     const most = free ? Math.max(0.2, left / high - y) : 1;
     const pic = ctx.kit.picture(ctx, host, s, words, { W: ctx.W, H: high, device: App.device, zoom: 1, ...crop, box: { ...place, y, h: Math.min(most, line ?? place.h) } });
+    host.classList.toggle('light', pic.tone !== 'dark'); // light words may have a line in lime
     const tell = () => host.parentElement!.style.setProperty('--words', Math.ceil(inkEnd(pic.big)) + 'px');
     tell();
     const off = App.listen('fonts', tell);

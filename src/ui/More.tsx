@@ -15,8 +15,8 @@ const ARROWS: Record<string, { path: string; line?: number }> = {
   stencil: { path: 'M3 3h11l4.500 6.500V22zM37 3H26l-4.500 6.500V22z' },
   truck: { path: 'M20 24c-3-4-9-5-12-9C5 12 4 7 4 2c4 3 8 3 10 0 1 3 3 5 6 5s5-2 6-5c2 3 6 3 10 0 0 5-1 10-4 13-3 4-9 5-12 9z' },
   night: { path: 'M6 3l14 8 14-8M11 13l9 6 9-6', line: 2.4 },
+  lime: { path: 'M6 6 20 17 34 6', line: 2.2 },
   skg: { path: 'M11 8l9 9 9-9', line: 2.4 },
-  lime: { path: 'M7 6 20 18 33 6', line: 2 },
 };
 const FILLED: PageName[] = ['landing', 'hello', 'workout', 'live', 'done']; // one screen each, nothing below
 const LEFT = 40; // px that do not count: the empty end of a page

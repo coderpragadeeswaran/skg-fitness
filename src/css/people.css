@@ -1,6 +1,5 @@
 /* How people are shown (src/ui/Crew.tsx) */
 :root { --c0: #ff9f2e; --c1: #f4efe2; --c2: #5fa8ff; --c3: #ff5d4d; --c4: #c9df4a; --c5: #ff7bb0; --c6: #8fd9c4; }
-[data-theme='skg'] { --c0: #b7ff00; --c1: #f4f7f2; --c2: #8fc21a; --c3: #a4aea5; --c4: #d8ff7a; --c5: #cfd8cd; --c6: #7fae1a; }
 
 /* the photo at the top of the page */
 [data-scene='people'] .hero { -webkit-mask-image: linear-gradient(#000 68%, transparent 92%); mask-image: linear-gradient(#000 68%, transparent 92%); }
@@ -22,7 +21,7 @@
 .person-band .hour { position: absolute; right: 18px; bottom: 60px; font-size: calc(var(--k) * 42px); line-height: 0.95; }
 .person-band:active img, .person-band:active .letter { opacity: 0.8; }
 .print { position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: none; }
-.print.arun { right: -34px; }
+.print.arun { height: 82%; top: auto; bottom: 0; right: -52px; } /* his name and line keep their place */
 .print.meera { right: auto; left: -26px; }
 .print.tomas { height: 64%; top: auto; bottom: 0; right: -34px; } /* the widest of the four, the name needs its place */
 .left .print { right: auto; left: 0; }
@@ -60,16 +59,8 @@
 .chosen { padding: 14px 20px 0; }
 .chosen .main-btn { margin-top: 12px; }
 
-/* black and lime: the bands are cards */
-[data-theme='skg'] .bands { display: grid; gap: 12px; margin: 14px 16px 0; }
-[data-theme='skg'] .person-band { border-radius: 18px; }
-[data-theme='skg'] .print.arun { right: -62px; }
-[data-theme='skg'] .print.meera, [data-theme='skg'] .left .print.meera { left: -44px; }
-[data-theme='skg'] .portrait:not(.side) { border-radius: 14px; }
-[data-theme='skg'] .slices .d:not(.along) { font-size: 18px; }
-[data-theme='skg'] .slices { margin: 0 16px; border-radius: 18px; }
 @media (max-width: 379px) {
-  .print.arun { right: -58px; }
+  .print.arun { right: -66px; }
   .left .print.meera { left: -44px; }
 }
 @media (prefers-reduced-motion: reduce) { .slices li { transition: none; } }

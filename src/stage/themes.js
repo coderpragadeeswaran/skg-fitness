@@ -172,11 +172,12 @@ App.themes = {
   },
   skg: {
     name: 'SKG guide', line: "Exactly the company's own guide.", scheme: 'dark',
+    lime: 'guide', // the two black and lime looks share src/css/lime.css. This one keeps the font and the cards of the guide
     colors: { bg: '#050706', bg2: '#0E1410', ink: '#F4F7F2', ink2: '#A4AEA5', pop: '#B7FF00', popInk: '#101800', alt: '#151F16', altInk: '#F4F7F2', line: '#1C1E1D' },
     big: { font: 'F-Manrope', weight: 800, width: '100%', axes: 'normal', spacing: '-0.04em', height: 1, k: 1, digit: 'auto' },
     small: { font: 'F-Manrope', weight: 500, bold: 700, size: '15.5px', height: 1.4, digit: 'auto' },
     move: { ease: 'cubic-bezier(.4,0,.2,1)', ms: 300, tempo: 0.85 },
-    ground: 'radial-gradient(90% 42% at 50% 0,#101A10,#050706)',
+    ground: 'radial-gradient(90% 46% at 50% 104%,rgb(183 255 0 / .15),transparent 72%),radial-gradient(90% 42% at 50% 0,#101A10,#050706)',
     shape: {
       panel: 'border-radius:18px',
       panelWide: 'border-radius:20px',
@@ -191,6 +192,13 @@ App.themes = {
     pressed: 'transform:scale(.98)',
     extra: ['.th-panel::before{background:linear-gradient(#151F16,#0E1410);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}', '.th-photo{outline:1px solid rgba(255,255,255,.09);outline-offset:-1px}', '.th-btn:not(.small){width:100%}', '.th-btn.small::before,.th-btn.small:focus-visible::after{border-radius:99px}'],
   },
+};
+
+// the same black and lime in our own design: our letters, open pages, one glass card at most
+App.themes.lime = {
+  ...App.themes.skg,
+  name: 'Black and lime', line: 'Black, and a line of light that travels.', lime: 'own', big: undefined, small: undefined,
+  ground: 'radial-gradient(70% 40% at 50% 106%,rgb(183 255 0 / .17),transparent 74%),radial-gradient(80% 30% at 50% -8%,#0D150B,#050706)',
 };
 
 /* The letters. 'stencil' is for nine of the themes, black and lime brings its own. k makes "Nobody last" 350 px wide at 64 x k. */

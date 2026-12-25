@@ -16,4 +16,4 @@ By (Unsplash names): [@acharki95](https://unsplash.com/@acharki95), [@adventurou
 
 **Words of the greats.** Every line in `src/app/greats.json` has the source and a link next to it. The same goes for the facts in `src/app/facts.json`.
 
-**The colours of "Black and lime"** follow the design guide of the internship task.
+**The look "SKG guide"** and the colours of "Black and lime" follow the design guide of the internship task.

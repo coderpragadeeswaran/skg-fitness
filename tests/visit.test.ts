@@ -2,8 +2,8 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 /* What a phone remembers from an older visit, and what it is asked then. The real store and the real pages, only the browser around them is played. */
 let saved: Record<string, string>;
-async function open(state: object | null, hash = '') {
-  saved = state ? { even: JSON.stringify({ version: 1, state }) } : {};
+async function open(state: object | null, hash = '', version = 1) {
+  saved = state ? { even: JSON.stringify({ version, state }) } : {};
   const storage = { getItem: (k: string) => saved[k] ?? null, setItem: (k: string, v: string) => void (saved[k] = v), removeItem: (k: string) => void delete saved[k] };
   const page = Object.assign(new EventTarget(), { localStorage: storage, location: { hash, search: '' } });
   vi.stubGlobal('window', page);
@@ -56,6 +56,13 @@ it('who answered is not asked again, and only a missing username is asked alone'
 });
 it('a phone that saved a loading picture that is gone gets "Wipe it", the others keep theirs', async () => {
   const saved = async (load?: string) => (vi.resetModules(), (await open({ visits: 4, choices: { theme: 'skg', ...(load && { load }) } })).store().choices);
-  for (const gone of ['each', 'steps', 'horizon', undefined]) expect(await saved(gone)).toMatchObject({ load: 'fog', theme: 'skg', greats: 'each' });
+  for (const gone of ['each', 'steps', 'horizon', undefined]) expect(await saved(gone)).toMatchObject({ load: 'fog', theme: 'lime', greats: 'each' });
   for (const kept of ['fog', 'laces', 'clock']) expect((await saved(kept)).load).toBe(kept);
+});
+it('a first visit opens in the look of the guide, and a look that somebody chose stays', async () => {
+  const look = async (theme?: string, version?: number) => (vi.resetModules(), (await open(theme ? { visits: 4, choices: { theme } } : null, '', version)).store().choices.theme);
+  expect(await look()).toBe('skg');
+  expect(await look('cinema')).toBe('skg'); // the old start look, not a choice
+  expect(await look('skg')).toBe('lime'); // there was only one black and lime before
+  expect([await look('truck'), await look('cinema', 2), await look('skg', 2), await look('lime', 2)]).toEqual(['truck', 'cinema', 'skg', 'lime']);
 });

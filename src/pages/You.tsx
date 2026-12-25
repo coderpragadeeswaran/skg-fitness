@@ -36,7 +36,7 @@ export function You() {
           <Link onPress={() => go('settings')}>Settings</Link>
         </div>
       </header>
-      <section className="pad part card" style={{ marginTop: 14 }}>
+      <section className="pad part" style={{ marginTop: 14 }}>
         {week > 0 ? (
           <div className="sum">
             <span className="d" dangerouslySetInnerHTML={{ __html: App.digits(week) }} />
@@ -50,79 +50,81 @@ export function You() {
           <Big as="h2" text={log.length ? 'New week' : 'Day one'} height={110} /> // never a big zero
         )}
       </section>
-      {grown && (
-        <section className="pad part card then">
-          <div>
-            <p className="fine">When you came</p>
-            <p className="d">{grown.then}</p>
+      <div className="all">
+        {grown && (
+          <section className="pad part card then">
+            <div>
+              <p className="fine">When you came</p>
+              <p className="d">{grown.then}</p>
+            </div>
+            <div>
+              <p className="fine">Now</p>
+              <p className="d">{grown.now}</p>
+            </div>
+          </section>
+        )}
+        <section className="pad part card">
+          <Big as="h2" text="What’s next" width={230} height={34} />
+          <div className="days">
+            {plan.map((d, i) => (
+              <span key={d} className={'d' + (i === 0 ? ' next' : '')}>
+                {dayName(d, now, false)}
+              </span>
+            ))}
           </div>
-          <div>
-            <p className="fine">Now</p>
-            <p className="d">{grown.now}</p>
-          </div>
+          <p className="fine">Three easy days a week. If one does not happen, it moves.</p>
         </section>
-      )}
-      <section className="pad part card">
-        <Big as="h2" text="What’s next" width={230} height={34} />
-        <div className="days">
-          {plan.map((d, i) => (
-            <span key={d} className={'d' + (i === 0 ? ' next' : '')}>
-              {dayName(d, now, false)}
-            </span>
-          ))}
-        </div>
-        <p className="fine">Three easy days a week. If one does not happen, it moves.</p>
-      </section>
-      <section className="pad part card">
-        <Big as="h2" text="What you did" width={230} height={34} />
-        {log.length ? (
-          <ul className="past">
-            {[...log]
-              .reverse()
-              .slice(0, 12)
-              .map((d) => (
-                <li key={d.at}>
-                  <span>
-                    <b>{new Date(d.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>
-                    <br />
-                    <span className="fine">
-                      {d.what}
-                      {d.with ? `, with ${d.with}` : ''}
+        <section className="pad part card">
+          <Big as="h2" text="What you did" width={230} height={34} />
+          {log.length ? (
+            <ul className="past">
+              {[...log]
+                .reverse()
+                .slice(0, 12)
+                .map((d) => (
+                  <li key={d.at}>
+                    <span>
+                      <b>{new Date(d.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b>
+                      <br />
+                      <span className="fine">
+                        {d.what}
+                        {d.with ? `, with ${d.with}` : ''}
+                      </span>
                     </span>
-                  </span>
-                  <b>{d.minutes} min</b>
-                </li>
-              ))}
+                    <b>{d.minutes} min</b>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <>
+              <p style={{ margin: '6px 0 16px' }}>Nothing here yet. Go once and it starts.</p>
+              <MainButton text="Go" onPress={(from) => startAlone(from)} />
+            </>
+          )}
+        </section>
+        <section className="pad part card">
+          <Big as="h2" text="About you" width={200} height={34} />
+          <NameField label="Your name" />
+          {(handle || wish) && (
+            <p>
+              Friends find you as <b className="handle">{handle || wish}</b>
+            </p>
+          )}
+          <ul className="past answers">
+            {[...must(about), ...more(about)].map((q) => (
+              <li key={q.id}>
+                <span className="fine">{q.ask.replace('\n', ' ')}</span>
+                <b>{answerOf(q, about[q.id])}</b>
+              </li>
+            ))}
           </ul>
-        ) : (
-          <>
-            <p style={{ margin: '6px 0 16px' }}>Nothing here yet. Go once and it starts.</p>
-            <MainButton text="Go" onPress={(from) => startAlone(from)} />
-          </>
-        )}
-      </section>
-      <section className="pad part card">
-        <Big as="h2" text="About you" width={200} height={34} />
-        <NameField label="Your name" />
-        {(handle || wish) && (
-          <p>
-            Friends find you as <b className="handle">{handle || wish}</b>
-          </p>
-        )}
-        <ul className="past answers">
-          {[...must(about), ...more(about)].map((q) => (
-            <li key={q.id}>
-              <span className="fine">{q.ask.replace('\n', ' ')}</span>
-              <b>{answerOf(q, about[q.id])}</b>
-            </li>
-          ))}
-        </ul>
-        <div className="row">
-          <Link onPress={() => go('hello', 'again')}>Change your answers</Link>
-          {more(about).some((q) => about[q.id] === undefined) && <Link onPress={() => go('hello', 'more')}>Answer the rest</Link>}
-        </div>
-        <p className="fine">Your answers and what you did stay on your phone. Online is only your name and username.</p>
-      </section>
+          <div className="row">
+            <Link onPress={() => go('hello', 'again')}>Change your answers</Link>
+            {more(about).some((q) => about[q.id] === undefined) && <Link onPress={() => go('hello', 'more')}>Answer the rest</Link>}
+          </div>
+          <p className="fine">Your answers and what you did stay on your phone. Online is only your name and username.</p>
+        </section>
+      </div>
       <div className="end" />
     </>
   );

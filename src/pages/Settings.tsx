@@ -37,7 +37,7 @@ export function Settings() {
                 role="radio"
                 aria-checked={choices.theme === t.id}
                 className="look"
-                style={{ background: c.bg, color: c.ink, boxShadow: `inset 0 0 0 1px ${c.line}`, ['--dot' as string]: c.pop }}
+                style={{ background: c.bg, color: c.ink, boxShadow: `inset 0 0 0 1px ${App.themes[t.id].lime ? '#4a5c2c' : c.line}`, ['--dot' as string]: c.pop }}
                 onClick={() => choose('theme', t.id)}
               >
                 <span className="d">{t.name}</span>
@@ -47,62 +47,64 @@ export function Settings() {
         </div>
       </section>
 
-      {canBeWide() && <Choice title="On a laptop" name="screen" hint="The app opens again in the other size." after={reopen} />}
-      {hasMouse() && <Choice title="Mouse" name="cursor" hint="Move it and you see it. The fog lies on the big photos." />}
-      <Choice title="Button press" name="click">
-        <MainButton small text="Try it" onPress={() => {}} />
-      </Choice>
-      <Choice title="Page change" name="change" hint="You see it every time you change the page." />
-      <Choice title="Workout screen" name="move" hint="You see it in the next workout." />
-      <Choice title="People" name="person">
-        <Link onPress={() => go('people')}>See them</Link>
-      </Choice>
-      <Choice title="The wall" name="wall">
-        <Link onPress={() => go('wall')}>Open the wall</Link>
-      </Choice>
-      <Choice title="Words of the greats" name="greats">{choices.greats !== 'off' && <Link onPress={() => showGreat()}>Try it</Link>}</Choice>
-      <Choice title="Loading" name="load">
-        <Link onPress={() => showLoad(choices.load)}>Try it</Link>
-      </Choice>
+      <div className="all">
+        {canBeWide() && <Choice title="On a laptop" name="screen" hint="The app opens again in the other size." after={reopen} />}
+        {hasMouse() && <Choice title="Mouse" name="cursor" hint="Move it and you see it. The fog lies on the big photos." />}
+        <Choice title="Button press" name="click">
+          <MainButton small text="Try it" onPress={() => {}} />
+        </Choice>
+        <Choice title="Page change" name="change" hint="You see it every time you change the page." />
+        <Choice title="Workout screen" name="move" hint="You see it in the next workout." />
+        <Choice title="People" name="person">
+          <Link onPress={() => go('people')}>See them</Link>
+        </Choice>
+        <Choice title="The wall" name="wall">
+          <Link onPress={() => go('wall')}>Open the wall</Link>
+        </Choice>
+        <Choice title="Words of the greats" name="greats">{choices.greats !== 'off' && <Link onPress={() => showGreat()}>Try it</Link>}</Choice>
+        <Choice title="Loading" name="load">
+          <Link onPress={() => showLoad(choices.load)}>Try it</Link>
+        </Choice>
 
-      <section className="pad part set">
-        <h2 className="d">Sound</h2>
-        <Toggle on={!muted} onPress={() => set({ muted: !muted })}>
-          Voice and beat, so the phone can lie down
-        </Toggle>
-      </section>
-      <section className="pad part set">
-        <h2 className="d">Who sees you</h2>
-        <Toggle
-          on={listed}
-          onPress={() => {
-            if (!listed) return asListed(() => void sayHello().catch(() => {}));
-            set({ listed: false });
-            void sayHello().catch(() => {}); // out of the list at once
-          }}
-        >
-          Show me in who is here now
-        </Toggle>
-        <p className="fine">Off: you are not in that list, and you don’t see it. Friends still find you by your whole username.</p>
-      </section>
-      <section className="pad part set">
-        <h2 className="d">Start fresh</h2>
-        <p className="fine">Your plan, your days and your answers are only on this phone. Online are your name, your username, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours. “Forget everything” deletes all of it, here and online: friends and streaks are gone too, and nobody can bring them back.</p>
-        {state === 'works' ? (
-          <p role="status">One moment, it is being deleted.</p>
-        ) : state === 'failed' ? (
-          <p role="status">
-            That did not work, there is no connection. Everything is still on this phone. <Link onPress={wipe}>Try again</Link>
-          </p>
-        ) : sure ? (
-          <div className="row">
-            <Link onPress={wipe}>Yes, forget it all</Link>
-            <Link onPress={() => setSure(false)}>No</Link>
-          </div>
-        ) : (
-          <Link onPress={() => setSure(true)}>Forget everything</Link>
-        )}
-      </section>
+        <section className="pad part set card">
+          <h2 className="d">Sound</h2>
+          <Toggle on={!muted} onPress={() => set({ muted: !muted })}>
+            Voice and beat, so the phone can lie down
+          </Toggle>
+        </section>
+        <section className="pad part set card">
+          <h2 className="d">Who sees you</h2>
+          <Toggle
+            on={listed}
+            onPress={() => {
+              if (!listed) return asListed(() => void sayHello().catch(() => {}));
+              set({ listed: false });
+              void sayHello().catch(() => {}); // out of the list at once
+            }}
+          >
+            Show me in who is here now
+          </Toggle>
+          <p className="fine">Off: you are not in that list, and you don’t see it. Friends still find you by your whole username.</p>
+        </section>
+        <section className="pad part set card">
+          <h2 className="d">Start fresh</h2>
+          <p className="fine">Your plan, your days and your answers are only on this phone. Online are your name, your username, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours. “Forget everything” deletes all of it, here and online: friends and streaks are gone too, and nobody can bring them back.</p>
+          {state === 'works' ? (
+            <p role="status">One moment, it is being deleted.</p>
+          ) : state === 'failed' ? (
+            <p role="status">
+              That did not work, there is no connection. Everything is still on this phone. <Link onPress={wipe}>Try again</Link>
+            </p>
+          ) : sure ? (
+            <div className="row">
+              <Link onPress={wipe}>Yes, forget it all</Link>
+              <Link onPress={() => setSure(false)}>No</Link>
+            </div>
+          ) : (
+            <Link onPress={() => setSure(true)}>Forget everything</Link>
+          )}
+        </section>
+      </div>
       <div className="end" />
     </>
   );
@@ -111,7 +113,7 @@ export function Settings() {
 function Choice({ title, name, hint, after, children }: { title: string; name: ChoiceKey; hint?: string; after?: () => void; children?: React.ReactNode }) {
   const { choices, choose } = useStore();
   return (
-    <section className="pad part set">
+    <section className="pad part set card">
       <h2 className="d">{title}</h2>
       <div className="opts" role="radiogroup" aria-label={title}>
         {CHOICES[name].map((o) => (

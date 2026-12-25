@@ -4,7 +4,7 @@ Do the same workout as a friend. Each your own way. Finish together.
 
 Even is for people who are just starting. You exercise at home, walk or ride a bike, for 3 to 30 minutes, with no equipment. A friend, anywhere in the world, starts and ends on the same second, in the version that fits them. Nobody is faster, and there is no score. If no friend is free, you go alone, or beside a workout they really did earlier.
 
-No sign up, no install. On a laptop it shows as a phone. The whole window is a choice: **You**, **Settings**, **On a laptop**, or open the link with `?wide` at the end.
+No sign up, no install. On a laptop it shows as a phone. The button **Full laptop view** beside it fills the window, **Phone view** in the bar goes back. A link with `?wide` at the end opens the full view directly.
 
 ## Try it
 
@@ -14,7 +14,7 @@ No sign up, no install. On a laptop it shows as a phone. The whole window is a c
 4. For more people: **People**, **Make a group**. For a streak: do something, then **People**, **Send a streak**.
 5. To let a friend watch you live: **People**, **Find somebody**, type their username, **Add friend**. When they said yes, press **Share live** under their name. To stop: **Stop**, and yes to "Are you sure?".
 6. The questions again: **You**, **Change your answers**, or **Settings**, **Forget everything**.
-7. Other colours and screens: **You**, **Settings**.
+7. Other colours and screens: **You**, **Settings**. There are eleven looks. The app opens in **SKG guide**, the look of the design guide of the task. **Black and lime** has the same colours in our own design.
 
 To see the end of a workout without doing all of it, open `?move=numeral&skip#/workout`.
 

@@ -20,11 +20,12 @@ export const CHOICES = {
     { id: 'stencil', name: 'Spray mark' },
     { id: 'truck', name: 'Painted truck' },
     { id: 'night', name: 'Night ride' },
-    { id: 'skg', name: 'Black and lime' },
+    { id: 'lime', name: 'Black and lime' },
+    { id: 'skg', name: 'SKG guide' },
   ],
   screen: [
-    { id: 'phone', name: 'Like on a phone' },
-    { id: 'wide', name: 'The whole window' },
+    { id: 'phone', name: 'Phone view' },
+    { id: 'wide', name: 'Full laptop view' },
   ],
   cursor: [
     { id: 'bob', name: 'Elastic bob' },
@@ -82,7 +83,7 @@ export type ChoiceKey = keyof typeof CHOICES;
 export type Choices = Record<ChoiceKey, string>;
 
 export const START: Choices = {
-  theme: 'cinema',
+  theme: 'skg', // the look of a first visit. 'lime' is our own black and lime
   screen: 'phone',
   cursor: 'bob',
   click: 'slug',

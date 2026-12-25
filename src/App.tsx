@@ -4,12 +4,14 @@ import './css/app.css';
 import './css/people.css';
 import './css/hello.css';
 import './css/wide.css';
+import './css/lime.css';
 import { App as Stage, applyLook, lettersReady, startStage } from './app/bridge';
 import { useNav, type PageName, type Place } from './app/nav';
 import { useStore } from './app/store';
 import { unlockSound } from './workout/sound';
 import { Bar } from './ui/Bar';
 import { More } from './ui/More';
+import { Sparks } from './ui/Sparks';
 import { Over, showLoad } from './ui/Over';
 import { Landing } from './pages/Landing';
 import { Today } from './pages/Today';
@@ -63,6 +65,7 @@ document.addEventListener('click', function wake(e) {
 }, true);
 
 export function App() {
+  const lime = useStore((s) => !!Stage.themes[s.choices.theme]?.lime);
   const [ready, setReady] = useState(false); // the pages measure their big letters, so the letters come first
   useEffect(() => {
     void lettersReady().then(() => setReady(true));
@@ -71,6 +74,7 @@ export function App() {
   return (
     <div id="app">
       {ready && <Pages />}
+      {ready && lime && <Sparks />}
       {ready && <More />}
       <Bar />
       {ready && <Notices />}
