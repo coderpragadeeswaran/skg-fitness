@@ -177,11 +177,13 @@ section + section.part, .part { margin-top: 34px; }
 .length button { min-width: 34px; min-height: 44px; text-align: center; opacity: 0.55; font-size: 16px; }
 .length button[aria-checked='true'] { opacity: 1; font-weight: var(--t-b); font-size: 22px; }
 
-/* three slanted strips, edge to edge. The chosen one takes all the room */
-.strips { flex: 1 1 260px; min-height: 216px; max-height: 420px; margin: 4px -20px 14px; display: flex; flex-direction: column; }
-.strip { --cut: 14px; flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 20px; text-align: left; color: #15110b; overflow: hidden;
+/* three slanted strips, edge to edge. The chosen one takes all the room. The words stand on the same slant as their strip:
+   it rises by --cut over its whole width, and .in is turned by just that angle */
+.strips { container-type: inline-size; flex: 1 1 260px; min-height: 216px; max-height: 420px; margin: 4px -20px 14px; display: flex; flex-direction: column; }
+.strip { --cut: 14px; flex: 1 1 0; min-height: 0; position: relative; text-align: left; color: #15110b; overflow: hidden;
   margin-top: calc(var(--cut) * -1); clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%); transition: flex-grow 620ms var(--io), opacity 420ms var(--io); }
 .strip:first-child { margin-top: 0; }
+.strip .in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 20px; transform: rotate(-2deg); transform: rotate(calc(-1 * atan2(var(--cut), 100cqw))); }
 .strip .d { font-size: calc(var(--k) * 58px); line-height: 0.9; white-space: nowrap; transition: font-size 620ms var(--io); }
 .strip .small { text-align: right; font-size: 14px; line-height: 1.25; }
 .strip .small i { font-style: normal; }
@@ -190,7 +192,7 @@ section + section.part, .part { margin-top: 34px; }
 .strip:disabled { cursor: default; }
 .one-left .strip { flex-grow: 0.0001; opacity: 0; }
 .one-left .strip.won { flex-grow: 1; opacity: 1; }
-.one-left .strip.won { flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; }
+.one-left .strip.won .in { flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; }
 .one-left .strip.won .d { font-size: calc(var(--k) * 86px); }
 .one-left .strip.won .small { text-align: left; font-size: 17px; }
 .one-left .strip.won .small b { margin: 0 6px 4px 0; font-size: 17px; }

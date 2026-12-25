@@ -108,7 +108,7 @@ function Photos({ scene, words, n, top }: { scene: string; words: string; n: num
       <h1 className="sr">{words}</h1>
       {list.map((p) => (
         <div key={p.n + p.words} className="ask-photo" aria-hidden="true">
-          <Hero scene={p.scene} words={p.words} high={p.top ? 1 : 0.82} crop={p.top && App.device === 'laptop' ? BESIDE : undefined} top={p.top + (App.device === 'laptop' ? 92 : 64)} line={p.top ? 0.22 : 0.27} />
+          <Hero scene={p.scene} words={p.words} high={p.top ? 1 : 0.82} crop={p.top && App.device === 'laptop' ? BESIDE : undefined} top={p.top + (App.device === 'laptop' ? 92 : 64)} line={p.top ? 0.22 : 0.27} wide={0.5} />
         </div>
       ))}
     </>
@@ -122,8 +122,10 @@ function Answers({ options, mine, chosen, onPick }: { options: Option[]; mine?: 
     <div className={'strips n' + options.length + (long ? ' long' : '') + (chosen ? ' one-left' : '')} role="group">
       {options.map((o, k) => (
         <button key={o.id} type="button" className={'strip' + (chosen === o.id ? ' won' : '')} style={{ background: `var(--c${k})`, animationDelay: `${120 + k * 55}ms` }} aria-pressed={mine === o.id} onClick={() => onPick(o)}>
-          <span className="d">{o.text}</span>
-          {o.small && <span className="small">{o.small}</span>}
+          <span className="in">
+            <span className="d">{o.text}</span>
+            {o.small && <span className="small">{o.small}</span>}
+          </span>
         </button>
       ))}
     </div>

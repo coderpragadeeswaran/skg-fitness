@@ -21,10 +21,10 @@
 .ask-low > .ask-line { padding-top: 46px; background: linear-gradient(transparent, var(--bg) 80%); animation: rise-in 420ms var(--out) both 80ms; }
 .ask .strips { flex: none; margin: 0; max-height: none; min-height: 0; height: calc(var(--n) * clamp(62px, 11.4vh, 104px)); }
 .ask .n1 { --n: 1; } .ask .n2 { --n: 2.4; } .ask .n3 { --n: 3.3; } .ask .n4 { --n: 4; }
-.ask .strip { padding: 0 20px; animation: strip-in 520ms var(--out) both; }
+.ask .strip { animation: strip-in 520ms var(--out) both; }
 .ask .strip .d { font-size: calc(var(--k) * 46px); }
 .ask .strip .small { max-width: 38%; text-wrap: balance; }
-.ask .long .strip { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; }
+.ask .long .strip .in { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; }
 .ask .long .strip .small { max-width: none; text-align: left; }
 .ask .n3.long { --n: 3.5; }
 .ask .hero { -webkit-mask-image: linear-gradient(#000 66%, transparent 98%); mask-image: linear-gradient(#000 66%, transparent 98%); }
@@ -100,7 +100,8 @@
 [data-device='laptop'] .ask-photo::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, transparent 46%, var(--bg)); opacity: 0.82; }
 [data-device='laptop'] .ask-low { width: 44%; margin-left: 56%; padding: 0; }
 [data-device='laptop'] .ask .strips { height: calc(var(--n) * 15vh); }
-[data-device='laptop'] .ask .strip { --cut: 22px; padding: 0 var(--side) 0 34px; }
+[data-device='laptop'] .ask .strip { --cut: 22px; }
+[data-device='laptop'] .ask .strip .in { padding: 0 var(--side) 0 34px; }
 [data-device='laptop'] .ask .strip .d { font-size: calc(var(--k) * 64px); }
 [data-device='laptop'] .ask .strip .small { font-size: 17px; }
 [data-device='laptop'] .ask .one-left .strip.won .d { font-size: calc(var(--k) * 104px); }
@@ -119,7 +120,6 @@
   .ask .strips { height: calc(var(--n) * 60px); }
   .ask .n2.long { --n: 2.7; }
   .ask .n3.long { --n: 3.9; }
-  .ask .long .strip { gap: 3px; padding-top: 6px; }
   .ask .long .strip .d { font-size: calc(var(--k) * 33px); }
   .ask-name { --row: 52px; }
   .welcome .ask-name:not(.empty)::before { inset: -18px 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 86%, transparent) 26px); }

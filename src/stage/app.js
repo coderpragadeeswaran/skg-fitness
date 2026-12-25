@@ -5,7 +5,7 @@
    ctx gives a piece everything it needs (size, theme, photos, words, buttons, animation frames), and everything
    that was started through ctx stops by itself when the piece leaves the screen. */
 
-import { NAME } from '../app/name';
+import { NAME, SLOGAN } from '../app/name';
 import { trial } from '../app/trial';
 
 const html = document.documentElement;
@@ -13,6 +13,7 @@ const BASE = import.meta.env.BASE_URL;
 
 export const App = {
   name: NAME,
+  slogan: SLOGAN,
   W: 390, // size of the screen, set by measure()
   H: 780,
   device: 'phone', // or 'laptop' when the app fills a wide window (src/app/screen.ts)

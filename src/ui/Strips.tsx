@@ -15,16 +15,18 @@ export function Strips({ on, chosen, mine, count, onPick }: { on: OnStrip[]; cou
         const here = on.filter((p) => p.pick === a).map((p) => p.name);
         return (
           <button key={a} type="button" className={'strip' + (chosen === a ? ' won' : '')} style={{ background: `var(--c${[0, 1, 2][i]})` }} aria-pressed={mine === a} disabled={!onPick || (!!chosen && chosen !== a)} onClick={() => onPick?.(a)}>
-            <span className="d">{ACTIVITY[a].name}</span>
-            {chosen === a && count != null && <span className="d count">{count}</span>}
-            <span className="small">
-              {here.length ? (
-                here.map((n, k) => (
-                  <b key={n + k}>{n}</b>
-                ))
-              ) : (
-                <i>{ACTIVITY[a].sub}</i>
-              )}
+            <span className="in">
+              <span className="d">{ACTIVITY[a].name}</span>
+              {chosen === a && count != null && <span className="d count">{count}</span>}
+              <span className="small">
+                {here.length ? (
+                  here.map((n, k) => (
+                    <b key={n + k}>{n}</b>
+                  ))
+                ) : (
+                  <i>{ACTIVITY[a].sub}</i>
+                )}
+              </span>
             </span>
           </button>
         );

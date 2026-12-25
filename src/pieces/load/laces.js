@@ -1,12 +1,13 @@
 import { App } from '../../stage/app';
 import './_kit';
-/* Loading "Laces": you look down at your own shoe. The lace runs through, is pulled tight and tied. One pull, and the shoe opens onto the app. */
+/* Loading "Laces": you look down at your own shoe. The lace runs through, is pulled tight and tied. One pull, the shoe opens, and the name is sewn onto its tongue. Then the app is there. */
 (() => {
   const L = App.loadKit, P = '.v-load-laces', N = 6; // rows of eyelets
   App.add('load', 'laces', {
     css: `${P}{overflow:hidden}
 ${P} .tongue{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 62%,#000)}
 ${P} .tongue::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px)}
+${P} .label{position:absolute;left:50%;top:50%;background:var(--bg);color:var(--ink);clip-path:polygon(0 5%,100% 0,100% 95%,0 100%)}
 ${P} .side{position:absolute;inset:0;filter:drop-shadow(0 0 16px rgba(0,0,0,.55));will-change:transform}
 ${P} .skin{position:absolute;inset:0;background:var(--ground)}
 ${P} .skin::after{content:'';position:absolute;inset:0;background:var(--sheen)}
@@ -20,6 +21,9 @@ ${P} .drop{stroke:#000;opacity:.42}${P} .rim{stroke:color-mix(in srgb,var(--ink)
       // the opening gets wider towards you. half(y) = from the middle to the edge of the leather when it is tied
       const top = H * .1, row = (H * .56) / (N - 1), y = (i) => top + row * i, half = (v) => u * (.035 + .055 * v / H), hole = (i) => half(y(i)) + u * .115, knot = y(N - 1) + row * .82;
       const tongue = ctx.el('<div class="tongue"></div>'); root.append(tongue);
+      const wideName = Math.min(W * .74, H * .72), label = ctx.el('<div class="label"></div>'), name = L.title(ctx, wideName, `position:relative;transform:rotate(-1.4deg)`);
+      label.append(name); tongue.append(label);
+      const pad = wideName * .1; label.style.padding = `${pad * 1.1}px ${pad}px`; label.style.transform = 'translate(-50%,-50%)';
       const sides = [-1, 1].map((s) => {
         const e = (v, more = 0) => M + s * (half(v) + more), far = s < 0 ? -W : 2 * W;
         const line = (more) => `M${e(-9, more)} -9L${e(H + 9, more)} ${H + 9}`;
@@ -56,11 +60,13 @@ ${[...Array(N)].map((_, i) => `<g transform="translate(${M + s * hole(i)} ${y(i)
       };
       const far = u * .13, gone = M + u * .4;
       L.run(ctx,
-        [900, (p) => draw({ wide: far, loose: 1, to: L.io(p) })],
-        [420, (p) => { const e = L.out(p); draw({ wide: far * (1 - e), loose: 1 - e }); }],
-        [340, (p) => draw({ bow: L.out(p) })],
-        [260, () => {}],
-        [820, (p) => { const e = L.io(L.part(p, .3, 1)); draw({ wide: gone * e, bow: 1 - L.io(L.part(p, 0, .3)), from: 1 - Math.pow(1 - L.part(p, .22, .62), 2) }); tongue.style.transform = `translateY(${L.io(L.part(p, .25, .8)) * 102}%)`; }]);
+        [650, (p) => draw({ wide: far, loose: 1, to: L.io(p) })],
+        [290, (p) => { const e = L.out(p); draw({ wide: far * (1 - e), loose: 1 - e }); }],
+        [270, (p) => draw({ bow: L.out(p) })],
+        [110, () => {}],
+        [640, (p) => { const e = L.io(L.part(p, .3, 1)); draw({ wide: gone * e, bow: 1 - L.io(L.part(p, 0, .3)), from: 1 - Math.pow(1 - L.part(p, .22, .62), 2) }); }],
+        [830, () => {}],
+        [380, (p) => { tongue.style.transform = `translateY(${L.io(p) * 102}%)`; }]);
     }
   });
 })();

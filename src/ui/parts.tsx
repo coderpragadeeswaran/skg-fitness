@@ -13,7 +13,8 @@ export function Big({ text, width, height, as: Tag = 'h1' }: { text: string; wid
   useLayoutEffect(() => {
     const node = el.current!;
     const k = App.device === 'laptop' ? WIDER : 1;
-    const all = k > 1 ? node.parentElement!.clientWidth * 0.56 : node.parentElement!.clientWidth - 40;
+    // on a wide window something else may stand next to them: then they stay inside their own column
+    const all = k > 1 ? Math.min(node.parentElement!.clientWidth * 0.56, node.offsetWidth) : node.parentElement!.clientWidth - 40;
     const fit = () => App.fit(node, width ? width * k : all, height * k);
     fit();
     return App.listen('fonts', fit);

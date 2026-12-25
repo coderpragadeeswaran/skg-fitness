@@ -28,8 +28,8 @@ export function sceneNow(): string {
   return list[useStore.getState().visits % list.length];
 }
 
-/** high = how much of the screen the photo takes on a phone, line = how high the words may be in it (both 0 to 1), top = where they begin, in px, crop = another piece of the photo (pos = the point in the middle) */
-export function Hero({ scene, words, high: part = HEIGHT, line, top, crop }: { scene: string; words: string; high?: number; line?: number; top?: number; crop?: { zoom: number; pos: [number, number] } }) {
+/** high = how much of the screen the photo takes on a phone, line = how high the words may be in it (both 0 to 1), top = where they begin, in px, crop = another piece of the photo (pos = the point in the middle), wide = how much of a wide window the words may take, when something stands next to them */
+export function Hero({ scene, words, high: part = HEIGHT, line, top, crop, wide: room = WIDE_WORDS.w }: { scene: string; words: string; high?: number; line?: number; top?: number; crop?: { zoom: number; pos: [number, number] }; wide?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const theme = useStore((s) => s.choices.theme);
   const size = useSize((s) => s.size);
@@ -40,12 +40,12 @@ export function Hero({ scene, words, high: part = HEIGHT, line, top, crop }: { s
     const high = wide ? ctx.H - BAR : Math.round(ctx.H * part);
     host.style.height = high + 'px';
     const s = App.sceneList.find((x: { id: string }) => x.id === scene);
-    const place = wide ? WIDE_WORDS : PHONE_WORDS;
+    const place = wide ? { ...WIDE_WORDS, w: room } : PHONE_WORDS;
     ctx.kit.picture(ctx, host, s, words, { W: ctx.W, H: high, device: App.device, zoom: 1, ...crop, box: { ...place, y: top ? top / high : place.y, h: line ?? place.h } });
     return () => {
       ctx.end();
       host.replaceChildren();
     };
-  }, [scene, words, part, line, top, crop, theme, size]);
+  }, [scene, words, part, line, top, crop, room, theme, size]);
   return <div className="hero" ref={box} />;
 }
