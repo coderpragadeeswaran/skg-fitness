@@ -7,7 +7,7 @@ async function open(i,h,o){sessionStorage['even-key']='key-'+N[i];store(N[i],o);
 const has=(i,t)=>[...F[i].contentDocument.querySelectorAll('button')].filter(b=>!b.closest('[inert]')&&(b.textContent+' '+(b.getAttribute('aria-label')||'')).includes(t)).pop();
 async function tap(i,t,ms=500){const b=has(i,t);say(N[i],'>',t,b?'':'!! NOT THERE');b&&b.click();await nap(ms)}
 const hash=i=>F[i].contentWindow.location.hash,text=i=>[...F[i].contentDocument.querySelectorAll('.pg:not([inert])')].pop().innerText.replace(/\s+/g,' ').slice(0,160);
-const pair=async()=>{await open(0,'#/room/new');await open(1,hash(0));await nap(600)};
+const pair=async()=>{store('Sam',{minutes:+q.get('m')||3});await open(0,'#/room/new');await open(1,hash(0));await nap(600)};
 const S={
  alone:async()=>{await open(0,'#/room/new')},
  pick:async()=>{await pair();await tap(0,'Walk')},
