@@ -57,8 +57,8 @@ const S={
  land:async()=>{ // every landing page: &done=1 = after the questions
   for(const id of (q.get('list')||'cracks,forest,gap,lane,open,reel,ridge').split(',')){localStorage.clear();if(q.get('done'))store('Sam',{});else localStorage.even=JSON.stringify({version:1,state:{name:'Praga',visits:4,setup:'done',handle:'praga45',muted:true}});
    const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&theme='+(q.get('theme')||'cinema')+'&landing='+id+'#/landing';Z.append(f);F[0]=f;await nap(1500)}},
- kept:async()=>{localStorage.clear();localStorage.even=JSON.stringify({version:1,state:{name:'Praga',visits:4,setup:'done',handle:'praga45',muted:true}});sessionStorage['even-key']='key-Praga';
-  const f=document.createElement('iframe');f.src='index.html?phone&load=off&theme='+(q.get('theme')||'cinema')+'#/landing';Z.append(f);F[0]=f;await nap(2600);await tap(0,q.get('look')?'Look around':'Start',2200)},
+ kept:async()=>{localStorage.clear();if(!q.get('new'))localStorage.even=JSON.stringify({version:1,state:{name:'Praga',visits:4,setup:'done',handle:'praga45',muted:true}});sessionStorage['even-key']='key-Praga';
+  const f=document.createElement('iframe');f.src='index.html?phone&load=off&theme='+(q.get('theme')||'cinema')+'#/landing';Z.append(f);F[0]=f;await nap(2600);if(q.get('typ'))await typeName(0,q.get('typ')),await nap(1500)},
  tab:async()=>{ // an open laptop tab, and a newer version comes: first in the middle of something, then on Today
   localStorage.clear();store('Sam',{});const f=document.createElement('iframe');f.style.cssText='width:1300px;height:800px';f.src='index.html?load=off#/today';Z.append(f);await nap(3500);
   const w=()=>f.contentWindow,inner=()=>f.contentDocument.querySelector('iframe').contentWindow;w().fetch=async()=>new Response('{"build":"newer1"}');
