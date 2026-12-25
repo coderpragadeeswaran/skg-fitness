@@ -28,7 +28,7 @@ const S={
  plan:async()=>{await S.group();await tap(0,'Say a time');if(q.get('stop'))return;await tap(0,'Tell the group',1200);await tap(1,'I’m in');await tap(2,'Can’t')},
  call:async()=>{await S.group();for(const i of [1,2])F[i].contentWindow.location.hash='#/today';await nap(1500);await tap(0,'Come now',1500)},
  gmeet:async()=>{await S.call();await tap(1,'coming',1600);await tap(2,'coming',1600)},
- gask:async()=>{await S.gmeet();await tap(0,'Can we start',300);await tap(1,'ready',900)},
+ gask:async()=>{await S.gmeet();await tap(0,'Can we start',300);await tap(1,'Yes',900)},
  ggo:async()=>{await S.gask();await nap(9500)},
 };
 (async()=>{try{await S[q.get('s')]()}catch(e){say(e.stack)}for(const i in F)say(N[i]+':',hash(i),text(i));say('END')})();
