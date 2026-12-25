@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { NO_LIMITS, type Family, type Room } from '../workout/moves';
-import type { Minutes } from '../workout/plan';
+import type { Activity, Minutes } from '../workout/plan';
 import { CHOICES, START, type ChoiceKey, type Choices } from './choices';
 import { trial } from './trial';
 import { afterWorkout, dayOf, daysBetween, firstPlan, flow, later, type Day } from './week';
@@ -16,7 +16,7 @@ export interface Done {
   levels: Partial<Record<Family, number>>;
 }
 export interface Friend {
-  id: string; // how the shared rooms know them
+  id: string; // the public id of their phone
   name: string;
   room: string; // the last room you had together
   at: number;
@@ -26,6 +26,8 @@ interface State {
   name: string;
   choices: Choices;
   minutes: Minutes;
+  activity: Activity;
+  adult: boolean; // said once that they are 18 or over, asked before the first stranger
   room: Room;
   levels: Partial<Record<Family, number>>;
   muted: boolean;
@@ -41,7 +43,7 @@ interface State {
   visit(): void;
   setName(name: string): void;
   choose(key: ChoiceKey, value: string): void;
-  set(part: Partial<Pick<State, 'minutes' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo'>>): void;
+  set(part: Partial<Pick<State, 'minutes' | 'activity' | 'adult' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo'>>): void;
   finish(done: Omit<Done, 'at' | 'day'>): void;
   notToday(): void;
   meet(friend: Friend): void;
@@ -52,6 +54,8 @@ const fresh = () => ({
   name: '',
   choices: START,
   minutes: 10 as Minutes,
+  activity: 'home' as Activity,
+  adult: false,
   room: NO_LIMITS,
   levels: {},
   muted: false,

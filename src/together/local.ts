@@ -1,103 +1,92 @@
-/* Moving together without a server: two windows of the same browser share rooms through localStorage. */
-import { deviceKey, LEAD, newCode, type Post, type RoomView, type Together } from './types';
-import type { Minutes } from '../workout/plan';
+/* No server? Then the same functions from /convex run here, in the browser, and the tables lie in localStorage.
+   So two windows of one browser can meet, and everything can be tried out before the server is set up. */
+import type { Wire } from './types';
 
-interface Saved {
-  code: string;
-  minutes: Minutes;
-  host: string;
-  startsAt: number | null;
-  people: Record<string, { name: string; seen: number; resting: boolean; done: boolean }>;
-  runs: { name: string; at: number; key: string }[];
-}
-const me = deviceKey();
-const read = <T,>(key: string, back: T): T => {
+type Row = Record<string, unknown> & { _id: string; _creationTime: number };
+type Tables = Record<string, Row[]>;
+const PLACE = 'even-server';
+const load = (): Tables => {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? '') as T;
+    return JSON.parse(localStorage.getItem(PLACE) ?? '{}') as Tables;
   } catch {
-    return back;
+    return {};
   }
+};
+
+/** The small part of a Convex database that our functions use. */
+function database(t: Tables) {
+  const find = (id: string) => Object.values(t).flat().find((r) => r._id === id) ?? null;
+  const some = (rows: Row[]) => ({
+    withIndex(_name: string, where: (q: unknown) => unknown) {
+      const want: ((r: Row) => boolean)[] = [];
+      const q = {
+        eq: (field: string, value: unknown) => (want.push((r) => r[field] === value), q),
+        lt: (field: string, value: number) => (want.push((r) => (r[field] as number) < value), q),
+      };
+      where(q);
+      return some(rows.filter((r) => want.every((fits) => fits(r))));
+    },
+    order: (way: string) => some(way === 'desc' ? [...rows].reverse() : rows),
+    take: async (n: number) => structuredClone(rows.slice(0, n)),
+    unique: async () => structuredClone(rows[0] ?? null),
+  });
+  return {
+    query: (table: string) => some(t[table] ?? []),
+    get: async (id: string) => structuredClone(find(id)),
+    normalizeId: (table: string, id: string) => (t[table]?.some((r) => r._id === id) ? id : null),
+    insert: async (table: string, row: object) => {
+      const _id = table + '-' + crypto.randomUUID().slice(0, 8);
+      const rows = (t[table] ??= []);
+      rows.push({ ...structuredClone(row), _id, _creationTime: Math.max(Date.now(), (rows.at(-1)?._creationTime ?? 0) + 0.01) }); // never two at the same time
+      return _id;
+    },
+    patch: async (id: string, part: object) => void Object.assign(find(id)!, structuredClone(part)),
+    delete: async (id: string) => Object.values(t).forEach((rows) => rows.some((r) => r._id === id) && rows.splice(rows.findIndex((r) => r._id === id), 1)),
+  };
+}
+
+const files = import.meta.glob(['../../convex/*.ts', '!../../convex/schema.ts'], { eager: true }) as Record<string, Record<string, unknown>>;
+const functionOf = (name: string) => {
+  const [file, fn] = name.split(':');
+  return (files[`../../convex/${file}.ts`][fn] as { _handler: (ctx: unknown, args: object) => Promise<unknown> })._handler;
 };
 const changed = new EventTarget();
-const write = (key: string, value: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* private window: it still works in this one */
-  }
-  changed.dispatchEvent(new Event('change')); // this window; other windows get a 'storage' event
-};
-const roomKey = (code: string) => 'even-room-' + code;
-const edit = (code: string, fn: (room: Saved) => void) => {
-  const room = read<Saved | null>(roomKey(code), null);
-  if (!room) return;
-  fn(room);
-  write(roomKey(code), room);
-};
-const listen = (fn: () => void) => {
-  fn();
-  const timer = setInterval(fn, 2000);
-  window.addEventListener('storage', fn);
-  changed.addEventListener('change', fn);
-  return () => {
-    clearInterval(timer);
-    window.removeEventListener('storage', fn);
-    changed.removeEventListener('change', fn);
-  };
-};
-const minePosts = () => read<Post[]>('even-posts', []);
 
-export const local: Together = {
+/** One after the other, also between windows, like on the real server. */
+let line: Promise<unknown> = Promise.resolve();
+const inTurn = <T>(job: () => Promise<T>): Promise<T> => {
+  const next = navigator.locks ? navigator.locks.request(PLACE, job) : line.then(job);
+  line = next.catch(() => {});
+  return next as Promise<T>;
+};
+
+export const localWire: Wire = {
   live: false,
   now: Date.now,
-  async create(minutes, name) {
-    const code = newCode();
-    const room: Saved = { code, minutes, host: name, startsAt: null, people: {}, runs: [] };
-    write(roomKey(code), room);
-    return code;
-  },
-  async join(code, name) {
-    edit(code, (r) => {
-      r.people[me] = { name, seen: Date.now(), resting: false, done: false };
-    });
-  },
-  watch(code, fn) {
-    const beat = setInterval(() => edit(code, (r) => r.people[me] && (r.people[me].seen = Date.now())), 8000);
-    const off = listen(() => {
-      const r = read<Saved | null>(roomKey(code), null);
-      const view: RoomView | null = r && {
-        ...r,
-        people: Object.entries(r.people).map(([key, p]) => ({ id: key.slice(0, 8), name: p.name, me: key === me, here: Date.now() - p.seen < 25_000, resting: p.resting, done: p.done })),
-        runs: r.runs.filter((x) => x.key !== me).map(({ name, at }) => ({ name, at })),
-      };
-      fn(view);
-    });
+  run: <T>(fn: string, args: object) =>
+    inTurn(async () => {
+      const t = load();
+      const answer = (await functionOf(fn)({ db: database(t) }, args)) as T;
+      try {
+        localStorage.setItem(PLACE, JSON.stringify(t));
+      } catch {
+        /* private window: nothing is kept */
+      }
+      changed.dispatchEvent(new Event('change')); // this window. The others get a 'storage' event
+      return answer;
+    }),
+  read: <T>(fn: string, args: object) => functionOf(fn)({ db: database(load()) }, args) as Promise<T>,
+  follow<T>(fn: string, args: object, got: (value: T) => void) {
+    let on = true;
+    const look = () => void functionOf(fn)({ db: database(load()) }, args).then((value) => on && got(value as T));
+    const news = (e: StorageEvent) => e.key === PLACE && look();
+    look();
+    window.addEventListener('storage', news);
+    changed.addEventListener('change', look);
     return () => {
-      clearInterval(beat);
-      off();
+      on = false;
+      window.removeEventListener('storage', news);
+      changed.removeEventListener('change', look);
     };
-  },
-  async begin(code) {
-    edit(code, (r) => {
-      r.startsAt = Date.now() + LEAD * 1000;
-      Object.values(r.people).forEach((p) => (p.done = p.resting = false));
-    });
-  },
-  async tell(code, state) {
-    edit(code, (r) => {
-      const p = r.people[me];
-      if (!p) return;
-      Object.assign(p, state, { seen: Date.now() });
-      if (state.done) r.runs = [...r.runs.filter((x) => x.key !== me), { name: p.name, at: Date.now(), key: me }];
-    });
-  },
-  posts: (fn) => listen(() => fn(minePosts())),
-  async post(text, name) {
-    write('even-posts', [...minePosts(), { id: 'own' + Date.now(), who: name || 'You', city: '', text, at: Date.now(), mine: true }]);
-  },
-  async cheer() {},
-  async report() {},
-  async takeDown(id) {
-    write('even-posts', minePosts().filter((p) => p.id !== id));
   },
 };

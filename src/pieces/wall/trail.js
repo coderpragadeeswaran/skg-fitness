@@ -16,7 +16,7 @@ App.add('wall', 'trail', {
       'bowl-close': { box: [.05, .46, .74, .36], tilt: 26, turn: -5, slant: -10, me: [.44, .46, .32, 0, 1, .86] }
     };
     return K.deck(ctx, 'trail', {
-      order: [['p3', 'track-shadow'], ['p4', 'pavement', 1], ['p1', 'forest-road'], ['p5', 'bowl-close']], end: 'liked32', hint: 'Stand next to them', axis: 'y', ms: 900,
+      order: [['p3', 'track-shadow'], ['p4', 'pavement', 1], ['p1', 'forest-road'], ['p5', 'bowl-close']], end: 'liked32', hint: 'Stand next to them', axis: 'y', ms: 900, only: Object.keys(ON),
       build(g) {
         const u = ON[g.it.scene], T = g.top, R = lap ? g.hh * .8 : g.R;
         const mine = ctx.el(`<div class="shade2" aria-hidden="true"><img alt="" src="${ctx.img('tall03', 'cut')}"></div>`);

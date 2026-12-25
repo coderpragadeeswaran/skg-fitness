@@ -7,6 +7,7 @@ import { SAMPLES } from '../app/people';
 import { daysAway, doneToday, today, useStore, weekMinutes } from '../app/store';
 import { trial } from '../app/trial';
 import { dayName } from '../app/week';
+import { ACTIVITY, ORDER } from '../app/activity';
 import { Hero, sceneNow } from '../ui/Hero';
 import { showGreat } from '../ui/Over';
 import { PersonView } from '../ui/Crew';
@@ -53,7 +54,7 @@ export function Today() {
 }
 
 function Start() {
-  const { minutes, room, set } = useStore();
+  const { minutes, activity, room, set } = useStore();
   const beside = useCompanion((s) => s.beside);
   return (
     <>
@@ -69,13 +70,21 @@ function Start() {
           you pick
         </span>
       </div>
+      <div className="what" role="radiogroup" aria-label="What">
+        {ORDER.map((a) => (
+          <button key={a} type="button" role="radio" aria-checked={a === activity} onClick={() => set({ activity: a })}>
+            {ACTIVITY[a].name}
+          </button>
+        ))}
+      </div>
+      {ACTIVITY[activity].tip && <p className="fine tip">{ACTIVITY[activity].tip}</p>}
       <Beside />
       <MainButton text="Go" carry onPress={(from) => go('workout', '', from)} />
       <div className="row" style={{ marginTop: 6 }}>
         <Link onPress={() => go('onemove')}>Just one move</Link>
         <Link onPress={() => go('people')}>{beside ? 'Bring a friend' : 'Find someone'}</Link>
       </div>
-      <section className="part card">
+      {activity === 'home' && <section className="part card">
         <Big as="h2" text="My room" width={190} height={34} />
         <p className="fine" style={{ margin: '4px 0 2px' }}>
           Tick what is true. The moves change with it.
@@ -91,7 +100,7 @@ function Start() {
             Any clothes
           </Toggle>
         </div>
-      </section>
+      </section>}
     </>
   );
 }

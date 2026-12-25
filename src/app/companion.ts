@@ -7,11 +7,15 @@ export interface Companion {
   beside: Beside | null;
   room: string; // the shared room, '' when you are not in one
   startsAt?: number; // the shared start
+  mates: { id: string; name: string }[]; // everybody who is with you in the room right now
 }
 const arun = SAMPLES[0];
+const NOBODY = { room: '', startsAt: undefined, mates: [] };
 export const besideSample = (s = arun): Beside => ({ name: s.name, note: `${s.earlier} today, sample` });
 
-export const useCompanion = create<Companion>(() => ({ beside: besideSample(), room: '' }));
-export const alone = () => useCompanion.setState({ beside: null, room: '', startsAt: undefined });
-export const withSample = (id = arun.id) => useCompanion.setState({ beside: besideSample(SAMPLES.find((s) => s.id === id)), room: '', startsAt: undefined });
-export const withPerson = (name: string, note: string, room = '', startsAt?: number) => useCompanion.setState({ beside: { name, note }, room, startsAt });
+export const useCompanion = create<Companion>(() => ({ beside: besideSample(), room: '', mates: [] }));
+/** `room` = others in that room can go beside this workout later. */
+export const alone = (room = '') => useCompanion.setState({ ...NOBODY, beside: null, room });
+export const withSample = (id = arun.id) => useCompanion.setState({ ...NOBODY, beside: besideSample(SAMPLES.find((s) => s.id === id)) });
+/** Somebody who did it earlier. */
+export const withEarlier = (name: string, note: string) => useCompanion.setState({ ...NOBODY, beside: { name, note } });

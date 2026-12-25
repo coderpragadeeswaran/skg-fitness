@@ -69,6 +69,10 @@ App.wallKit = (() => {
 & .pen{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.88);color:var(--wlit);padding:calc(56px + env(safe-area-inset-top)) 20px 20px;user-select:text;-webkit-user-select:text}
 & .pen .d{margin:0 0 18px;white-space:nowrap}
 & .pen textarea{display:block;width:100%;resize:none;font-size:18px;line-height:1.35;background:none;border:0;color:var(--ink);user-select:text;-webkit-user-select:text;outline:none}
+& .pen .pics{display:flex;gap:10px;overflow-x:auto;margin:14px -20px 0;padding:4px 20px;scrollbar-width:none}
+& .pen .pics button{flex:none;width:64px;height:84px;overflow:hidden;clip-path:polygon(0 0,100% 6%,100% 100%,0 94%);opacity:.6}
+& .pen .pics button[aria-checked=true]{opacity:1;outline:3px solid var(--wlit);outline-offset:-3px;width:84px}
+& .pen .pics img{width:100%;height:100%;object-fit:cover}
 & .pen .row{display:flex;align-items:center;gap:26px;margin-top:16px}
 @media(max-height:620px){& .txt{font-size:17px;line-height:1.26}& .low{bottom:calc(var(--bar-h) + 6px)}& .acts{margin-top:6px}& .who{margin-bottom:-10px}}
 @media(min-width:800px){& .low{left:44px;right:auto;width:400px;bottom:calc(max(var(--bar-h),16px) + 20px)}& .low.r{left:auto;right:44px}& .txt{font-size:18px}& .head{left:44px;right:44px;top:16px}& .pen>*{max-width:640px;margin-left:auto;margin-right:auto}& .pen{padding-top:110px}}
@@ -89,13 +93,14 @@ App.wallKit = (() => {
     const postOf = (pid) => ctx.data.posts.find((p) => p.id === pid);
 
     const list = () => {
+      // samples stand here until somebody real has written
       const l = o.order.map(([pid, sid, n]) => { const p = postOf(pid); return p && { id: pid, who: p.who, city: p.city, text: p.text, cut: (CUT[pid] || [short(p.text)])[n || 0], scene: sid }; }).filter((x) => x && !state.gone[x.id]);
       for (const p of ctx.data.posts.filter((x) => !x.sample && !state.gone[x.id] && !state.mine.some((m) => m.text === x.text))) {
-        const free = Object.keys(LOOK).filter((k) => !(o.skip || []).includes(k) && !l.some((x) => x.scene === k)), n = [...p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-        l.unshift({ ...p, cut: short(p.text), scene: free[n % free.length], real: true });   // posts of real people come first
+        const free = Object.keys(LOOK).filter((k) => !l.length || l[l.length - 1].scene !== k), n = [...p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+        l.push({ ...p, cut: short(p.text), scene: LOOK[p.scene] ? p.scene : free[n % free.length], real: true });   // the photo they picked
       }
       for (const m of state.mine) { if (state.gone[m.id]) continue; const i = l.findIndex((x) => x.id === m.after); l.splice(i < 0 ? 0 : i, 0, Object.assign({}, m, { mine: true })); }
-      l.push({ id: 'end', end: true, cut: ctx.say('wall.end'), scene: o.end || 'liked20' });
+      l.push({ id: 'end', end: true, cut: ctx.data.morePosts ? 'You’re all\ncaught up.\nMore?' : ctx.say('wall.end'), scene: o.end || 'liked20' });
       return l;
     };
     let items = list();
@@ -117,9 +122,9 @@ App.wallKit = (() => {
       const s = g.s = sceneOf(it.scene), look = LOOK[it.scene];
       if (it.end) {
         low.innerHTML = '<div class="acts"></div>';
-        low.firstElementChild.append(ctx.link('Back to the first one', () => jump(0)), ctx.link('Write yours', () => write()));
+        low.firstElementChild.append(ctx.link('Back to the first one', () => jump(0)), ctx.data.morePosts ? ctx.btn({ text: 'More', act: more, small: true }) : ctx.link('Write yours', () => write()));
       } else {
-        low.innerHTML = `<div class="who"><span><b>${ctx.esc(it.who)}</b>${it.city ? ', ' + ctx.esc(it.city) : ''}</span>${it.mine || it.real ? '' : '<span class="sample">sample</span>'}</div><p class="txt">${ctx.esc(it.text)}</p><div class="acts"></div>`;
+        low.innerHTML = `<div class="who"><span><b>${ctx.esc(it.who)}</b>${it.when ? ', ' + it.when : it.city ? ', ' + ctx.esc(it.city) : ''}${it.near ? '. You know each other' : ''}</span>${it.mine || it.real ? '' : '<span class="sample">sample</span>'}</div><p class="txt">${ctx.esc(it.text)}</p><div class="acts"></div>`;
         const who = low.firstElementChild, acts = low.lastElementChild;
         const asked = () => {
           const q = ctx.el(`<div class="who ask" role="group"><span>${ctx.esc(it.mine ? 'Take yours down?' : ctx.say('wall.report.ask'))}</span></div>`), back = ctx.link('No', () => q.replaceWith(who));
@@ -155,7 +160,7 @@ App.wallKit = (() => {
       };
       if (g.hot) Object.assign(g.hot.style, { top: top + 'px', height: Math.max(60, (lap ? g.lowTop : g.floor) - top - 6) + 'px' });
       g.set = () => {};
-      (it.end && o.last || !it.end && !it.mine && o.build || o.plain || ((x) => x.picture()))(g);
+      (it.end && o.last || !it.end && !it.mine && (!it.real || !o.only || o.only.includes(it.scene)) && o.build || o.plain || ((x) => x.picture()))(g);
       if (g.hot) g.set(!!state.up[it.id], false);
       return g;
     }
@@ -187,6 +192,8 @@ App.wallKit = (() => {
     D.go = (dir) => { if (o.go && o.go(D, dir)) return; if (run || !items[D.at + dir]) return; if (o.leave) o.leave(D, D.now()); d = dir; p = 0; page(D.at + d); run2(1, o.ms || 760); };
     const jump = (i) => { if (run) return; items = list(); for (const g of [...pages.values()]) if (g !== page(D.at)) drop(g);
       const old = page(D.at); D.at = i; state.at[id] = items[i].id; drop(old); rest(true); page(i).el.animate && ctx.anim(page(i).el, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); };
+    /** The next ten posts. They go on where the end was. */
+    const more = () => { const last = items.length - 1; Promise.resolve(App.onWall('more')).then(() => { if (!ctx.alive) return; items = list(); jump(Math.min(last, items.length - 1)); }, () => say('No connection right now')); };
     /** After a report the picture goes and the next one is there. */
     const leave = () => { const it = page(D.at).it; if (!items[D.at + 1]) return; const go = o.flow && !o.go; if (go) { d = 1; p = 0; run2(1, 600); ctx.after(ctx.reduced ? 30 : 700, gone); } else gone();
       function gone() { const cur = go ? items[D.at] : items[D.at + 1]; items = list(); D.at = Math.max(0, items.findIndex((x) => x.id === cur.id)); const g = pages.get(it.id); if (g) drop(g); rest(); } };
@@ -239,12 +246,23 @@ App.wallKit = (() => {
       if (pen) return;
       pen = ctx.el(`<form class="pen"><p class="d">${ctx.esc(ctx.say('wall.write'))}</p><div class="th-input"><textarea rows="4" maxlength="180" aria-label="${ctx.esc(ctx.say('wall.write'))}" placeholder="Like a text to a friend"></textarea></div><div class="row"></div></form>`);
       const field = pen.querySelector('textarea');
+      // the big picture behind it: one of ours. Pictures of strangers would need somebody who checks them
+      const used = new Set(items.map((x) => x.scene)), first = kit.scene(ctx, 'wall', (x) => LOOK[x.id] && !used.has(x.id)), all = [first, ...kit.scenes('wall').filter((x) => LOOK[x.id] && x !== first)];
+      let photo = first;
+      const row = ctx.el('<div class="pics" role="radiogroup" aria-label="The picture behind it"></div>');
+      for (const x of all) {
+        const f = App.photos[x.photo].focus || [.5, .5], b = ctx.el(`<button type="button" role="radio" aria-checked="${x === first}" aria-label="Picture ${all.indexOf(x) + 1}"><img alt="" loading="lazy" src="${ctx.img(x.photo)}" style="object-position:${f[0] * 100}% ${f[1] * 100}%"></button>`);
+        ctx.on(b, 'click', () => { photo = x; for (const c of row.children) c.setAttribute('aria-checked', c === b); });
+        row.append(b);
+      }
+      pen.insertBefore(row, pen.lastElementChild);
       if (ctx.T.id === 'cinema') field.parentNode.style.padding = '12px 0';          // this theme only has a line, the text may use the full width
       const send = () => {
         const text = field.value.trim().replace(/\s+/g, ' '); if (!text) { field.focus(); return; }
-        const used = new Set(items.map((x) => x.scene)), s = kit.scene(ctx, 'wall', (x) => LOOK[x.id] && !used.has(x.id) && !(o.skip || []).includes(x.id)), now = items[D.at];
+        const s = photo, now = items[D.at];
         state.mine.push({ id: 'm' + (state.mine.length + 1), who: ctx.me || 'You', city: '', text, cut: short(text), scene: s.id, after: now.id });
-        shut(); const m = state.mine[state.mine.length - 1]; if (App.onWall) App.onWall('post', m); items = list(); jump(items.findIndex((x) => x.id === m.id));
+        shut(); const m = state.mine[state.mine.length - 1]; if (App.onWall) Promise.resolve(App.onWall('post', { ...m, photo: s.id })).catch(() => { state.gone[m.id] = 1; ctx.told('That did not go up'); say('That did not go up. No links or numbers, and five a day.'); });
+        items = list(); jump(items.findIndex((x) => x.id === m.id));
       };
       pen.lastElementChild.append(ctx.btn({ text: 'Put it up', act: send, small: true }), ctx.link('Close', () => shut()));
       root.append(pen); ctx.fit(pen.firstElementChild, Math.min(W - 40, 600), 64);

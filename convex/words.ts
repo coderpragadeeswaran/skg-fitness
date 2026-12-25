@@ -11,3 +11,6 @@ export function cleanText(text: string): string {
   if (/(\+?\d[\s-]?){8,}/.test(t)) return '';
   return t;
 }
+
+const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // without the ones that look alike
+export const newCode = () => Array.from({ length: 5 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');

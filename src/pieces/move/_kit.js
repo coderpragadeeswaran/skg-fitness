@@ -105,7 +105,7 @@ App.moveKit = (() => {
     if (cast) { cast.width = Math.round(W * .5); cast.height = Math.round(H * .5); cast.style.opacity = s.sh[1]; cast.style.zIndex = 3; }
     const span = (m) => { const o = Fig.motions[m]; return [o.max[2] - o.min[2], o.max[0] - o.min[0]]; };
     P.actor = (who, o) => {
-      if (who === 'friend' && !hud.friend) return null; // nobody else today: you are alone on the screen
+      if ((who === 'friend' && !hud.friend) || !e.drawn(who)) return null; // nobody else today, or somebody on a bike
       o = Object.assign({ who, k: 1 }, o);
       const i = who === 'me' ? 0 : 1, spot = (!phone && s[who + 'L']) || s[who], a = Object.assign(o, { x0: (o.x === undefined ? spot[0] : o.x) * W, y: Math.min(o.y === undefined ? y(spot[1]) : o.y, H - (area ? 0 : phone ? 116 : 124)) });
       a.m = o.m || (s.flat ? s.flat[i] * tall : s.m ? s.m[i] * H : (a.y - yh) / eye);
@@ -121,7 +121,7 @@ App.moveKit = (() => {
         const mo = a.now = o.pose ? o.pose() : e.pose(who), long = LONG[mo], [len, deep] = span(mo), room = W * (long ? (i ? .62 : .84) : .6);
         const side = long && s.flat, m = a.size = side ? Math.min(a.m, W * (i ? .37 : .5) / len) : long && o.style === 'wall' ? Math.min(a.m, room / len) : a.m;
         a.y = long && o.lift ? a.y0 - o.lift : a.y0;
-        a.yaw = (long || i ? -1 : 1) * (long && len * m > room ? clamp(Math.asin(clamp(room / (len * m), 0, 1)) / RAD, 38, 72) : o.style === 'wall' ? 80 : 68);
+        a.yaw = ((long || i) && mo !== 'walk' ? -1 : 1) * (long && len * m > room ? clamp(Math.asin(clamp(room / (len * m), 0, 1)) / RAD, 38, 72) : o.style === 'wall' ? 80 : 68);
         if (o.face) a.yaw = Math.abs(a.yaw) * o.face;
         const half = (len * Math.sin(Math.abs(a.yaw) * RAD) + deep * Math.cos(a.yaw * RAD)) / 2 * m;
         a.x = clamp(a.x0, Math.min(half + 6, W / 2), Math.max(W - half - 6, W / 2));
@@ -259,7 +259,7 @@ App.moveKit = (() => {
           ctx.anim(was.host, [{ transform: 'none' }, { transform: 'translateY(-18%)' }], { duration: 1300, easing: 'io2' });
         };
         open(true);
-        if (!o.stay) ctx.off(e.on('rest', () => ctx.after(1100, () => { k++; open(false); })));
+        if (!o.stay) for (const type of ['rest', 'next']) ctx.off(e.on(type, () => ctx.after(1100, () => { k++; open(false); })));
         // your hand turns the bodies, so you can see the move from the side or the front
         let from = null;
         ctx.on(ctx.root, 'pointerdown', (ev) => { if (!ev.target.closest('button')) from = ev.clientX; });

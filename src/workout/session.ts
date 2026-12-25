@@ -2,13 +2,14 @@
    The picture (src/pieces/move) reads it on every frame, the voice and the beat listen to its events, React shows its state. */
 import { Fig } from '../stage/figure';
 import { versionsFor, type Family, type Motion, type Room, type Version } from './moves';
-import { familiesFor, FIRST_REST, lengthOf, momentAt, MOVE, REST, type Minutes } from './plan';
+import { FIRST_REST, lengthOf, momentAt, partsFor, type Activity, type Minutes, type Moment } from './plan';
 
 export const BEAT = 3.2; // seconds for one down and up, the same for everybody
 
 export interface Beside {
   name: string;
   note: string; // small words under the name, for example "7:10 today, sample"
+  activity?: Activity; // when it is not the same as yours
 }
 
 export interface SessionOptions {
@@ -16,18 +17,22 @@ export interface SessionOptions {
   room: Room;
   levels: Partial<Record<Family, number>>;
   friend: Beside | null;
+  activity?: Activity;
   /** Set when several phones move together: the shared start, in ms of the shared clock. */
   startsAt?: number;
   now?: () => number; // the shared clock
 }
 
-type Event = 'second' | 'frame' | 'pose' | 'rest' | 'go' | 'change' | 'end';
+/* second  the number changes      pose   a body does something else   shift  you took another version
+   rest    breathe, a move ended   go     a move begins                next   the next part, without a break (walk, ride) */
+type Event = 'second' | 'frame' | 'pose' | 'shift' | 'rest' | 'go' | 'next' | 'change' | 'end';
 type Listener = (value?: number) => void;
 
 export class Session {
   readonly minutes: Minutes;
   readonly room: Room;
   readonly friend: Beside | null;
+  readonly activity: Activity;
   readonly together: boolean;
   levels: Partial<Record<Family, number>>;
   block = 0;
@@ -39,6 +44,8 @@ export class Session {
   beat = 0; // seconds of music since the start
   tone: (top: 'lit' | 'dim', low: 'lit' | 'dim') => void = () => {};
 
+  private parts;
+  private theirs: Moment | null = null; // the friend does something else
   private t = 0; // seconds into the workout
   private last = 0;
   private frame = 0;
@@ -51,6 +58,8 @@ export class Session {
     this.minutes = o.minutes;
     this.room = o.room;
     this.friend = o.friend;
+    this.activity = o.activity ?? 'home';
+    this.parts = partsFor(o.minutes, this.activity);
     this.levels = { ...o.levels };
     this.together = o.startsAt !== undefined;
     this.startsAt = o.startsAt;
@@ -59,10 +68,10 @@ export class Session {
 
   // ------------------------------------------------------------ what the screens read
   get families() {
-    return familiesFor(this.minutes);
+    return this.parts.map((p) => p.family);
   }
   get family(): Family {
-    return this.families[this.block];
+    return this.parts[this.block].family;
   }
   get versions(): Version[] {
     return versionsFor(this.family, this.room);
@@ -74,29 +83,36 @@ export class Session {
     return this.versions[this.level];
   }
   get restAll() {
-    return this.block ? REST : FIRST_REST;
+    return this.parts[this.block].rest;
   }
-  /** 0..1 of the 40 seconds. */
+  /** 0..1 of this part. */
   get p() {
-    return this.resting ? 0 : Math.min(1, 1 - this.left / MOVE);
+    return this.resting ? 0 : Math.min(1, 1 - this.left / this.parts[this.block].long);
   }
   /** Seconds into the whole workout, and how long it is. */
   get at() {
     return this.t;
   }
   get length() {
-    return lengthOf(this.minutes);
+    return lengthOf(this.minutes, this.activity);
   }
   /** The friend always shows the middle version. Who took which version stays private. */
   pose(who: 'me' | 'friend'): Motion {
-    if (this.resting) return 'stand';
+    const own = who === 'friend' && this.friend?.activity;
+    const at = own ? (this.theirs ?? momentAt(this.minutes, this.t, own)) : this;
+    if (at.resting) return 'stand';
     if (who === 'me') return this.paused ? 'stand' : this.move.motion;
-    const all = versionsFor(this.family, { quiet: false, standing: false, clothes: false });
+    const all = versionsFor(own ? partsFor(this.minutes, own)[at.block].family : this.family, { quiet: false, standing: false, clothes: false });
     return all[Math.min(1, all.length - 1)].motion;
+  }
+  /** Nobody looks at a figure on a bike. So there is none for somebody who rides. */
+  drawn(who: 'me' | 'friend') {
+    return (who === 'friend' && this.friend?.activity ? this.friend.activity : this.activity) !== 'ride';
   }
   /** Where a motion is in its loop, 0..1. One clock for both, so you go down together. */
   t01(motion: Motion): number {
-    const pace = motion === 'run' ? (this.move.pace ?? BEAT / 2) : Fig.duration(motion);
+    const own = this.move.motion === motion ? this.move.pace : undefined;
+    const pace = own ?? (motion === 'run' ? BEAT / 2 : Fig.duration(motion));
     return (this.beat / pace) % 1;
   }
   down(): number {
@@ -144,6 +160,7 @@ export class Session {
     if (next === this.level) return;
     this.levels = { ...this.levels, [this.family]: next };
     this.tell('pose');
+    this.tell('shift');
     this.tell('change');
   }
 
@@ -154,7 +171,7 @@ export class Session {
     else if (!this.paused) this.t += step;
     if (!this.paused || this.together) this.beat = this.t;
 
-    const m = momentAt(this.minutes, this.t);
+    const m = momentAt(this.minutes, this.t, this.activity);
     this.left = m.left;
     if (m.done) {
       this.ended = true;
@@ -162,11 +179,18 @@ export class Session {
       return;
     }
     if (m.block !== this.block || m.resting !== this.resting) {
+      const flows = !m.resting && !this.resting; // the next part of the way
       this.block = m.block;
       this.resting = m.resting;
       this.tell('pose');
-      this.tell(m.resting ? 'rest' : 'go');
+      this.tell(m.resting ? 'rest' : flows ? 'next' : 'go');
       this.tell('change');
+    }
+    if (this.friend?.activity) {
+      const f = momentAt(this.minutes, this.t, this.friend.activity);
+      const same = this.theirs?.block === f.block && this.theirs.resting === f.resting;
+      this.theirs = f;
+      if (!same) this.tell('pose');
     }
     const n = Math.max(1, Math.ceil(m.left));
     if (n !== this.n) {

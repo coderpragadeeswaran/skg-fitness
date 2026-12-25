@@ -1,29 +1,100 @@
-/* What the server keeps: rooms, who is in them, and the wall. No accounts, no email, no photos, no health data.
-   `key` is a random secret made by each phone. It is never sent back to anybody. */
-import { defineSchema, defineTable } from 'convex/server';
+/* What the server keeps: phones (a name and when it was last here), rooms, groups, requests and the wall.
+   No accounts, no email, no photos, nothing about health.
+   `key` is a random secret made by each phone. It is never sent back to anybody. Others know a phone by the id of its row in `phones`. */
+import { defineSchema, defineTable, type DataModelFromSchemaDefinition, type GenericMutationCtx, type GenericQueryCtx } from 'convex/server';
 import { v } from 'convex/values';
 
-export default defineSchema({
-  rooms: defineTable({
-    code: v.string(),
-    minutes: v.number(),
-    host: v.string(),
-    startsAt: v.union(v.number(), v.null()),
-  }).index('by_code', ['code']),
-  people: defineTable({
-    room: v.id('rooms'),
+/* The app is online and the tables have rows. A new field must be v.optional(...), or the next deploy stops.
+   (An older version had tables called rooms, people and posts. They are not used any more.) */
+export const activity = v.union(v.literal('home'), v.literal('walk'), v.literal('ride'));
+export const pick = v.union(activity, v.literal('any'));
+
+const schema = defineSchema({
+  phones: defineTable({
     key: v.string(),
     name: v.string(),
+    seen: v.number(), // the app was open
+    last: v.union(v.null(), v.object({ at: v.number(), minutes: v.number(), activity })), // the last workout with others
+  }).index('by_key', ['key']),
+
+  meetings: defineTable({
+    code: v.string(),
+    minutes: v.number(),
+    startsAt: v.union(v.number(), v.null()),
+    // the meeting before the workout, see meeting.ts
+    round: v.number(),
+    activity: v.union(activity, v.null()),
+    own: v.boolean(),
+    news: v.union(v.null(), v.object({ kind: v.union(v.literal('jinx'), v.literal('changed'), v.literal('swapped'), v.literal('any'), v.literal('own'), v.literal('lead')), who: v.string() })),
+    lead: v.union(v.string(), v.null()), // the admin of the group, null between friends
+    asked: v.boolean(),
+    countTo: v.union(v.number(), v.null()),
+  }).index('by_code', ['code']),
+
+  guests: defineTable({
+    room: v.id('meetings'),
+    key: v.string(),
+    phone: v.id('phones'),
+    name: v.string(),
     seen: v.number(),
+    here: v.boolean(), // false = left the room
+    pick: v.union(pick, v.null()),
+    was: v.union(pick, v.null()),
+    changedIn: v.number(),
+    stays: v.boolean(),
+    ready: v.boolean(),
     resting: v.boolean(),
-    doneAt: v.union(v.number(), v.null()), // the last time they finished this workout
     done: v.boolean(), // finished the round that runs now
+    doneAt: v.union(v.number(), v.null()), // the last time they finished this workout
   }).index('by_room', ['room', 'key']),
-  posts: defineTable({
+
+  // "Move with me": somebody has to say yes first
+  asks: defineTable({
+    from: v.string(),
+    to: v.string(),
+    code: v.string(),
+    stranger: v.boolean(), // from the wall
+    at: v.number(),
+    answer: v.union(v.literal('open'), v.literal('yes'), v.literal('later'), v.literal('no'), v.literal('gone')),
+  })
+    .index('by_from', ['from'])
+    .index('by_to', ['to']),
+
+  groups: defineTable({
+    code: v.string(),
+    name: v.string(),
+    admin: v.string(),
+    plan: v.union(v.null(), v.object({ at: v.number(), text: v.string(), activity, minutes: v.number(), said: v.number() })),
+    call: v.union(v.null(), v.object({ at: v.number(), room: v.string() })), // "come now"
+  }).index('by_code', ['code']),
+
+  members: defineTable({
+    group: v.id('groups'),
+    key: v.string(),
+    phone: v.id('phones'),
+    name: v.string(),
+    joined: v.boolean(), // false = invited, no answer yet
+    coming: v.union(v.boolean(), v.null()), // to the next time
+  })
+    .index('by_group', ['group', 'key'])
+    .index('by_key', ['key']),
+
+  notes: defineTable({
     key: v.string(),
     who: v.string(),
     text: v.string(),
+    scene: v.string(), // which photo of the app stands behind it
+    shown: v.boolean(), // false after two reports
+    answered: v.boolean(), // somebody said "I'm with you" or asked to move together
     reports: v.array(v.string()),
     cheers: v.array(v.string()),
-  }).index('by_key', ['key']),
+  })
+    .index('by_key', ['key'])
+    .index('by_shown', ['shown'])
+    .index('by_answered', ['shown', 'answered']),
 });
+export default schema;
+
+export type Model = DataModelFromSchemaDefinition<typeof schema>;
+export type Read = GenericQueryCtx<Model>;
+export type Write = GenericMutationCtx<Model>;

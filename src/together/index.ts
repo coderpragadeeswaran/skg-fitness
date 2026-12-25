@@ -1,7 +1,86 @@
-import { liveTogether } from './live';
-import { local } from './local';
-import type { Together } from './types';
+/* Everything the pages can do together with others. Each line is one function on the server (/convex). */
+import type { Minutes } from '../workout/plan';
+import { liveWire } from './live';
+import { localWire } from './local';
+import { deviceKey, type Activity, type Ask, type FeedPage, type GroupView, type Inbox, type Person, type Pick, type RoomView } from './types';
+export * from './types';
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
-export const together: Together = url ? liveTogether(url) : local;
-export * from './types';
+const wire = url ? liveWire(url) : localWire;
+const key = deviceKey();
+const { run, read, follow, now } = wire;
+
+const BEAT = 8_000; // ms between two "I am here" in a room
+const QUIET = 20_000; // no sign for so long: away
+const AWAY = 50_000; // the same for the whole app, where the sign comes every 20 seconds
+type Seen<T> = Omit<T, 'here'> & { seen: number };
+const here = <T extends { here: boolean }>(one: Seen<T>, limit: number) => ({ ...one, here: now() - one.seen < limit }) as unknown as T;
+
+/** Follows a query and looks again every few seconds, because "here" ends by itself when somebody goes quiet. */
+function followHere<V, T>(fn: string, args: object, make: (value: V) => T, got: (value: T | null) => void, every: number) {
+  let last: V | null | undefined;
+  const show = () => last !== undefined && got(last && make(last));
+  const off = follow<V | null>(fn, args, (value) => {
+    last = value;
+    show();
+  });
+  const timer = setInterval(show, every);
+  return () => {
+    clearInterval(timer);
+    off();
+  };
+}
+
+export const together = {
+  live: wire.live,
+  now,
+
+  // ------------------------------------------------------------ rooms and the meeting
+  create: (minutes: Minutes) => run<string>('rooms:create', { minutes }),
+  join: (code: string, name: string) => run<void>('rooms:join', { code, key, name }),
+  leave: (code: string) => run<void>('rooms:leave', { code, key }),
+  pick: (code: string, pick: Pick, round: number) => run<void>('rooms:choose', { code, key, pick, round }),
+  stay: (code: string, round: number) => run<void>('rooms:stay', { code, key, round }),
+  ready: (code: string, round: number) => run<void>('rooms:ready', { code, key, round }),
+  minutes: (code: string, minutes: Minutes) => run<void>('rooms:minutes', { code, key, minutes }),
+  hop: (code: string) => run<void>('rooms:hop', { code, key }),
+  go: (code: string) => run<void>('rooms:go', { code, key }),
+  tell: (code: string, state: { resting?: boolean; done?: boolean }) => run<void>('rooms:tell', { code, key, ...state }),
+  watch(code: string, got: (room: RoomView | null) => void) {
+    const beat = setInterval(() => void run('rooms:tell', { code, key }).catch(() => {}), BEAT);
+    const off = followHere<Omit<RoomView, 'people'> & { people: Seen<Person>[] }, RoomView>('rooms:view', { code, key }, (r) => ({ ...r, people: r.people.map((p) => here<Person>(p, QUIET)) }), got, 3000);
+    return () => {
+      clearInterval(beat);
+      off();
+    };
+  },
+
+  // ------------------------------------------------------------ requests, and what waits for you
+  hello: (name: string) => run<void>('phones:hello', { key, name }),
+  ask: (to: { post?: string; phone?: string }, minutes: Minutes, name: string) => run<{ code: string; why?: 'no' | 'many' }>('asks:ask', { key, name, minutes, ...to }),
+  answer: (id: string, say: 'yes' | 'later' | 'no' | 'gone') => run<void>('asks:answer', { key, id, say }),
+  inbox: (got: (inbox: Inbox | null) => void) =>
+    followHere<{ asks: Seen<Ask>[]; groups: Inbox['groups'] }, Inbox>('asks:inbox', { key }, (i) => ({ ...i, asks: i.asks.map((a) => here<Ask>(a, AWAY)) }), got, 10_000),
+
+  // ------------------------------------------------------------ groups
+  group: {
+    create: (title: string, name: string) => run<string>('groups:create', { key, name, title }),
+    invite: (code: string, phones: string[]) => run<void>('groups:invite', { key, code, phones }),
+    join: (code: string, name: string) => run<void>('groups:join', { key, code, name }),
+    leave: (code: string) => run<void>('groups:leave', { key, code }),
+    remove: (code: string, phone: string) => run<void>('groups:remove', { key, code, phone }),
+    plan: (code: string, plan: { at: number; text: string; activity: Activity; minutes: Minutes }) => run<void>('groups:plan', { key, code, ...plan }),
+    coming: (code: string, yes: boolean) => run<void>('groups:coming', { key, code, yes }),
+    call: (code: string, activity: Activity, minutes: Minutes) => run<string>('groups:call', { key, code, activity, minutes }),
+    watch: (code: string, got: (group: GroupView | null) => void) =>
+      followHere<Omit<GroupView, 'members'> & { members: Seen<GroupView['members'][number]>[] }, GroupView>('groups:view', { key, code }, (g) => ({ ...g, members: g.members.map((m) => here<GroupView['members'][number]>(m, AWAY)) }), got, 10_000),
+  },
+
+  // ------------------------------------------------------------ the wall
+  /** Ten posts. The next ten: give back the last page. phones = people you moved with. */
+  feed: (phones: string[], last?: FeedPage) => read<FeedPage>('wall:feed', { key, phones, lonely: last?.lonely ?? null, all: last?.all ?? null }),
+  post: (text: string, name: string, scene: string) => run<void>('wall:add', { text, name, key, scene }),
+  cheer: (id: string) => run<void>('wall:cheer', { id, key }),
+  report: (id: string) => run<void>('wall:report', { id, key }),
+  takeDown: (id: string) => run<void>('wall:takeDown', { id, key }),
+};

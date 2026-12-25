@@ -112,9 +112,17 @@ export function playAlong(s: Session, muted: boolean) {
   };
   const say = (text: string) => on && speak(text);
 
+  const way = s.activity !== 'home';
+  const HELLO = { home: 'Hey. Take your time.', walk: 'Hey. Shoes on, phone away. I talk, you walk.', ride: 'Hey. Eyes on the road, I do the talking.' };
   const introduce = () => {
-    const first = s.block === 0;
-    say(`${first ? 'Hey. Take your time.' : 'And breathe. Next,'} ${s.move.name}. ${s.move.help}`);
+    const move = `${s.move.name}. ${s.move.help}`;
+    if (!s.block) return say(way ? `${HELLO[s.activity]} ${s.move.name}.` : `${HELLO.home} ${move}`);
+    say(`And breathe. Next, ${move}`);
+  };
+  /** The next part of a walk or a ride, and how long it still is. */
+  const onTheWay = () => {
+    const left = Math.round((s.length - s.at) / 60);
+    say(`${s.move.name}. ${s.move.help} ${left > 1 ? `${left} minutes to go.` : 'The last bit.'}`);
   };
   loud(0.35, 2);
   introduce();
@@ -130,12 +138,17 @@ export function playAlong(s: Session, muted: boolean) {
     }),
     s.on('second', (n) => {
       if (s.resting) return void (on && n! <= 3 && countIn(n!));
+      if (way) return void (n === 3 && s.block === s.families.length - 1 && say('Three, two, one.'));
       if (n === 20) say('Half way.');
       if (n === 10 && s.family === 'core') loud(0, 0.8); // quiet: only you and your breath
       if (n === 5) say('Last five.');
     }),
-    s.on('pose', () => {
-      if (!s.resting && !s.paused) say(s.move.name);
+    s.on('next', () => {
+      if (on) nice();
+      onTheWay();
+    }),
+    s.on('shift', () => {
+      if (!s.resting) say(`${s.move.name}.${way ? ' ' + s.move.help : ''}`);
     }),
     s.on('frame', () => {
       if (!audio || !master) return;

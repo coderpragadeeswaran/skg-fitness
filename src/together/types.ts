@@ -1,57 +1,103 @@
-/* Moving together. Two services speak this language:
-   live.ts   the real one, over the internet (Convex)
-   local.ts  for two windows of one browser, when no server is set up. So the app always works. */
+/* What the pages get to see of the others. The shapes come from the queries in /convex. */
+import type { Activity, News, Pick } from '../../convex/meeting';
 import type { Minutes } from '../workout/plan';
+export type { Activity, Pick };
 
 export interface Person {
-  id: string;
+  id: string; // the public id of their phone
   name: string;
   me: boolean;
-  here: boolean; // heard from in the last half minute
+  here: boolean; // heard from a moment ago
+  picked: boolean;
+  pick: Pick | null; // null also when you may not see it yet
+  stays: boolean;
+  ready: boolean;
   resting: boolean;
   done: boolean;
-}
-export interface Run {
-  name: string;
-  at: number; // when they finished this workout
 }
 export interface RoomView {
   code: string;
   minutes: Minutes;
-  host: string;
   startsAt: number | null; // ms of the shared clock
+  round: number;
+  activity: Activity | null; // agreed on
+  own: boolean; // everybody does their own
+  news: { kind: News['kind']; who: string } | null;
+  lead: string; // id of the admin, '' between friends
+  asked: boolean; // groups: the admin asked "Can we start?"
+  countTo: number | null; // the others have time until then to say yes
   people: Person[];
-  runs: Run[]; // people who did this workout earlier: you can still go with them
+  gone: string[]; // names of people who left
+  runs: { name: string; at: number }[]; // did this workout earlier: you can still go beside them
+}
+export interface Ask {
+  id: string;
+  mine: boolean; // you asked, or they
+  phone: string;
+  name: string;
+  here: boolean; // they have the app open now
+  code: string; // the room
+  stranger: boolean;
+  at: number;
+  answer: 'open' | 'yes' | 'later' | 'no';
+  last: { at: number; minutes: number; activity: Activity } | null;
+}
+export interface Plan {
+  at: number; // when it happens
+  text: string;
+  activity: Activity;
+  minutes: Minutes;
+  said: number; // when the admin wrote it
+}
+export interface GroupNews {
+  code: string;
+  name: string;
+  admin: boolean; // you are the admin
+  from: string; // name of the admin
+  joined: boolean;
+  coming: boolean | null;
+  plan: Plan | null;
+  call: { at: number; room: string } | null;
+}
+export interface GroupView {
+  code: string;
+  name: string;
+  admin: boolean;
+  joined: boolean;
+  plan: Plan | null;
+  call: { at: number; room: string } | null;
+  members: { id: string; name: string; me: boolean; admin: boolean; joined: boolean; coming: boolean | null; here: boolean }[];
+}
+export interface Inbox {
+  asks: Ask[];
+  groups: GroupNews[];
 }
 export interface Post {
   id: string;
   who: string;
-  city: string;
   text: string;
+  scene: string; // the photo behind it
   at: number;
   mine: boolean;
+  near: boolean; // somebody you moved with, or from your group
+}
+export interface FeedPage {
+  posts: Post[];
+  lonely: number; // how far the lists were read, see convex/wall.ts
+  all: number;
+  end: boolean;
 }
 
-export interface Together {
+/** The line to the server: call a function, or follow the answer of a query. live.ts is the internet, local.ts is this browser. */
+export interface Wire {
   live: boolean; // true = works between two phones
   now(): number; // the shared clock
-  create(minutes: Minutes, name: string): Promise<string>;
-  join(code: string, name: string): Promise<void>;
-  watch(code: string, fn: (room: RoomView | null) => void): () => void;
-  begin(code: string): Promise<void>;
-  tell(code: string, state: { resting?: boolean; done?: boolean }): Promise<void>;
-  posts(fn: (posts: Post[]) => void): () => void;
-  post(text: string, name: string): Promise<void>;
-  cheer(id: string): Promise<void>;
-  report(id: string): Promise<void>;
-  takeDown(id: string): Promise<void>;
+  run<T>(fn: string, args: object): Promise<T>;
+  read<T>(fn: string, args: object): Promise<T>; // the answer of a query, once
+  follow<T>(fn: string, args: object, got: (value: T) => void): () => void;
 }
 
-/** Seconds between "Start together" and the first second, so that everybody hears it. */
-export const LEAD = 6;
-/** Five letters without the ones that look alike. */
-export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (n) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]).join('');
-/** This phone's own secret. It never leaves the service, others only see the name. */
+/** This phone's own secret. It goes to the server only, others never see it. */
 export function deviceKey(): string {
   const make = () => crypto.randomUUID();
   try {

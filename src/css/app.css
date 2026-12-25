@@ -155,3 +155,65 @@ section + section.part, .part { margin-top: 34px; }
 
 /* what follows the mouse (src/app/cursor.ts) */
 .cursor { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 400; pointer-events: none; }
+
+/* ------------------------------------------------ meeting before a workout (pages/Room.tsx, ui/Strips.tsx) */
+.meet, .group { overflow: auto; }
+.meet > p, .group > p { margin: 8px 0 12px; text-wrap: pretty; }
+.meet .space, .group .space { flex: 1; min-height: 12px; }
+.meet .told, .group .told { min-height: 22px; margin: 0 0 6px; }
+.meet .address { user-select: text; -webkit-user-select: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; }
+.links { min-height: 46px; flex-wrap: wrap; flex: none; }
+.tip { margin: 0 0 10px; }
+.waiting { font-size: calc(var(--k) * 32px); line-height: 1; min-height: 60px; display: grid; align-items: center; text-align: center; }
+
+.length { display: flex; align-items: baseline; gap: 2px; font-size: 14px; }
+.length button { min-width: 34px; min-height: 44px; text-align: center; opacity: 0.55; font-size: 16px; }
+.length button[aria-checked='true'] { opacity: 1; font-weight: var(--t-b); font-size: 22px; }
+
+/* three slanted strips, edge to edge. The chosen one takes all the room */
+.strips { flex: 1 1 260px; min-height: 216px; max-height: 420px; margin: 4px -20px 14px; display: flex; flex-direction: column; }
+.strip { --cut: 14px; flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 20px; text-align: left; color: #15110b; overflow: hidden;
+  margin-top: calc(var(--cut) * -1); clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%); transition: flex-grow 620ms var(--io), opacity 420ms var(--io); }
+.strip:first-child { margin-top: 0; }
+.strip .d { font-size: calc(var(--k) * 58px); line-height: 0.9; white-space: nowrap; transition: font-size 620ms var(--io); }
+.strip .small { text-align: right; font-size: 14px; line-height: 1.25; }
+.strip .small i { font-style: normal; }
+.strip .small b { display: inline-block; margin: 2px 0 2px 6px; padding: 5px 12px 6px; background: #15110b; color: #fffcf4; font-size: 15px; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); animation: rise-in 420ms var(--out); }
+.strip[aria-pressed='true']::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: #15110b; }
+.strip:disabled { cursor: default; }
+.one-left .strip { flex-grow: 0.0001; opacity: 0; }
+.one-left .strip.won { flex-grow: 1; opacity: 1; }
+.one-left .strip.won { flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; }
+.one-left .strip.won .d { font-size: calc(var(--k) * 86px); }
+.one-left .strip.won .small { text-align: left; font-size: 17px; }
+.one-left .strip.won .small b { margin: 0 6px 4px 0; font-size: 17px; }
+.strip.won .d.count { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: calc(var(--k) * 210px); line-height: 0.8; }
+@keyframes rise-in { from { transform: translateY(14px); opacity: 0; } }
+
+/* groups */
+.group .part { margin-top: 18px; }
+.group .line { display: flex; align-items: center; gap: 14px; min-height: 52px; }
+.group .line span { flex: none; min-width: 70px; }
+.group .line input { flex: 1; min-width: 0; height: 44px; font: inherit; font-size: 18px; color: inherit; background: none; border: 0; border-bottom: 2px solid currentColor; border-radius: 0; user-select: text; -webkit-user-select: text; color-scheme: light dark; }
+.group .line input:focus-visible { outline: none; border-bottom-width: 4px; }
+.group .main-btn { margin: 8px 0; }
+.roomies li button.d { text-align: left; min-height: 44px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.roomies .fine { text-align: right; }
+
+/* what others want from you */
+.notice { z-index: 60; }
+.notice .d { font-size: calc(var(--k) * 38px); line-height: 1; text-wrap: balance; }
+.notice p:not(.d) { margin: 8px 0 14px; }
+
+/* today: what */
+.what { display: flex; gap: 6px 20px; margin: 2px 0 6px; }
+.what button { min-height: 44px; font-size: 18px; opacity: 0.62; }
+.what button[aria-checked='true'] { opacity: 1; font-weight: var(--t-b); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+/* on the way: the buttons sleep so a pocket cannot press them */
+.wake { position: absolute; inset: 0; z-index: 9; }
+.hud.asleep button { pointer-events: none; }
+.hud.asleep .down, .hud.asleep .tools { opacity: 0; }
+.hud .down, .hud .tools { transition: opacity 500ms; }
+@media (max-height: 700px) { .strip .d { font-size: calc(var(--k) * 46px); } .strips { min-height: 180px; } }
+@media (prefers-reduced-motion: reduce) { .strip, .strip .d { transition: none; } .strip .small b { animation: none; } }

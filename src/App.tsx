@@ -19,6 +19,10 @@ import { Settings } from './pages/Settings';
 import { Workout } from './pages/Workout';
 import { Done } from './pages/Done';
 import { OneMove } from './pages/OneMove';
+import { Ready } from './pages/Ready';
+import { Group } from './pages/Group';
+import { Notices } from './ui/Notices';
+import { openInbox } from './app/inbox';
 
 const PAGES: Record<PageName, ComponentType<{ arg: string }>> = {
   landing: Landing,
@@ -31,10 +35,13 @@ const PAGES: Record<PageName, ComponentType<{ arg: string }>> = {
   workout: Workout,
   done: Done,
   onemove: OneMove,
+  ready: Ready,
+  group: Group,
 };
 
 startStage();
 useStore.getState().visit();
+openInbox();
 // a new choice reaches the photo screens before React draws again
 useStore.subscribe((s, old) => {
   if (s.choices !== old.choices) applyLook(s.choices);
@@ -57,6 +64,7 @@ export function App() {
     <div id="app">
       {ready && <Pages />}
       <Bar />
+      {ready && <Notices />}
       <Over />
       <p id="told" aria-live="polite" />
     </div>

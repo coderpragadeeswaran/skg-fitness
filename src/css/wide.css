@@ -100,3 +100,16 @@
 [data-device='laptop'] .hud .down button { font-size: 20px; }
 [data-device='laptop'] .leave .sheet { left: 50%; right: auto; bottom: 0; width: 520px; margin-left: -260px; }
 @media (prefers-reduced-motion: reduce) { [data-device='laptop'] .person-band img { transition: none; } }
+
+/* the meeting on a wide window: words left, the three strips right. Groups: one calm column */
+[data-device='laptop'] .one.meet { grid-template-columns: minmax(340px, 0.8fr) 1.2fr; align-content: stretch; grid-auto-rows: min-content; }
+[data-device='laptop'] .one.meet > * { grid-column: 1; }
+[data-device='laptop'] .one.meet > .row:first-child { grid-column: 1 / -1; }
+[data-device='laptop'] .one.meet > .big { grid-column: 1; grid-row: auto; }
+[data-device='laptop'] .one.meet > .strips { grid-column: 2; grid-row: 2 / span 12; height: calc(100vh - 150px); max-height: none; margin: 0 calc(var(--side) * -1) 0 0; }
+[data-device='laptop'] .meet .strip .d { font-size: calc(var(--k) * 96px); }
+[data-device='laptop'] .meet .one-left .strip.won .d { font-size: calc(var(--k) * 130px); }
+[data-device='laptop'] .meet .strip .small { font-size: 17px; }
+[data-device='laptop'] .meet .strip { --cut: 26px; padding: 0 40px; }
+[data-device='laptop'] .meet > p { font-size: 19px; margin: 14px 0 20px; }
+[data-device='laptop'] .one.group { display: block; max-width: 760px; margin: 0 auto; }

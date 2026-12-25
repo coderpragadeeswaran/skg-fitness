@@ -1,3 +1,4 @@
+import './together/allow';
 import { createRoot } from 'react-dom/client';
 import { LaptopFrame } from './LaptopFrame';
 import { stayFresh } from './app/fresh';

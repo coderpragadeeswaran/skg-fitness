@@ -1,12 +1,15 @@
 import { App } from '../stage';
+import { names } from '../app/activity';
 import { withSample } from '../app/companion';
+import { moveWith, sayYes, useInbox } from '../app/inbox';
 import { go } from '../app/nav';
 import { SAMPLES } from '../app/people';
 import { today, useStore } from '../app/store';
 import { dayName, dayOf, daysBetween } from '../app/week';
 import { Crew } from '../ui/Crew';
 import { Hero } from '../ui/Hero';
-import { Big, MainButton, useLine } from '../ui/parts';
+import { Big, Link, MainButton, useLine } from '../ui/parts';
+import { whenIs } from './Group';
 
 const ago = (at: number) => {
   const day = dayOf(new Date(at));
@@ -15,28 +18,61 @@ const ago = (at: number) => {
 };
 const goWith = (id: string) => {
   withSample(id);
-  go('workout');
+  go('ready', id);
 };
 
 /** Everybody you can move with: your own friends first, then people who did it earlier. */
 export function People() {
   const friends = useStore((s) => s.friends);
+  const { asks, groups } = useInbox();
+  const waiting = asks.filter((a) => !a.mine && (a.answer === 'open' || a.answer === 'later'));
+  const mine = groups.filter((g) => g.joined);
   const title = useLine(() => App.say('people.title').replace(', ', ',\n'));
   return (
     <>
       <Hero scene="liked35" words={title} high={0.52} line={0.4} />
       <header className="head">
         <h1 className="sr">{title}</h1>
-        <p style={{ marginBottom: 16 }}>Send a friend the link. They tap it and you start together. No sign up, no app store.</p>
-        <MainButton text="Invite a friend" onPress={(from) => go('room', 'new', from)} />
+        <p style={{ marginBottom: 16 }}>New people come with a link, no sign up, no app store. After that everything happens in here.</p>
+        <MainButton text="Invite somebody new" onPress={(from) => go('room', 'new', from)} />
       </header>
+      {waiting.length > 0 && (
+        <section className="part pad card">
+          <Big as="h2" text="They asked you" width={250} height={34} />
+          <ul className="roomies">
+            {waiting.map((a) => (
+              <li key={a.id}>
+                <span className="d">{a.name}</span>
+                <span className="fine">
+                  {a.here ? 'here now' : 'not here now'} <Link onPress={() => sayYes(a)}>Meet</Link>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="part pad card">
+        <Big as="h2" text={mine.length ? 'Your groups' : 'A group?'} width={mine.length ? 230 : 180} height={34} />
+        <ul className="roomies">
+          {mine.map((g) => (
+            <li key={g.code}>
+              <button type="button" className="d" onClick={() => go('group', g.code)}>
+                {g.name}
+              </button>
+              <span className="fine">{g.call ? 'the room is open' : g.plan ? whenIs(g.plan.at) : g.admin ? 'you lead' : names([g.from]) + ' leads'}</span>
+            </li>
+          ))}
+        </ul>
+        {!mine.length && <p style={{ margin: '4px 0 6px' }}>Friends, neighbours, the team. One says when, the others say “I’m in”, and all start on the same second.</p>}
+        <Link onPress={() => go('group', 'new')}>Make a group</Link>
+      </section>
       {friends.length > 0 && (
         <section className="part">
           <div className="pad">
             <Big as="h2" text="Your people" width={230} height={34} />
           </div>
           <Crew
-            people={friends.map((f) => ({ id: f.id, name: f.name, at: f.at, line: `together ${ago(f.at)}`, call: 'Again?', onGo: () => go('room', 'new') }))}
+            people={friends.map((f) => ({ id: f.id, name: f.name, at: f.at, line: `together ${ago(f.at)}`, call: 'Again?', onGo: () => (f.id === f.name ? go('room', 'new') : void moveWith({ phone: f.id }, f.name)) }))}
           />
         </section>
       )}

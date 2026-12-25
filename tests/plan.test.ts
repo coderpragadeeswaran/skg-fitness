@@ -26,6 +26,9 @@ test('after a workout today is used up and the week has three days again', () =>
 test('10, 6 and 3 minutes really take that long', () => {
   for (const m of [10, 6, 3] as Minutes[]) expect(Math.abs(lengthOf(m) - m * 60)).toBeLessThanOrEqual(10);
 });
+test('a walk, a ride and an exercise of the same length end on the same second', () => {
+  for (const m of [10, 6, 3] as Minutes[]) expect([lengthOf(m, 'walk'), lengthOf(m, 'ride')]).toEqual([lengthOf(m), lengthOf(m)]);
+});
 test('two phones with the same start are in the same move at every second', () => {
   for (let t = 0; t < lengthOf(6); t++) expect(momentAt(6, t)).toEqual(momentAt(6, t));
   expect(momentAt(6, 0)).toMatchObject({ block: 0, resting: true });

@@ -1,22 +1,18 @@
-/* Moving together over the internet. Convex keeps the rooms and the wall and tells every phone when something changes.
-   The functions that run on the server are in /convex. */
+/* The line over the internet. Convex runs the functions in /convex and tells every phone when something changes. */
 import { ConvexClient } from 'convex/browser';
-import { anyApi } from 'convex/server';
-import { deviceKey, type Post, type RoomView, type Together } from './types';
+import { makeFunctionReference } from 'convex/server';
+import type { Wire } from './types';
 
-export function liveTogether(url: string): Together {
+export function liveWire(url: string): Wire {
   const convex = new ConvexClient(url);
-  const { rooms, wall } = anyApi;
-  const key = deviceKey();
   let offset = 0; // server clock minus phone clock
-  const now = () => Date.now() + offset;
 
   /** Asks the server for the time, three times, and trusts the quickest answer. */
   const setClock = async () => {
     let best = Infinity;
     for (let i = 0; i < 3; i++) {
       const sent = Date.now();
-      const server: number = await convex.mutation(rooms.time, {});
+      const server = (await convex.mutation(makeFunctionReference<'mutation'>('phones:time'), {})) as number;
       const trip = Date.now() - sent;
       if (trip < best) {
         best = trip;
@@ -28,46 +24,12 @@ export function liveTogether(url: string): Together {
 
   return {
     live: true,
-    now,
-    create: (minutes, name) => convex.mutation(rooms.create, { minutes, name }),
-    async join(code, name) {
-      await clock;
-      await convex.mutation(rooms.join, { code, name, key });
+    now: () => Date.now() + offset,
+    async run(fn, args) {
+      if (fn === 'rooms:join') await clock; // a start time is worth nothing without the right clock
+      return convex.mutation(makeFunctionReference<'mutation'>(fn), args as Record<string, never>);
     },
-    watch(code, fn) {
-      let last: (Omit<RoomView, 'people'> & { people: (Omit<RoomView['people'][number], 'here'> & { seen: number })[] }) | null = null;
-      const show = () => fn(last && { ...last, people: last.people.map(({ seen, ...p }) => ({ ...p, here: now() - seen < 30_000 })) });
-      const off = convex.onUpdate(rooms.view, { code, key }, (room) => {
-        last = room;
-        show();
-      });
-      const beat = setInterval(() => {
-        void convex.mutation(rooms.tell, { code, key });
-        show();
-      }, 12_000);
-      return () => {
-        clearInterval(beat);
-        off();
-      };
-    },
-    async begin(code) {
-      await convex.mutation(rooms.begin, { code, key });
-    },
-    async tell(code, state) {
-      await convex.mutation(rooms.tell, { code, key, ...state });
-    },
-    posts: (fn) => convex.onUpdate(wall.list, { key }, (posts: Post[]) => fn(posts)),
-    async post(text, name) {
-      await convex.mutation(wall.add, { text, name, key });
-    },
-    async cheer(id) {
-      await convex.mutation(wall.cheer, { id, key });
-    },
-    async report(id) {
-      await convex.mutation(wall.report, { id, key });
-    },
-    async takeDown(id) {
-      await convex.mutation(wall.takeDown, { id, key });
-    },
+    read: (fn, args) => convex.query(makeFunctionReference<'query'>(fn), args as Record<string, never>) as Promise<never>,
+    follow: (fn, args, got) => convex.onUpdate(makeFunctionReference<'query'>(fn), args as Record<string, never>, (value) => got(value as never)),
   };
 }
