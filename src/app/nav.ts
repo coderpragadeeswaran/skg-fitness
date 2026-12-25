@@ -24,13 +24,13 @@ const parse = (hash: string): Pick<Place, 'page' | 'arg'> => {
 
 type Goal = Pick<Place, 'page' | 'arg'>;
 let wanted: Goal | null = null;
-/** On the first visit the questions come before everything but the landing page. The page somebody wanted waits, so an invite is never lost. */
+/** On the first visit the app opens on the questions, the landing page comes from the second visit on. The page somebody wanted waits, so an invite is never lost. */
 function gate(to: Goal): Goal {
   const { setup } = useStore.getState();
   if (setup === 'done' && to.page === 'hello' && !to.arg) return { page: 'today', arg: '' };
-  if (setup === 'done' || to.page === 'landing' || to.page === 'hello' || trial('move')) return to;
+  if (setup === 'done' || to.page === 'hello' || trial('move')) return to;
   // new here: a link of a friend stays the goal, everything else becomes Today, where the answers are already set
-  wanted = setup === 'name' || (to.arg && to.arg !== 'new') ? to : null;
+  wanted = (setup === 'name' && to.page !== 'landing') || (to.arg && to.arg !== 'new') ? to : null;
   return { page: 'hello', arg: '' };
 }
 /** The questions are answered. */

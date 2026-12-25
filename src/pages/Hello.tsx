@@ -6,16 +6,18 @@ import { alone, withSample } from '../app/companion';
 import { go, goOn, invited } from '../app/nav';
 import { more, must, someNumbers, type About, type Option } from '../app/questions';
 import { useStore } from '../app/store';
+import { NAME } from '../app/name';
 import { together } from '../together';
 import { cleanHandle, isHandle } from '../../convex/words';
 import { Hero } from '../ui/Hero';
 import { Link, MainButton } from '../ui/parts';
 
+const BESIDE = { zoom: 1.4, pos: [1, 0.43] as [number, number] }; // on a wide window the runner of the first photo stands left of the name
 const TAKES = 380; // ms in which the chosen strip fills the place
 const WAY = { walk: 'pavement', run: 'track-shadow', ride: 'handlebar', home: 'on-the-mat' };
 /** Which photo stands behind which question. After "what do you do" it follows the answer. */
 const sceneOf = (id: string, a: About) =>
-  ({ name: 'big-sky', level: 'bowl', most: 'liked52', time: WAY[a.most ?? 'walk'], start: a.level === 'new' ? 'by-the-window' : 'push-up', beside: 'horizon', days: 'ridge', clothes: App.device === 'laptop' ? 'pavement' : 'long-shadow', quiet: 'liked85', words: 'big-sky' })[id] ?? 'peak';
+  ({ name: 'liked52', level: 'bowl', most: 'liked03', time: WAY[a.most ?? 'walk'], start: a.level === 'new' ? 'by-the-window' : 'push-up', beside: 'horizon', days: 'ridge', clothes: App.device === 'laptop' ? 'pavement' : 'long-shadow', quiet: 'liked85', words: 'big-sky' })[id] ?? 'peak';
 
 export function Hello({ arg }: { arg: string }) {
   const { about, setup, answer, set } = useStore();
@@ -26,7 +28,7 @@ export function Hello({ arg }: { arg: string }) {
   const [i, setI] = useState(() => {
     const { handle, wish } = useStore.getState();
     if (arg === 'more') return MUST;
-    if (arg === 'again' || onlyName || (!handle && !wish)) return 0;
+    if (arg === 'again' || onlyName || (!handle && !wish) || about.level === undefined) return 0; // a username that is there already waits for a yes
     const open = first.findIndex((q) => about[q.id] === undefined); // the app was closed in between
     return open < 0 ? first.length : open + 1;
   });
@@ -51,6 +53,7 @@ export function Hello({ arg }: { arg: string }) {
     if (id === 'beside') (o.id === 'me' ? alone : withSample)();
     setTimeout(next, App.reduced ? 0 : TAKES);
   };
+  const welcome = !arg && i === 0; // the very first screen of the app: it also says what this is
   const back = i > (arg === 'more' ? MUST : 0) ? () => setI(i - 1) : arg ? () => go('you') : null;
 
   // the photo of the next question is there before it comes
@@ -62,8 +65,8 @@ export function Hello({ arg }: { arg: string }) {
   }, [i, about.most]);
 
   return (
-    <div className={'ask ask-' + id}>
-      <Photos scene={sceneOf(id, about)} words={question?.ask ?? 'What do they\ncall you?'} n={i} />
+    <div className={'ask ask-' + id + (welcome ? ' welcome' : '')}>
+      <Photos scene={sceneOf(id, about)} words={question?.ask ?? 'What do they\ncall you?'} n={i} top={welcome ? 56 : 0} />
       <div className="ask-top">
         <div className="way" aria-hidden="true">
           {Array.from({ length: optional ? rest.length : onlyName ? 1 : MUST }, (_, k) => (
@@ -71,9 +74,10 @@ export function Hello({ arg }: { arg: string }) {
           ))}
         </div>
         <div className="row">
-          {back ? <Link onPress={back}>Back</Link> : <span />}
+          {back ? <Link onPress={back}>Back</Link> : <b>{NAME}</b>}
           {optional && <Link onPress={end}>{i === MUST ? 'Skip all of these' : 'Skip the rest'}</Link>}
         </div>
+        {welcome && <p>Move with a friend, each your own way.{!onlyName && ' 5 quick questions first.'}</p>}
       </div>
       <div className="ask-low" key={i}>
         {!question ? (
@@ -95,16 +99,16 @@ export function Hello({ arg }: { arg: string }) {
 }
 
 /** The photo with the question behind the person. The next one comes up over the old one. */
-function Photos({ scene, words, n }: { scene: string; words: string; n: number }) {
-  const [list, setList] = useState([{ scene, words, n }]);
+function Photos({ scene, words, n, top }: { scene: string; words: string; n: number; top: number }) {
+  const [list, setList] = useState([{ scene, words, n, top }]);
   const last = list[list.length - 1];
-  if (last.n !== n || last.words !== words) setList([last, { scene, words, n }]);
+  if (last.n !== n || last.words !== words) setList([last, { scene, words, n, top }]);
   return (
     <>
       <h1 className="sr">{words}</h1>
       {list.map((p) => (
         <div key={p.n + p.words} className="ask-photo" aria-hidden="true">
-          <Hero scene={p.scene} words={p.words} high={0.82} top={App.device === 'laptop' ? 92 : 64} line={0.27} />
+          <Hero scene={p.scene} words={p.words} high={p.top ? 1 : 0.82} crop={p.top && App.device === 'laptop' ? BESIDE : undefined} top={p.top + (App.device === 'laptop' ? 92 : 64)} line={p.top ? 0.22 : 0.27} />
         </div>
       ))}
     </>
@@ -165,7 +169,7 @@ function Username({ onDone }: { onDone: () => void }) {
   const own = /\p{N}$/u.test(word); // they wrote a number themselves
   const wishes = useMemo(() => {
     const bare = word.replace(/\p{N}+$/u, '');
-    return [...(own ? [word] : handle && bare === handle.replace(/\p{N}+$/u, '') ? [handle] : []), ...(bare ? numbers.map((n) => bare + n) : [])].filter((h, k, all) => isHandle(h) && all.indexOf(h) === k).slice(0, 10);
+    return [...(own ? [word] : handle && text === name ? [handle] : []), ...(bare ? numbers.map((n) => bare + n) : [])].filter((h, k, all) => isHandle(h) && all.indexOf(h) === k).slice(0, 10);
   }, [word, numbers]);
 
   useEffect(() => {
@@ -207,7 +211,7 @@ function Username({ onDone }: { onDone: () => void }) {
     onDone();
   };
   return (
-    <div className={'ask-name' + (typing ? ' typing' : '')} ref={box}>
+    <div className={'ask-name' + (typing ? ' typing' : '') + (!typing && !word ? ' empty' : '')} ref={box}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -217,7 +221,7 @@ function Username({ onDone }: { onDone: () => void }) {
         <input ref={field} className="d" value={text} placeholder="Your name" aria-label="Your name" maxLength={16} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} onChange={(e) => setText(e.target.value)} />
       </form>
       <p className="ask-line" aria-live="polite">
-        {note || (free.length ? 'Tap the one you like. Friends find you with it.' : 'Your name and a number, like maya45. No password, no email.')}
+        {note || (handle && free[0] === handle ? `${handle} is yours. Tap it to keep it, or take another one.` : free.length ? 'Tap the one you like. Friends find you with it.' : 'Your name and a number, like maya45. No password, no email.')}
       </p>
       {free.length > 0 && <Answers options={free.map((h) => ({ id: h, text: h }))} mine={handle} chosen={taken} onPick={(o) => void take(o.id)} />}
       {free.length > 0 && !taken && (

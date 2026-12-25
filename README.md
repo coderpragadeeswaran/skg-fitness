@@ -8,7 +8,7 @@ No sign up, no install. On a laptop it shows as a phone. The whole window is a c
 
 ## Try it
 
-1. Open the link and press **Go**. The first time there are five quick questions, then up to five more that you can skip. After that it is one tap.
+1. Open the link. The first time it starts with five quick questions, then up to five more that you can skip. From the second visit on it opens with a big **Go**.
 2. For two people: **People**, **Invite somebody new**, send the link. Both pick what to do, both say yes, and it starts on both phones.
 3. For more people: **People**, **Make a group**. For a streak: do something, then **People**, **Send a streak**.
 4. To let a friend watch you live: **People**, **Find somebody**, type their username, **Add friend**. When they said yes, press **Share live** under their name. To stop: **Stop**, and yes to "Are you sure?".
@@ -38,7 +38,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 ## How it works
 
-**Five questions, once.** A username, the level, what you do most, how long, and one question that is different for a beginner, somebody in between and an expert. Then up to five more, each with a Skip. No question is asked without a use: `apply` in `src/app/questions.ts` says what each answer changes (the version of every move, activity, minutes, the days of the plan, quiet or loud), and a test checks that every answer changes something. The answers stay on the phone. Somebody who comes with an invite answers only the five and lands in that room. Nothing about weight, body, illness or age is asked.
+**Five questions, once.** Everybody answers them, also a phone that knew the app before (its days and friends stay). A username, the level, what you do most, how long, and one question that is different for a beginner, somebody in between and an expert. Then up to five more, each with a Skip. No question is asked without a use: `apply` in `src/app/questions.ts` says what each answer changes (the version of every move, activity, minutes, the days of the plan, quiet or loud), and a test checks that every answer changes something. The answers stay on the phone. Somebody who comes with an invite answers only the five and lands in that room. Nothing about weight, body, illness or age is asked.
 
 **A username, but no login.** A name and a number, like maya45. The server gives each one to one phone only, also when two people press at the same moment. There is no password: it is how friends find you, not a key.
 

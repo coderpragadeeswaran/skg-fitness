@@ -5,6 +5,13 @@
 @keyframes photo-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 .ask-top { position: absolute; left: 20px; right: 20px; top: calc(12px + env(safe-area-inset-top)); color: var(--lit); text-shadow: 0 0 12px rgb(0 0 0 / 0.6); z-index: 2; }
 .ask-photo::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 96px; background: linear-gradient(rgb(0 0 0 / 0.5), transparent); }
+/* the first screen of all: the name of the app and what it is */
+.ask-top b { font-size: 20px; line-height: 44px; }
+.ask-top p { font-size: 17px; line-height: 1.3; font-weight: var(--t-b); text-wrap: balance; max-width: 22em; margin-top: -2px; }
+.welcome .ask-top { color: var(--dim); text-shadow: none; } /* its photo has a bright sky */
+.welcome .ask-photo::after { content: none; }
+.ask-name { transition: transform 460ms var(--io2); }
+.welcome .ask-name.empty { transform: translateY(calc(3.3 * var(--row) - 20px)); } /* before the names come the photo has the whole screen */
 .ask-top .way { display: flex; gap: 4px; }
 .ask-top .way i { flex: 1; height: 4px; border-radius: 2px; background: currentColor; opacity: 0.35; }
 .ask-top .way i.gone { opacity: 1; }
@@ -115,6 +122,7 @@
   .ask .long .strip { gap: 3px; padding-top: 6px; }
   .ask .long .strip .d { font-size: calc(var(--k) * 33px); }
   .ask-name { --row: 52px; }
+  .welcome .ask-name:not(.empty)::before { inset: -18px 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 86%, transparent) 26px); }
   .ask-name input { height: 58px; font-size: calc(var(--k) * 42px); }
 }
 @media (max-width: 380px) {
@@ -128,3 +136,4 @@
 
 [data-device='laptop'] .ask-low > .ask-line, [data-device='laptop'] .week-slices { background: none; }
 .cheer .lnk + .lnk { margin-left: 14px; }
+[data-device='laptop'] .welcome .ask-name.empty { transform: none; }

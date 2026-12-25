@@ -42,6 +42,10 @@ const LEVELS: Option[] = [
   { id: 'pro', text: 'Expert', small: 'most days of the week' },
 ];
 
+/** What is still open on this phone. Everybody answers the five of `must` once, also a phone that knew the app before there were questions.
+    'new' = the five are open, 'name' = only the username is, 'done' = nothing. */
+export const openPart = (a: About, username: string): 'new' | 'name' | 'done' => (must(a).some((q) => a[q.id] === undefined) ? 'new' : username ? 'done' : 'name');
+
 /** Everybody answers these. */
 export function must(a: About): Question[] {
   return [
