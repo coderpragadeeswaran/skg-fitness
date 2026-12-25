@@ -15,7 +15,8 @@ import './_kit';
       for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .35})`; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, Math.random() * 2.4, 0, 7); x.fill(); }
       x.globalCompositeOperation = 'destination-out'; x.lineCap = x.lineJoin = 'round'; const wide = Math.max(W, H) * .17; let last = [-wide, H * .1];
       const at = (p) => { const n = 5, r = p * n, i = Math.floor(r), f = L.io(r - i), l = i % 2 ? 1 - f : f; return [W * (-.05 + 1.1 * l), H * (.06 + .92 * p) + Math.sin(l * Math.PI) * -H * .05]; };
-      L.run(ctx, [350, () => {}], [1500, (p) => { const a = at(Math.min(.9999, p)); for (const [w, o] of [[wide * 1.5, .25], [wide * 1.15, .5], [wide * .9, 1]]) { x.strokeStyle = `rgba(0,0,0,${o})`; x.lineWidth = w; x.beginPath(); x.moveTo(...last); x.lineTo(...a); x.stroke(); } last = a; }], [250, (p) => { c.style.opacity = 1 - p; }], [350, () => {}], [450, (p) => { const e = L.io(p); view.style.opacity = 1 - e; view.style.transform = `scale(${1 + e * .12})`; }]);
+      // the hand waits for the photo, or it would wipe onto nothing
+      Promise.race([view.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 2500))]).then(() => ctx.alive && L.run(ctx, [350, () => {}], [1500, (p) => { const a = at(Math.min(.9999, p)); for (const [w, o] of [[wide * 1.5, .25], [wide * 1.15, .5], [wide * .9, 1]]) { x.strokeStyle = `rgba(0,0,0,${o})`; x.lineWidth = w; x.beginPath(); x.moveTo(...last); x.lineTo(...a); x.stroke(); } last = a; }], [250, (p) => { c.style.opacity = 1 - p; }], [350, () => {}], [450, (p) => { const e = L.io(p); view.style.opacity = 1 - e; view.style.transform = `scale(${1 + e * .12})`; }]));
     }
   });
 })();

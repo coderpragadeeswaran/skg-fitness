@@ -54,3 +54,8 @@ it('who answered is not asked again, and only a missing username is asked alone'
   vi.resetModules();
   expect((await open({ setup: 'done', about })).store().setup).toBe('name');
 });
+it('a phone that saved a loading picture that is gone gets "Wipe it", the others keep theirs', async () => {
+  const saved = async (load?: string) => (vi.resetModules(), (await open({ visits: 4, choices: { theme: 'skg', ...(load && { load }) } })).store().choices);
+  for (const gone of ['each', 'steps', 'horizon', undefined]) expect(await saved(gone)).toMatchObject({ load: 'fog', theme: 'skg', greats: 'each' });
+  for (const kept of ['fog', 'laces', 'clock']) expect((await saved(kept)).load).toBe(kept);
+});

@@ -51,4 +51,16 @@ export async function lettersReady(ms = 2500) {
   const all = ['750 40px F-StickNoBills', '480 16px F-Gemunu', '700 16px F-Gemunu', '800 40px F-Manrope', '500 16px F-Manrope'];
   await Promise.race([Promise.all(all.map((f) => document.fonts.load(f).catch(() => []))), new Promise((ok) => setTimeout(ok, ms))]);
 }
+App.lettersReady = lettersReady;
+/** The page is there with its photos, so a loading screen may open. Not for ever: a slow line shows the page without them. */
+App.standing = async (ms = 3000) => {
+  const end = performance.now() + ms;
+  let pictures: HTMLImageElement[] = [];
+  const there = () => {
+    pictures = [...document.querySelectorAll<HTMLImageElement>('#stage .pg:not([inert]) img')].slice(0, 6);
+    return document.querySelector('#stage .pg') && pictures.every((i) => i.complete);
+  };
+  while (!there() && performance.now() < end) await new Promise((ok) => setTimeout(ok, 40));
+  await Promise.race([Promise.all(pictures.map((i) => i.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, 400))]);
+};
 export { App };

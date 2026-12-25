@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { NO_LIMITS, type Family, type Room } from '../workout/moves';
 import type { Activity, Minutes } from '../workout/plan';
-import { CHOICES, START, type ChoiceKey, type Choices } from './choices';
+import { CHOICES, START, known, type ChoiceKey, type Choices } from './choices';
 import { apply, openPart, type About } from './questions';
 import { trial } from './trial';
 import { afterWorkout, dayOf, daysBetween, firstPlan, flow, later, type Day } from './week';
@@ -126,7 +126,7 @@ export const useStore = create<State>()(
       // a new setting that an older visit did not know gets its start value
       merge: (saved, now) => {
         const old = (saved ?? {}) as Partial<State>;
-        const choices = { ...now.choices, ...old.choices };
+        const choices = { ...now.choices, ...known(old.choices ?? {}) };
         for (const key of Object.keys(CHOICES) as ChoiceKey[]) choices[key] = trial(key) ?? choices[key];
         // the answers count, not what an older version wrote down: a phone without them is asked, and keeps its days, friends and groups
         const setup = openPart(old.about ?? {}, old.handle || old.wish || '');

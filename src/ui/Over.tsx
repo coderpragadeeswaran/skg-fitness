@@ -18,7 +18,7 @@ const useOver = create<{ layer: Layer; next: Layer }>(() => ({ layer: null, next
 let count = 0;
 const show = (kind: 'load' | 'greats', id: string, great?: Great) => useOver.setState({ layer: { kind, id, great, n: ++count } });
 
-export const showLoad = (id?: string) => id !== 'off' && show('load', id && id !== 'each' ? id : pick('load', 'each'));
+export const showLoad = (id: string) => id !== 'off' && show('load', id);
 
 /** After days away a line about coming back, after a day that slipped one for a bad day, else one for the morning. The next one on every day. */
 function greatOfTheDay(): Great {

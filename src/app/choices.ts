@@ -61,7 +61,11 @@ export const CHOICES = {
     { id: 'shadow', name: 'Two shadows' },
     { id: 'tworooms', name: 'Two rooms' },
   ],
-  load: [EACH, { id: 'steps', name: 'Two walks' }, { id: 'horizon', name: 'Sun up' }, { id: 'fog', name: 'Wipe it' }],
+  load: [
+    { id: 'fog', name: 'Wipe it' },
+    { id: 'laces', name: 'Laces' },
+    { id: 'clock', name: 'Now' },
+  ],
   person: [
     { id: 'dots', name: 'Printed in dots' },
     { id: 'side', name: 'Side by side' },
@@ -85,10 +89,13 @@ export const START: Choices = {
   change: 'places',
   greats: 'each',
   move: 'numeral',
-  load: 'each',
+  load: 'fog',
   person: 'dots',
   wall: 'knock',
 };
+
+/** What a phone saved, without the things that are not in the lists any more. Those get the value of the start. */
+export const known = (saved: Partial<Choices>): Partial<Choices> => Object.fromEntries(Object.entries(saved).filter(([key, value]) => CHOICES[key as ChoiceKey]?.some((o) => o.id === value)));
 
 /** One of these on each visit. */
 // 'reel' is the one with all the photos, so it comes between the others
