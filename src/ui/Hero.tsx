@@ -36,7 +36,8 @@ function inkEnd(node: HTMLElement): number {
   const pen = document.createElement('canvas').getContext('2d')!;
   pen.font = `${look.fontWeight} ${look.fontSize} ${look.fontFamily}`;
   const m = pen.measureText(line.textContent!);
-  const base = line.offsetTop + (line.offsetHeight + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+  const high = line.offsetHeight - parseFloat(getComputedStyle(line).paddingBottom); // src/css/cracks.css adds some below
+  const base = line.offsetTop + (high + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
   return node.offsetTop + base + m.actualBoundingBoxDescent;
 }
 

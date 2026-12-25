@@ -22,7 +22,7 @@ export function Big({ text, width, height, as: Tag = 'h1' }: { text: string; wid
   }, [text, width, height, theme, size]);
   return (
     <Tag ref={el} className="d big" style={{ whiteSpace: 'pre' }}>
-      {first}
+      <span>{first}</span>
       <em>{last}</em>
     </Tag>
   );

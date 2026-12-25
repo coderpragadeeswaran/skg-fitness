@@ -1,5 +1,5 @@
 /* The two black and lime looks. Both have the colours of the company, the glass bar, the glow and the sparks.
-   data-lime='guide' = "SKG guide": as in their guide, with their font and cards with a light on the top edge.
+   data-lime='guide' = "Black and lime V": as in their guide, with their font and cards with a light on the top edge.
    data-lime='own'   = "Black and lime": our letters, open pages, and lines of light that travel. One glass card at most. */
 [data-lime] { --c0: #b7ff00; --c1: #f4f7f2; --c2: #8fc21a; --c3: #a4aea5; --c4: #d8ff7a; --c5: #cfd8cd; --c6: #7fae1a; --edge: 20px; --in: 24px; --round: 18px; }
 [data-lime][data-device='laptop'] { --edge: var(--side); --in: 34px; --round: 20px; }
@@ -81,7 +81,7 @@
 [data-lime][data-device='phone'] .today .choose { --in: 18px; margin-left: -8px; margin-right: -8px; }
 [data-lime][data-device='laptop'] .today .choose { display: grid; grid-template-columns: subgrid; padding: 20px 0 22px; margin: 14px calc(var(--in) * -0.6) 0; padding-left: calc(var(--in) * 0.6); padding-right: calc(var(--in) * 0.6); }
 
-/* ------------------------------------------------ SKG guide: cards */
+/* ------------------------------------------------ Black and lime V: cards */
 [data-lime='guide'] .card { padding: var(--in); border-radius: var(--round); background: linear-gradient(#151f16, #0e1410); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09); }
 [data-lime='guide'] .card::after { left: 6%; right: 6%; }
 [data-lime='guide'] section + section.card, [data-lime='guide'] .card.part { margin-top: 16px; }
@@ -120,7 +120,7 @@
 [data-lime='own'][data-device='laptop'] .all .card::before { left: 0; }
 [data-lime='own'][data-device='laptop'] .all .card:nth-of-type(2n)::after { left: -34px; }
 
-/* ------------------------------------------------ SKG guide: every card in a row has the same height, and cards of the same length stand together */
+/* ------------------------------------------------ Black and lime V: every card in a row has the same height, and cards of the same length stand together */
 [data-lime='guide'][data-device='laptop'] .all { display: grid; columns: auto; gap: 20px; }
 [data-lime='guide'][data-device='laptop'] [data-scene='you'] .all { grid-template-columns: 1fr 1fr; columns: auto; }
 [data-lime='guide'][data-device='laptop'] [data-scene='settings'] .all { grid-template-columns: repeat(3, 1fr); columns: auto; }

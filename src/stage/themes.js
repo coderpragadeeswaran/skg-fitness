@@ -171,7 +171,7 @@ App.themes = {
     pressed: 'background:#FFF1E8',
   },
   skg: {
-    name: 'SKG guide', line: "Exactly the company's own guide.", scheme: 'dark',
+    name: 'Black and lime V', line: "Exactly the company's own guide.", scheme: 'dark',
     lime: 'guide', // the two black and lime looks share src/css/lime.css. This one keeps the font and the cards of the guide
     colors: { bg: '#050706', bg2: '#0E1410', ink: '#F4F7F2', ink2: '#A4AEA5', pop: '#B7FF00', popInk: '#101800', alt: '#151F16', altInk: '#F4F7F2', line: '#1C1E1D' },
     big: { font: 'F-Manrope', weight: 800, width: '100%', axes: 'normal', spacing: '-0.04em', height: 1, k: 1, digit: 'auto' },

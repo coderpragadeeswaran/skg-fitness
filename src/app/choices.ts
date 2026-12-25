@@ -21,7 +21,7 @@ export const CHOICES = {
     { id: 'truck', name: 'Painted truck' },
     { id: 'night', name: 'Night ride' },
     { id: 'lime', name: 'Black and lime' },
-    { id: 'skg', name: 'SKG guide' },
+    { id: 'skg', name: 'Black and lime V' },
   ],
   screen: [
     { id: 'phone', name: 'Phone view' },

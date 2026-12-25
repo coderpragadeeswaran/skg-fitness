@@ -32,7 +32,7 @@ export function startStage() {
   App.data.back = daysAway(useStore.getState().log) > 3;
 }
 
-/** Colours, letters and button style. Praga's letters are the stencil ones; SKG guide keeps the font of the company. */
+/** Colours, letters and button style. Praga's letters are the stencil ones; Black and lime V keeps the font of the company. */
 export function applyLook(c: Choices) {
   const theme = App.themes[c.theme] ? c.theme : START.theme;
   const t = App.themes[theme];
@@ -49,7 +49,7 @@ export function applyLook(c: Choices) {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.colors.bg);
 }
 
-/** Waits for the letters (Praga's stencil pair and the one of SKG guide), but not for ever. */
+/** Waits for the letters (Praga's stencil pair and the one of Black and lime V), but not for ever. */
 export async function lettersReady(ms = 2500) {
   const all = ['750 40px F-StickNoBills', '480 16px F-Gemunu', '700 16px F-Gemunu', '800 40px F-Manrope', '500 16px F-Manrope'];
   await Promise.race([Promise.all(all.map((f) => document.fonts.load(f).catch(() => []))), new Promise((ok) => setTimeout(ok, ms))]);

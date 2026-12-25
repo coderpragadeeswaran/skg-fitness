@@ -162,7 +162,7 @@ section + section.part, .part { margin-top: 34px; }
 
 /* ------------------------------------------------ settings */
 .opts { position: relative; display: grid; margin: 4px 0 6px; }
-.opts .mark { display: none; } /* SKG guide has one dot that moves over (lime.css) */
+.opts .mark { display: none; } /* Black and lime V has one dot that moves over (lime.css) */
 .opt { display: flex; align-items: center; gap: 14px; min-height: 48px; width: 100%; font-size: 17px; }
 .opt i { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink2); }
 .opt[aria-checked='true'] i { border: 8px solid var(--pop); background: var(--popInk); }

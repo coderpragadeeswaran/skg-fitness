@@ -1,0 +1,32 @@
+/* Painted wall: colour runs along the cracks inside the big words, as on the start page of the same name (src/pieces/landing/cracks.js).
+   Only for the look "Black and lime V" (id skg). Small words, buttons and everything you read stay plain.
+   How it works: the letters themselves are see-through, and behind them lie two layers, cut to the letters: the picture of the cracks,
+   and below it the colour the word had before. It is still real text, and nothing is drawn again while it moves. */
+[data-theme='skg'] :is(
+  .big > :is(span, em), .cracked > span,                              /* the title of a page, words on a photo (kit.big) */
+  .num-big, .count, .waiting, .stand > .d, .fly, .v-finish-twoplaces .time, .hud .mv,   /* the countdown, the seconds, the move */
+  .time .dial .d, .sum .d, .days-two .d, .person-band .d,                 /* minutes, your week, a streak, people */
+  .strip .d, .five .d, .notice .d, .start h2, .set h2, .load-title .d, .v-load-clock .t
+) {
+  --cracks: url('./cracks/lime.webp');
+  background: var(--cracks) var(--crack-at, 0 0) / clamp(640px, 8.5em, 1100px) auto, linear-gradient(currentColor, currentColor);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* a lime word gets dark cracks, lime ones could not be seen */
+[data-theme='skg'] :is(.big em, .hero.light .cracked > span:last-child:not(:first-child)) { --cracks: url('./cracks/dark.webp'); }
+/* not every word has its cracks in the same place */
+[data-theme='skg'] :is(.big em, .cracked > span:nth-child(2), .strip:nth-child(2) .d, .set:nth-of-type(2n) h2, .count) { --crack-at: -170px -210px; }
+[data-theme='skg'] :is(.cracked > span:nth-child(3), .strip:nth-child(3) .d, .set:nth-of-type(3n) h2, .person-band:nth-child(2n) .d) { --crack-at: -390px -90px; }
+
+/* the layers must reach the tail of a g or a y. What is added inside is taken away outside, so nothing on the page moves */
+[data-theme='skg'] :is(.cracked > span, .strip .d, .five .d, .hud .mv, .notice .d) { padding-bottom: 0.25em; margin-bottom: -0.25em; }
+[data-theme='skg'] :is(.sum .d, .days-two .d) { padding-bottom: 0.05em; margin-bottom: -0.05em; }
+[data-theme='skg'] .person-band .who .d { padding-bottom: 0.25em; margin-bottom: calc(5px - 0.25em); }
+[data-theme='skg'] .start .comes h2 { padding-bottom: 0.25em; margin-bottom: calc(10px - 0.25em); }
+[data-theme='skg'] .set h2 { padding-bottom: 0.25em; margin-bottom: calc(8px - 0.25em); }
+[data-theme='skg'] .load-title .d { padding-bottom: 0.25em; margin-bottom: -0.25em !important; }
+/* a shadow of see-through letters would lie on top of them */
+[data-theme='skg'] .hud .mv { text-shadow: none; }
+[data-theme='skg'] .hud .lit .mv { filter: drop-shadow(0 0 7px rgb(0 0 0 / 0.5)); }

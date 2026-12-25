@@ -14,7 +14,7 @@ No sign up, no install. On a laptop it shows as a phone. The button **Full lapto
 4. For more people: **People**, **Make a group**. For a streak: do something, then **People**, **Send a streak**.
 5. To let a friend watch you live: **People**, **Find somebody**, type their username, **Add friend**. When they said yes, press **Share live** under their name. To stop: **Stop**, and yes to "Are you sure?".
 6. The questions again: **You**, **Change your answers**, or **Settings**, **Forget everything**.
-7. Other colours and screens: **You**, **Settings**. There are eleven looks. The app opens in **SKG guide**, the look of the design guide of the task. **Black and lime** has the same colours in our own design.
+7. Other colours and screens: **You**, **Settings**. There are eleven looks. The app opens in **Black and lime V**, the look of the design guide of the task. **Black and lime** has the same colours in our own design.
 
 To see the end of a workout without doing all of it, open `?move=numeral&skip#/workout`.
 

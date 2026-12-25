@@ -40,6 +40,7 @@ App.kit = (() => {
     words.forEach((x, i) => { size[x] = k[i]; });
     const b = lines(text, w, h, (x) => size[x] || 50, k[words.length] - k[words.length + 1], lead, max || 3);
     node.innerHTML = b.rows.map((r) => `<span style="display:block">${ctx.esc(r)}</span>`).join(' ');
+    node.classList.add('cracked'); // one look paints cracks into these words (src/css/cracks.css)
     node.style.fontSize = b.size.toFixed(1) + 'px';
     node.style.lineHeight = lead;
     node.style.paddingBottom = App.T.big ? '.25em' : ''; // the font of the guide has longer tails, the paint must reach them

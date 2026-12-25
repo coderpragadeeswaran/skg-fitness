@@ -1,5 +1,5 @@
 /* The sparks of the black and lime looks: small stars at the edges of the page, never behind words. And the cards: `seen` = in sight now
-   (their light stands still while nobody sees it), `in` = seen once, so in SKG guide they come in one after the other, only the first time. */
+   (their light stands still while nobody sees it), `in` = seen once, so in Black and lime V they come in one after the other, only the first time. */
 import { useEffect } from 'react';
 import { useNav, type PageName } from '../app/nav';
 
