@@ -1,4 +1,4 @@
-/* How long: 3 to 30 minutes, one by one. The − and + buttons, a swipe over the number, the mouse wheel or the arrow keys.
+/* How long: 3 to 30 minutes, one by one. The small arrows above and below it, a swipe over the number, the mouse wheel or the arrow keys.
    3, 6 and 10 stay as quick picks. */
 import { useEffect, useRef, useState } from 'react';
 import { LEAST, MOST } from '../../convex/meeting';
@@ -81,14 +81,23 @@ function Dial({ at, still }: { at: ReturnType<typeof useMinutes>; still: boolean
     </div>
   );
 }
-function Steps({ at, side }: { at: ReturnType<typeof useMinutes>; side: -1 | 1 }) {
+function Arrow({ at, side }: { at: ReturnType<typeof useMinutes>; side: -1 | 1 }) {
   return (
     <button type="button" className="step" aria-label={side < 0 ? 'One minute less' : 'One minute more'} disabled={at.shown === (side < 0 ? LEAST : MOST)} onClick={() => at.to(at.shown + side)}>
-      <i />
-      {side > 0 && <i />}
+      <svg viewBox="0 0 24 12" width="24" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={side < 0 ? 'M4 2.500 12 9.500 20 2.500' : 'M4 9.500 12 2.500 20 9.500'} />
+      </svg>
     </button>
   );
 }
+/** The number with its two arrows. */
+const Turn = ({ at, still = false }: { at: ReturnType<typeof useMinutes>; still?: boolean }) => (
+  <div className="turn">
+    {!still && <Arrow at={at} side={1} />}
+    <Dial at={at} still={still} />
+    {!still && <Arrow at={at} side={-1} />}
+  </div>
+);
 function Quick({ at }: { at: ReturnType<typeof useMinutes> }) {
   return (
     <span className="quick">
@@ -106,9 +115,7 @@ export function BigMinutes({ now, onPick }: Props) {
   const at = useMinutes(now, onPick);
   return (
     <div className="time">
-      <Dial at={at} still={false} />
-      <Steps at={at} side={-1} />
-      <Steps at={at} side={1} />
+      <Turn at={at} />
       <span className="unit">
         <span className="fine">minutes, you pick</span>
         <Quick at={at} />
@@ -121,10 +128,8 @@ export function Length({ now, onPick }: Props) {
   const at = useMinutes(now, onPick, 350);
   return (
     <div className="length">
-      {onPick && <Steps at={at} side={-1} />}
-      <Dial at={at} still={!onPick} />
+      <Turn at={at} still={!onPick} />
       <span>min</span>
-      {onPick && <Steps at={at} side={1} />}
       {onPick && <Quick at={at} />}
     </div>
   );

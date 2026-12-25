@@ -76,15 +76,17 @@ section + section.part, .part { margin-top: 34px; }
 @keyframes roll-up { from { transform: translateY(34%); opacity: 0.2; } }
 @keyframes roll-down { from { transform: translateY(-34%); opacity: 0.2; } }
 .dial[aria-disabled='true'] { cursor: default; }
-.step { flex: none; position: relative; width: 48px; height: 56px; }
-.step i { position: absolute; left: 50%; top: 50%; width: 22px; height: 4px; margin: -2px 0 0 -11px; background: currentColor; }
-.step i + i { transform: rotate(90deg); }
-.step:active i { background: var(--pop); }
+.turn { flex: none; display: grid; justify-items: center; }
+/* the arrows: small to look at, 44 px to hit. The free part of that lies away from the number */
+.step { width: 64px; height: 44px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; }
+.dial + .step { align-items: flex-start; padding: 8px 0 0; }
+.step svg { display: block; }
+.step:active { color: var(--pop); }
 .step:disabled { opacity: 0.3; }
-.time { display: flex; align-items: center; margin-left: -9px; height: 104px; }
-.time .dial { width: 1.12em; font-size: calc(var(--k) * 92px); height: 104px; display: flex; align-items: center; }
+.time { display: flex; align-items: center; margin-left: -9px; }
+.time .turn { margin: -8px 0; }
+.time .dial { width: 1.12em; font-size: calc(var(--k) * 92px); height: 78px; display: flex; align-items: center; }
 .time .dial .d { line-height: 0.8; padding-top: 0.06em; }
-.time .step + .step { margin-left: 2px; }
 .time .unit { margin-left: auto; }
 .time .unit .fine { display: block; white-space: nowrap; }
 .quick { display: flex; }
@@ -99,9 +101,20 @@ section + section.part, .part { margin-top: 34px; }
 .tog[aria-pressed='true'] i { background: var(--pop); border-color: var(--pop); }
 .tog[aria-pressed='true'] i::after { content: ''; width: 9px; height: 5px; border: solid var(--popInk); border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
 .tog[aria-pressed='true'] { font-weight: var(--t-b); }
-.days { display: flex; gap: 26px; align-items: baseline; margin: 12px 0 6px; }
-.days .d { font-size: calc(var(--k) * 30px); line-height: 1; white-space: nowrap; }
-.days .d:not(.next) { opacity: 0.6; }
+/* seven days: two rows on a phone, one on a wide window. Yours are bright, the free ones soft (ui/Week.tsx) */
+.days { display: grid; grid-template-columns: 1.36fr 1fr 1fr 1fr; gap: 6px; margin: 10px 0 6px; }
+.days button { min-height: 58px; text-align: left; }
+.days .d { display: block; font-size: calc(var(--k) * 28px); line-height: 1.05; white-space: nowrap; transition: opacity 220ms; }
+.days .fine { display: block; }
+.days button[aria-pressed='false'] .d { opacity: 0.5; }
+.days button[aria-pressed='true'] .fine { color: var(--ink); }
+
+/* ready? (pages/Start.tsx) */
+.today.start .under { padding-top: max(var(--words, 0px) + 20px, 100vh - var(--bar-h) - var(--free, 0px)); }
+.start .comes h2 { font-size: calc(var(--k) * 40px); line-height: 1; margin-bottom: 10px; }
+.start .comes li { font-size: 17px; line-height: 1.35; padding: 2px 0; }
+.start .yes { margin-top: 18px; }
+.start .yes .row { margin-top: 8px; }
 .fact { position: relative; }
 .fact .d { font-size: calc(var(--k) * 25px); line-height: calc(var(--d-lh) + 0.14); text-wrap: balance; margin: 8px 0 10px; }
 
@@ -148,7 +161,8 @@ section + section.part, .part { margin-top: 34px; }
 .one canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ------------------------------------------------ settings */
-.opts { display: grid; margin: 4px 0 6px; }
+.opts { position: relative; display: grid; margin: 4px 0 6px; }
+.opts .mark { display: none; } /* SKG guide has one dot that moves over (lime.css) */
 .opt { display: flex; align-items: center; gap: 14px; min-height: 48px; width: 100%; font-size: 17px; }
 .opt i { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink2); }
 .opt[aria-checked='true'] i { border: 8px solid var(--pop); background: var(--popInk); }
@@ -177,8 +191,7 @@ section + section.part, .part { margin-top: 34px; }
 
 
 @media (max-height: 700px) {
-  .time, .time .dial { height: 82px; }
-  .time .dial { font-size: calc(var(--k) * 72px); }
+  .time .dial { height: 62px; font-size: calc(var(--k) * 72px); }
 }
 @media (max-height: 640px) {
   .hello { font-size: 17px; }
@@ -204,10 +217,11 @@ section + section.part, .part { margin-top: 34px; }
 
 .length { display: flex; align-items: center; font-size: 14px; }
 .length .dial { font-size: 22px; font-weight: var(--t-b); }
-.length .dial .d { font: inherit; line-height: 44px; width: 1.25em; text-align: center; }
+.length .turn { margin: -14px 0 -18px; }
+.length .dial .d { font: inherit; line-height: 26px; width: 1.25em; text-align: center; }
 .length .dial .dg { width: auto; margin: 0; }
-.length .step { width: 40px; height: 44px; }
-.length .step i { width: 14px; height: 2.5px; margin: -1px 0 0 -7px; }
+.length .step { width: 48px; height: 40px; }
+.length .step svg { width: 18px; height: 9px; }
 .length .quick button { min-width: 32px; font-size: 16px; }
 
 /* three slanted strips, edge to edge. The chosen one takes all the room. The words stand on the same slant as their strip:

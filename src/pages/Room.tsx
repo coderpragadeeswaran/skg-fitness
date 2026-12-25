@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACTIVITY, clock, ing, names } from '../app/activity';
-import { alone, useCompanion, withEarlier } from '../app/companion';
+import { alone, startAlone, useCompanion, withEarlier } from '../app/companion';
 import { useInbox } from '../app/inbox';
 import { NAME } from '../app/name';
 import { go } from '../app/nav';
@@ -118,10 +118,9 @@ export function Room({ arg }: { arg: string }) {
     go('people');
   };
   const goAlone = () => {
-    alone(practice ? '' : code);
     if (me?.pick && me.pick !== 'any') useStore.getState().set({ activity: me.pick });
     useStore.getState().set({ minutes: room?.minutes ?? minutes });
-    go('workout');
+    startAlone(null, practice ? '' : code);
   };
   const invite = () => void send(`${room?.minutes ?? minutes} minutes, you and me?`, linkTo('room', code)).then(setNote);
 

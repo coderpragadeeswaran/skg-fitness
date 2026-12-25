@@ -1,5 +1,5 @@
-/* The sparks of the black and lime looks: small stars at the edges of the page, never behind words. And the lights on the edges:
-   they stand still while nobody sees them. */
+/* The sparks of the black and lime looks: small stars at the edges of the page, never behind words. And the cards: `seen` = in sight now
+   (their light stands still while nobody sees it), `in` = seen once, so in SKG guide they come in one after the other, only the first time. */
 import { useEffect } from 'react';
 import { useNav, type PageName } from '../app/nav';
 
@@ -20,7 +20,16 @@ export function Sparks() {
   const { page, n } = useNav();
   useEffect(() => {
     const root = document.getElementById('stage')!;
-    const seen = new IntersectionObserver((all) => all.forEach((e) => e.target.classList.toggle('seen', e.isIntersecting)));
+    const seen = new IntersectionObserver((all) => {
+      let nth = 0;
+      for (const { target, isIntersecting } of all) {
+        const el = target as HTMLElement;
+        el.classList.toggle('seen', isIntersecting);
+        if (!isIntersecting || el.classList.contains('in')) continue;
+        el.style.setProperty('--wait', nth++ * 70 + 'ms');
+        el.classList.add('in');
+      }
+    });
     const watch = () => root.querySelectorAll('.card, .choose').forEach((el) => seen.observe(el));
     const more = new MutationObserver(watch);
     more.observe(root, { childList: true, subtree: true });

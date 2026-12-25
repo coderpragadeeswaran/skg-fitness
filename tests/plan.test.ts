@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from 'vitest';
-import { apply, more, must, type About, type Level } from '../src/app/questions';
-import { afterWorkout, addDays, firstPlan, flow, later, timeForWords } from '../src/app/week';
+import { afterLevel, answerOf, apply, more, must, type About, type Level } from '../src/app/questions';
+import { afterWorkout, addDays, firstPlan, flow, later, tapDay, timeForWords, weekFrom } from '../src/app/week';
 import { FAMILIES, NO_LIMITS, versionsFor, type Family } from '../src/workout/moves';
 import { Session } from '../src/workout/session';
 import { lengthOf, momentAt, partsFor } from '../src/workout/plan';
@@ -120,8 +120,51 @@ describe('the first questions', () => {
   it('plans only the days somebody picked', () => {
     const weekend = [0, 6];
     const plan = firstPlan('2026-12-25', weekend); // a Friday
-    expect(plan).toEqual(['2026-12-26', '2026-12-27', '2027-01-02']);
-    expect(afterWorkout(plan, '2026-12-26', weekend)).toEqual(['2026-12-27', '2027-01-02', '2027-01-03']);
+    expect(plan).toEqual(['2026-12-26', '2026-12-27']); // all of them in the next seven days
+    expect(afterWorkout(plan, '2026-12-26', weekend)).toEqual(['2026-12-27']);
+    expect(afterWorkout(plan, '2026-12-25', weekend)).toEqual(plan); // one more in between takes nothing away
     expect(firstPlan('2026-12-25')).toEqual(['2026-12-25', '2026-12-27', '2026-12-29']); // nobody said: every second day
+  });
+});
+
+describe('the seven days', () => {
+  const friday = '2026-12-25';
+  const on = (plan: string[]) => weekFrom(friday).filter((d) => plan.includes(d)).map((d) => d.slice(-2));
+  it('shows today and the six days after it, in order', () => {
+    expect(weekFrom(friday).map((d) => d.slice(-2))).toEqual(['25', '26', '27', '28', '29', '30', '31']);
+  });
+  it('a tap turns a day on, another one turns it off, and the answer to "which days" says the same', () => {
+    const start = firstPlan(friday); // nobody picked yet: Fri, Sun, Tue
+    const more = tapDay(start, [], '2026-12-28', friday)!; // and Monday
+    expect([on(more.plan), more.days]).toEqual([['25', '27', '28', '29'], [0, 1, 2, 5]]);
+    expect(on(firstPlan(friday, more.days))).toEqual(on(more.plan)); // the question gives the same week
+    const less = tapDay(more.plan, more.days, '2026-12-27', friday)!;
+    expect([on(less.plan), less.days]).toEqual([['25', '28', '29'], [1, 2, 5]]);
+  });
+  it('the last day stays', () => {
+    expect(tapDay([friday], [5], friday, friday)).toBeNull();
+    expect(tapDay([friday, '2026-12-29'], [2, 5], friday, friday)).toEqual({ plan: ['2026-12-29'], days: [2] });
+  });
+  it('"Not today" moves only this time, the picked days stay', () => {
+    const moved = later(firstPlan(friday, [5]), friday, [5]);
+    expect(on(moved)).toEqual(['26']);
+    expect(tapDay(moved, [5], '2026-12-29', friday)!.days).toEqual([2, 5]);
+  });
+  it('a picked day that did not happen comes today, and the others keep their places', () => {
+    expect(on(flow(['2026-12-23', '2026-12-28', '2026-12-30'], friday, false, [1, 3]))).toEqual(['25', '28', '30']);
+  });
+});
+
+describe('answers on the page You', () => {
+  const a: About = { level: 'new', most: 'walk', time: '6', start: 'stand', clothes: 'any' };
+  const read = (id: string, about: About) => answerOf([...must(about), ...more(about)].find((q) => q.id === id)!, about);
+  it('says Skipped until there is an answer', () => {
+    expect(read('quiet', a)).toBe('Skipped');
+    expect(read('quiet', { ...a, quiet: 'loud' })).toBe('Loud is fine');
+    expect([read('days', { ...a, days: [] }), read('days', { ...a, days: [0, 1, 5] })]).toEqual(['Any day', 'Mon, Fri, Sun']);
+  });
+  it('another level asks its own question and what was skipped, nothing else', () => {
+    expect(afterLevel({ ...a, level: 'mid' })).toEqual(['start', 'days', 'beside', 'quiet', 'words']);
+    expect(afterLevel({ ...a, level: 'pro', days: [], beside: 'me', quiet: 'loud', words: 'yes' })).toEqual(['start']);
   });
 });

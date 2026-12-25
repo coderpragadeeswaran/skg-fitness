@@ -1,9 +1,10 @@
 /* The first visit: a username, four quick answers, then up to five more that can be skipped. One thing on each screen, one tap for each.
-   What is asked and what an answer changes: src/app/questions.ts. #/hello/more = the five that can be skipped, #/hello/again = everything again. */
+   What is asked and what an answer changes: src/app/questions.ts. The page You opens one question alone: #/hello/days, #/hello/name.
+   Only another level brings more: the question of that level, and what was skipped before. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App } from '../stage';
 import { go, goOn, invited } from '../app/nav';
-import { more, must, someNumbers, type About, type Option } from '../app/questions';
+import { afterLevel, more, must, someNumbers, type About, type Level, type Option } from '../app/questions';
 import { useStore } from '../app/store';
 import { NAME } from '../app/name';
 import { together } from '../together';
@@ -20,60 +21,63 @@ const sceneOf = (id: string, a: About) =>
 
 export function Hello({ arg }: { arg: string }) {
   const { about, setup, answer, set } = useStore();
-  const [onlyName] = useState(setup === 'name');
+  const [onlyName] = useState(!arg && setup === 'name');
+  const [asked, setAsked] = useState<string[]>([arg]); // when You opened one question
   const first = must(about);
-  const rest = more(about);
-  const MUST = first.length + 1; // with the username
+  const all = [...first, ...more(about)];
+  const ids: string[] = arg ? asked : onlyName ? ['name'] : ['name', ...all.map((q) => q.id)];
+  const MUST = arg || onlyName ? 1 : first.length + 1; // with the username. The ones after it can be skipped
   const [i, setI] = useState(() => {
     const { handle, wish } = useStore.getState();
-    if (arg === 'more') return MUST;
-    if (arg === 'again' || onlyName || (!handle && !wish) || about.level === undefined) return 0; // a username that is there already waits for a yes
+    if (arg || onlyName || (!handle && !wish) || about.level === undefined) return 0; // a username that is there already waits for a yes
     const open = first.findIndex((q) => about[q.id] === undefined); // the app was closed in between
     return open < 0 ? first.length : open + 1;
   });
   const [chosen, setChosen] = useState<string | null>(null);
-  const question = i === 0 ? null : (first[i - 1] ?? rest[i - MUST]);
-  const id = question?.id ?? 'name';
+  const id = ids[i];
+  const question = all.find((q) => q.id === id);
   const optional = i >= MUST;
 
   const end = () => (arg ? go('you') : goOn());
   const next = () => {
     setChosen(null);
-    if (i === MUST - 1) set({ setup: 'done' });
-    if (onlyName) return set({ setup: 'done' }), goOn();
-    // somebody waits in a room: the five that can be skipped have time
-    if ((i === MUST - 1 && !arg && invited()) || i === MUST + rest.length - 1) return end();
+    if (!arg && i === MUST - 1) set({ setup: 'done' });
+    // somebody waits in a room: the ones that can be skipped have time
+    if (i === ids.length - 1 || (!arg && i === MUST - 1 && invited())) return end();
     setI(i + 1);
   };
+  const later = useRef(next); // another level brings other questions, so "next" is the newest one
+  later.current = next;
   const choose = (o: Option) => {
     if (chosen) return;
     setChosen(o.id);
+    if (arg === 'level' && id === 'level' && o.id !== about.level) setAsked(['level', ...afterLevel({ ...about, level: o.id as Level })]);
     answer({ [id]: o.id });
-    setTimeout(next, App.reduced ? 0 : TAKES);
+    setTimeout(() => later.current(), App.reduced ? 0 : TAKES);
   };
   const welcome = !arg && i === 0; // the very first screen of the app: it also says what this is
-  const back = i > (arg === 'more' ? MUST : 0) ? () => setI(i - 1) : arg ? () => go('you') : null;
+  const back = i > 0 ? () => setI(i - 1) : arg ? () => go('you') : null;
 
   // the photo of the next question is there before it comes
   useEffect(() => {
-    const after = i < MUST - 1 ? first[i] : rest[i + 1 - MUST];
-    if (!after || onlyName) return;
-    const { photo } = App.sceneList.find((s: { id: string }) => s.id === sceneOf(after.id, about));
+    const after = ids[i + 1];
+    if (!after) return;
+    const { photo } = App.sceneList.find((s: { id: string }) => s.id === sceneOf(after, about));
     for (const part of App.photos[photo].cut ? ['bg', 'cut'] : ['bg']) new Image().src = App.img(photo, part);
-  }, [i, about.most]);
+  }, [ids[i + 1], about.most]);
 
   return (
     <div className={'ask ask-' + id + (welcome ? ' welcome' : '')}>
       <Photos scene={sceneOf(id, about)} words={question?.ask ?? 'What do they\ncall you?'} n={i} top={welcome ? 56 : 0} />
       <div className="ask-top">
         <div className="way" aria-hidden="true">
-          {Array.from({ length: optional ? rest.length : onlyName ? 1 : MUST }, (_, k) => (
+          {Array.from({ length: optional ? ids.length - MUST : MUST }, (_, k) => (
             <i key={k} className={k <= (optional ? i - MUST : i) ? 'gone' : ''} />
           ))}
         </div>
         <div className="row">
           {back ? <Link onPress={back}>Back</Link> : <b>{NAME}</b>}
-          {optional && <Link onPress={end}>{i === MUST ? 'Skip all of these' : 'Skip the rest'}</Link>}
+          {optional && i < ids.length - 1 && <Link onPress={end}>{i === MUST ? 'Skip all of these' : 'Skip the rest'}</Link>}
         </div>
         {welcome && <p>Move with a friend, each your own way.{!onlyName && ' 5 quick questions first.'}</p>}
       </div>

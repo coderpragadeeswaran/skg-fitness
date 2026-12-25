@@ -24,6 +24,7 @@ import { Workout } from './pages/Workout';
 import { Done } from './pages/Done';
 import { OneMove } from './pages/OneMove';
 import { Ready } from './pages/Ready';
+import { Start } from './pages/Start';
 import { Group } from './pages/Group';
 import { Streak } from './pages/Streak';
 import { Hello } from './pages/Hello';
@@ -44,6 +45,7 @@ const PAGES: Record<PageName, ComponentType<{ arg: string }>> = {
   done: Done,
   onemove: OneMove,
   ready: Ready,
+  start: Start,
   group: Group,
   streak: Streak,
   live: Live,

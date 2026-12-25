@@ -11,6 +11,7 @@ export interface About {
   most?: 'walk' | 'run' | 'ride' | 'home';
   time?: '3' | '6' | '10';
   start?: string; // the question that is another one for each level
+  startLater?: boolean; // the level was changed later, then this question may be skipped too
   beside?: 'friend' | 'new' | 'me';
   days?: number[]; // days of the week that fit, 0 = Sunday
   clothes?: 'any' | 'sport';
@@ -44,7 +45,7 @@ const LEVELS: Option[] = [
 
 /** What is still open on this phone. Everybody answers the five of `must` once, also a phone that knew the app before there were questions.
     'new' = the five are open, 'name' = only the username is, 'done' = nothing. */
-export const openPart = (a: About, username: string): 'new' | 'name' | 'done' => (must(a).some((q) => a[q.id] === undefined) ? 'new' : username ? 'done' : 'name');
+export const openPart = (a: About, username: string): 'new' | 'name' | 'done' => (must(a).some((q) => a[q.id] === undefined && !(q.id === 'start' && a.startLater)) ? 'new' : username ? 'done' : 'name');
 
 /** Everybody answers these. */
 export function must(a: About): Question[] {
@@ -135,6 +136,17 @@ export function more(a: About): Question[] {
   return by(a, [beside, clothes, quiet, days, words], [days, beside, quiet, clothes, words], [days, words, beside, quiet, clothes]);
 }
 
+/** After another level: its own question, and everything that was skipped before, now in the words of that level. */
+export const afterLevel = (a: About): (keyof About)[] => ['start', ...more(a).map((q) => q.id).filter((id) => a[id] === undefined)];
+/** How an answer reads on the page You. */
+export function answerOf(q: Question, a: About): string {
+  const value = a[q.id];
+  if (value === undefined) return 'Skipped';
+  if (!Array.isArray(value)) return q.options.find((o) => o.id === value)?.text ?? 'Skipped';
+  if (!value.length) return 'Any day';
+  return value.length === q.options.length ? 'Every day' : q.options.filter((o) => value.includes(Number(o.id))).map((o) => o.text).join(', ');
+}
+
 type Levels = Partial<Record<Family, number>>;
 /** The version of each move somebody begins with (0 = the softest). Easier and Harder change it any time. */
 const FIRST: Record<Level, Levels> = {
@@ -176,6 +188,7 @@ export function apply(id: keyof About, a: About): Settings {
     case 'words':
       return { choices: { greats: a.words === 'no' ? 'off' : 'each' } };
     case 'beside':
+    case 'startLater':
       return {};
   }
 }

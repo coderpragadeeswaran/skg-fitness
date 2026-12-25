@@ -21,7 +21,7 @@ ${P} .dusk{height:38%}}
     const q = (s) => me.querySelector(s), low = q('.low');
     low.style.color = t.lit; q('.top').style.color = o.top === 'dark' ? t.dim : t.lit;
     let gone = false;
-    low.append(ctx.btn({ text: ctx.data.goWords || 'Go', wide: ctx.device === 'phone', act: (from) => { if (gone) return; gone = true; Promise.resolve(o.go && !ctx.reduced ? o.go() : 0).then(() => ctx.go('workout', { from })); } }), ctx.link('Look around', 'go:today'));
+    low.append(ctx.btn({ text: ctx.data.goWords, wide: ctx.device === 'phone', act: (from) => { if (gone) return; gone = true; Promise.resolve(o.go && !ctx.reduced ? o.go() : 0).then(() => ctx.go('start', { from })); } }), ctx.link('Look around', 'go:today'));
     ctx.root.append(me);
     return { me, t, pic: q('.pic'), low, hint: q('.top span'), top: q('.top'),
       /** The two small texts at the top get dark or light, whatever is seen best on this photo. */

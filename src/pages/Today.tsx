@@ -9,24 +9,25 @@ import { summary } from '../app/questions';
 import { NOT_REAL, PRACTICE } from '../app/people';
 import { daysAway, doneToday, today, useStore, weekMinutes } from '../app/store';
 import { trial } from '../app/trial';
-import { dayName, timeForWords } from '../app/week';
-import { ACTIVITY, ORDER } from '../app/activity';
+import { timeForWords } from '../app/week';
+import { ACTIVITY, ORDER, chosen } from '../app/activity';
 import { Hero, sceneNow } from '../ui/Hero';
 import { showGreat } from '../ui/Over';
 import { PersonView } from '../ui/Crew';
 import { LiveLine } from '../ui/Live';
 import { Big, Link, MainButton, Toggle, useLine } from '../ui/parts';
 import { BigMinutes } from '../ui/Minutes';
+import { Week } from '../ui/Week';
 
 const HELLO = ['{me},\nyou in?', 'Got a min,\n{me}?', 'Hey\n{me}', 'Shoes on,\n{me}?'];
 const HELLO_PLAIN = ['You\nin?', 'Got a\nminute?', 'Hey,\nyou', 'Shoes\non?'];
-/** Px above the bar for the line, the minutes, what, with whom, Go and the practice friend: all of it is seen without scrolling. */
-const FREE = { phone: 420, laptop: 318 };
+/** Px above the bar for the line, the minutes, what, with whom, the button and the practice friend: all of it is seen without scrolling. */
+const FREE = { phone: 448, laptop: 318 };
 const CARD = { phone: 48, laptop: 66 }; // the edges of the one glass card in the black and lime looks
 const TIP = 32; // on a phone the tip for a walk or a ride takes one line more
 const FACT_AFTER = 15; // minutes in one week
 
-/** The home of the app. Everything has a good answer already, so one tap on Go is enough. */
+/** The home of the app. Everything has a good answer already, so one tap on the big button is enough. */
 export function Today() {
   const [scene] = useState(sceneNow);
   const { log, greatDay, visits, moved, about, activity, minutes } = useStore();
@@ -59,7 +60,9 @@ export function Today() {
       <div className="pad under">
         <p className="hello">{hello}</p>
         {done ? <After /> : <Start />}
-        <Week done={done} />
+        <section className="part card">
+          <Week title="This week" />
+        </section>
         <div className="end" />
       </div>
     </div>
@@ -86,7 +89,7 @@ function Start() {
         {ACTIVITY[activity].short && <p className="fine tip">{ACTIVITY[activity].short}</p>}
         <Now />
         <Who mates={mates} mate={mate} onPick={setMate} />
-        <MainButton key={mate?.id ?? 'me'} text={mate ? `Go with ${mate.name}` : 'Go'} carry onPress={(from) => (mate ? void moveWith({ phone: mate.id }, mate.name) : startAlone(from))} />
+        <MainButton key={mate?.id ?? 'me'} text={mate ? `Ask ${mate.name}: ${chosen(activity, minutes)}` : `Start ${chosen(activity, minutes)}`} carry onPress={(from) => (mate ? void moveWith({ phone: mate.id }, mate.name) : startAlone(from))} />
         {!mates.length && <TryIt />}
       </div>
       <div className="row" style={{ marginTop: 6 }}>
@@ -195,27 +198,5 @@ function After() {
         <Link onPress={() => go('wall')}>How did it go?</Link>
       </div>
     </>
-  );
-}
-
-function Week({ done }: { done: boolean }) {
-  const { plan, notToday } = useStore();
-  const now = today();
-  const free = !done && plan[0] === now;
-  return (
-    <section className="part card">
-      <Big as="h2" text="This week" width={220} height={34} />
-      <div className="days">
-        {plan.map((d, i) => (
-          <span key={d} className={'d' + (i === 0 ? ' next' : '')}>
-            {dayName(d, now, false)}
-          </span>
-        ))}
-      </div>
-      <div className="row">
-        <span className="fine">Life happens. The plan moves with you.</span>
-        {free && <Link onPress={notToday}>Not today</Link>}
-      </div>
-    </section>
   );
 }

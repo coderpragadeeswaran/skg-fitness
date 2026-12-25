@@ -3,7 +3,7 @@
 declare const __BUILD__: string;
 
 const app = () => document.querySelector('iframe')?.contentWindow ?? window;
-const busy = () => /^#\/(workout|room|ready|group|done|onemove|hello|live|streak)/.test(app().location.hash) || /^(INPUT|TEXTAREA)$/.test(app().document.activeElement?.tagName ?? '');
+const busy = () => /^#\/(workout|room|ready|start|group|done|onemove|hello|live|streak)/.test(app().location.hash) || /^(INPUT|TEXTAREA)$/.test(app().document.activeElement?.tagName ?? '');
 const EVERY = 5 * 60_000; // ms between two looks in a tab that stays open
 
 async function look() {

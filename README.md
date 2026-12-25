@@ -8,7 +8,7 @@ No sign up, no install. On a laptop it shows as a phone. The button **Full lapto
 
 ## Try it
 
-1. Open the link. The first time it starts with five quick questions, then up to five more that you can skip. From the second visit on it opens with a big **Go**.
+1. Open the link. The first time it starts with five quick questions, then up to five more that you can skip. From the second visit on it opens with a big button that says what comes, like **Start 10 min walk**. Then **Ready?** says in three lines what happens, and nothing runs before **I’m ready**.
 2. Nobody around? **Today**, **Try it with Arun**. A practice friend goes through all of it with you: the request, the yes, both picking, the start, the workout and the high five. **People** has four of them, each does something else.
 3. For two people: **People**, **Invite somebody new**, send the link. Both pick what to do, both say yes, and it starts on both phones. After that they stand on **Today** next to **Just me**.
 4. For more people: **People**, **Make a group**. For a streak: do something, then **People**, **Send a streak**.
@@ -67,7 +67,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 **Your own way.** Each kind of move has easier and harder versions (`src/workout/moves.ts`). Pressing Easier changes your figure, not the clock and not your friend.
 
-**No guilt.** Three days a week. A day that did not happen moves on (`src/app/week.ts`). No points, no ranking, and a streak with a friend sleeps instead of ending.
+**No guilt.** Three days a week, or the days you tap in the week on Today. A day that did not happen moves on (`src/app/week.ts`). No points, no ranking, and a streak with a friend sleeps instead of ending.
 
 **What is kept.** Your days, answers and choices stay on your phone. The server keeps names, usernames, rooms, friends, groups and the posts on the wall. A picture you send to a friend is deleted after 24 hours. No email, nothing about health, no tracking. **Settings**, **Forget everything** deletes all of it, on the phone and on the server (`convex/forget.ts`): posts, pictures, friendships, requests, groups, rooms and the username. A group goes to the next member. A test looks through every table afterwards. Names, usernames and posts with a link, a mail address or a phone number are not taken.
 

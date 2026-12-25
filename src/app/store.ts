@@ -6,7 +6,7 @@ import type { Activity, Minutes } from '../workout/plan';
 import { CHOICES, START, known, type ChoiceKey, type Choices } from './choices';
 import { apply, openPart, type About } from './questions';
 import { trial } from './trial';
-import { afterWorkout, dayOf, daysBetween, firstPlan, flow, later, type Day } from './week';
+import { afterWorkout, dayOf, daysBetween, firstPlan, flow, later, tapDay, type Day } from './week';
 
 export interface Done {
   at: number; // ms
@@ -54,6 +54,8 @@ interface State {
   set(part: Partial<Pick<State, 'minutes' | 'activity' | 'adult' | 'listed' | 'room' | 'levels' | 'muted' | 'greatDay' | 'factDay' | 'factNo' | 'handle' | 'wish' | 'setup'>>): void;
   finish(done: Omit<Done, 'at' | 'day'>): void;
   notToday(): void;
+  /** A tap on a day of the week. false = it is the last one and stays. */
+  tapDay(day: Day): boolean;
   meet(friend: Friend): void;
   forget(): void;
 }
@@ -86,7 +88,7 @@ export const today = () => dayOf(new Date());
 
 export const useStore = create<State>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       ...fresh(),
       visit: () =>
         set((s) => {
@@ -99,7 +101,10 @@ export const useStore = create<State>()(
           const about = { ...s.about, ...part };
           const id = Object.keys(part)[0] as keyof About;
           if (JSON.stringify(about[id]) === JSON.stringify(s.about[id])) return {}; // the same answer again changes nothing
-          if (id === 'level') delete about.start; // the next question is another one now
+          if (id === 'level') {
+            delete about.start; // that question is another one now, and its old answer means nothing any more
+            if (s.setup === 'done') about.startLater = true; // only the first visit has to answer it
+          }
           const { levels, room, choices, days, ...rest } = apply(id, about);
           return {
             about,
@@ -119,18 +124,22 @@ export const useStore = create<State>()(
           return { log: [...s.log, { ...done, at: Date.now(), day }], levels: { ...s.levels, ...done.levels }, plan: first ? afterWorkout(s.plan, day, s.about.days) : s.plan, moved: false };
         }),
       notToday: () => set((s) => ({ plan: later(s.plan, today(), s.about.days), moved: true })),
+      tapDay: (day) => {
+        const { plan, about, log } = get();
+        const next = tapDay(plan, about.days ?? [], day, today());
+        if (next) set({ plan: flow(next.plan, today(), doneToday(log), next.days), about: { ...about, days: next.days }, moved: false });
+        return !!next;
+      },
       meet: (friend) => set((s) => ({ friends: [friend, ...s.friends.filter((f) => f.id !== friend.id)].slice(0, 200) })),
       forget: () => set(fresh()),
     }),
     {
       name: 'even',
-      version: 2,
-      // version 1 had one black and lime look. It is two now, and whoever had it gets our own one
+      version: 3,
+      // version 3 opens in the look of the guide, once for everybody. What somebody picks after that stays
       migrate: (saved, version) => {
         const old = saved as Partial<State>;
-        const theme = old.choices?.theme;
-        if (version < 2 && theme === 'skg') old.choices = { ...old.choices!, theme: 'lime' };
-        if (version < 2 && theme === 'cinema') old.choices = { ...old.choices!, theme: START.theme }; // the old start look, nobody had to choose it
+        if (version < 3 && old.choices) old.choices = { ...old.choices, theme: START.theme };
         return old as State;
       },
       // a new setting that an older visit did not know gets its start value

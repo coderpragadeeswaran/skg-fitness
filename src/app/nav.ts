@@ -3,11 +3,11 @@ import { create } from 'zustand';
 import { useStore } from './store';
 import { trial } from './trial';
 
-export type PageName = 'landing' | 'hello' | 'today' | 'people' | 'wall' | 'you' | 'settings' | 'workout' | 'done' | 'onemove' | 'room' | 'ready' | 'group' | 'streak' | 'live';
+export type PageName = 'landing' | 'hello' | 'today' | 'people' | 'wall' | 'you' | 'settings' | 'workout' | 'done' | 'onemove' | 'room' | 'ready' | 'group' | 'streak' | 'live' | 'start';
 /** From left to right. It decides if a page change goes forward or back. */
-const ORDER: PageName[] = ['landing', 'hello', 'today', 'people', 'wall', 'you', 'settings', 'group', 'room', 'ready', 'onemove', 'workout', 'done', 'streak', 'live'];
+const ORDER: PageName[] = ['landing', 'hello', 'today', 'people', 'wall', 'you', 'settings', 'group', 'room', 'ready', 'onemove', 'start', 'workout', 'done', 'streak', 'live'];
 /** These pages fill the screen, without the bottom bar. */
-export const ALONE: PageName[] = ['landing', 'hello', 'live', 'workout', 'done', 'onemove', 'room', 'ready', 'group', 'streak'];
+export const ALONE: PageName[] = ['landing', 'hello', 'live', 'start', 'workout', 'done', 'onemove', 'room', 'ready', 'group', 'streak'];
 
 export interface Place {
   page: PageName;
@@ -22,12 +22,14 @@ const parse = (hash: string): Pick<Place, 'page' | 'arg'> => {
   return ORDER.includes(page as PageName) ? { page: page as PageName, arg } : { page: 'landing', arg: '' };
 };
 
+/** What the page You can open alone: the username, or one question (questions.ts). */
+const ASKED = ['name', 'level', 'most', 'time', 'start', 'beside', 'days', 'clothes', 'quiet', 'words'];
 type Goal = Pick<Place, 'page' | 'arg'>;
 let wanted: Goal | null = null;
 /** On the first visit the app opens on the questions, the landing page comes from the second visit on. The page somebody wanted waits, so an invite is never lost. */
 function gate(to: Goal): Goal {
   const { setup } = useStore.getState();
-  if (setup === 'done' && to.page === 'hello' && !to.arg) return { page: 'today', arg: '' };
+  if (setup === 'done' && to.page === 'hello' && !ASKED.includes(to.arg)) return { page: 'today', arg: '' };
   if (setup === 'done' || to.page === 'hello' || trial('move')) return to;
   // new here: a link of a friend stays the goal, everything else becomes Today, where the answers are already set
   wanted = (setup === 'name' && to.page !== 'landing') || (to.arg && to.arg !== 'new') ? to : null;

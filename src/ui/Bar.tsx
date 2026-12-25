@@ -91,7 +91,7 @@ export function Bar() {
         )}
         {PLACES[here].page !== 'today' && (
           <button type="button" className="go-now" data-main onClick={(e) => startAlone(e.currentTarget)}>
-            Go
+            Start
           </button>
         )}
       </div>

@@ -1,11 +1,13 @@
+import { useLayoutEffect, useRef } from 'react';
 import { App } from '../stage';
+import { chosen } from '../app/activity';
 import { startAlone } from '../app/companion';
 import { go } from '../app/nav';
-import { more, must, type Question } from '../app/questions';
-import { today, useStore, weekMinutes, type Done } from '../app/store';
-import { dayName } from '../app/week';
+import { answerOf, more, must } from '../app/questions';
+import { useStore, weekMinutes, type Done } from '../app/store';
 import { FAMILIES, type Family } from '../workout/moves';
 import { Big, Link, MainButton, NameField } from '../ui/parts';
+import { Week } from '../ui/Week';
 
 /** What you can do now that you could not do at the start: the first and the newest version of one family of moves. */
 function change(log: Done[]): { then: string; now: string } | null {
@@ -16,21 +18,42 @@ function change(log: Done[]): { then: string; now: string } | null {
   return null;
 }
 
-const answerOf = (q: Question, value: unknown) => {
-  if (value === undefined) return 'open';
-  if (Array.isArray(value)) return value.length ? q.options.filter((o) => value.includes(Number(o.id))).map((o) => o.text).join(', ') : 'any day';
-  return q.options.find((o) => o.id === value)?.text ?? 'open';
+const MANY = 4; // workouts. More than that need the whole width of a laptop window
+let left = 0; // how far down the page was when a question was opened
+/** Opens one question. After the answer the page stands where it was. */
+const ask = (id: string) => (from: React.MouseEvent) => {
+  left = from.currentTarget.closest('.pg')!.scrollTop;
+  go('hello', id);
 };
+/** One line of "About you": the question, the answer, and a tap changes it. */
+const Row = ({ id, text, value, skipped }: { id: string; text: string; value: string; skipped?: boolean }) => (
+  <li>
+    <button type="button" onClick={ask(id)}>
+      <span className="fine">{text}</span>
+      <b>
+        {value}
+        {skipped && <span className="fine">Tap to answer</span>}
+      </b>
+      <svg viewBox="0 0 8 14" width="8" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M1.500 1.500 6.500 7 1.500 12.500" />
+      </svg>
+    </button>
+  </li>
+);
 
 /** Only for you. No points, no ranking, nothing to lose. */
 export function You() {
-  const { log, plan, name, handle, wish, about } = useStore();
-  const now = today();
+  const { log, name, handle, wish, about, activity, minutes } = useStore();
+  const top = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    top.current!.closest('.pg')!.scrollTop = left;
+    left = 0;
+  }, []);
   const week = weekMinutes(log);
   const grown = change(log);
   return (
     <>
-      <header className="head">
+      <header className="head" ref={top}>
         <div className="row">
           <Big text={name || 'You'} width={230} height={64} />
           <Link onPress={() => go('settings')}>Settings</Link>
@@ -52,7 +75,7 @@ export function You() {
       </section>
       <div className="all">
         {grown && (
-          <section className="pad part card then">
+          <section className="pad part card then whole">
             <div>
               <p className="fine">When you came</p>
               <p className="d">{grown.then}</p>
@@ -63,18 +86,10 @@ export function You() {
             </div>
           </section>
         )}
-        <section className="pad part card">
-          <Big as="h2" text="What’s next" width={230} height={34} />
-          <div className="days">
-            {plan.map((d, i) => (
-              <span key={d} className={'d' + (i === 0 ? ' next' : '')}>
-                {dayName(d, now, false)}
-              </span>
-            ))}
-          </div>
-          <p className="fine">Three easy days a week. If one does not happen, it moves.</p>
+        <section className={'pad part card' + (log.length > MANY ? ' whole' : '')}>
+          <Week title="What’s next" />
         </section>
-        <section className="pad part card">
+        <section className={'pad part card' + (log.length > MANY ? ' whole' : '')}>
           <Big as="h2" text="What you did" width={230} height={34} />
           {log.length ? (
             <ul className="past">
@@ -97,31 +112,20 @@ export function You() {
             </ul>
           ) : (
             <>
-              <p style={{ margin: '6px 0 16px' }}>Nothing here yet. Go once and it starts.</p>
-              <MainButton text="Go" onPress={(from) => startAlone(from)} />
+              <p style={{ margin: '6px 0 16px' }}>Nothing here yet. Do one and it starts.</p>
+              <MainButton text={`Start ${chosen(activity, minutes)}`} onPress={(from) => startAlone(from)} />
             </>
           )}
         </section>
-        <section className="pad part card">
+        <section className="pad part card whole">
           <Big as="h2" text="About you" width={200} height={34} />
           <NameField label="Your name" />
-          {(handle || wish) && (
-            <p>
-              Friends find you as <b className="handle">{handle || wish}</b>
-            </p>
-          )}
           <ul className="past answers">
+            <Row id="name" text="Friends find you as" value={handle || wish || 'No username yet'} />
             {[...must(about), ...more(about)].map((q) => (
-              <li key={q.id}>
-                <span className="fine">{q.ask.replace('\n', ' ')}</span>
-                <b>{answerOf(q, about[q.id])}</b>
-              </li>
+              <Row key={q.id} id={q.id} text={q.ask.replace('\n', ' ')} value={answerOf(q, about)} skipped={about[q.id] === undefined} />
             ))}
           </ul>
-          <div className="row">
-            <Link onPress={() => go('hello', 'again')}>Change your answers</Link>
-            {more(about).some((q) => about[q.id] === undefined) && <Link onPress={() => go('hello', 'more')}>Answer the rest</Link>}
-          </div>
           <p className="fine">Your answers and what you did stay on your phone. Online is only your name and username.</p>
         </section>
       </div>

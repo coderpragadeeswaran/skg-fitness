@@ -56,13 +56,34 @@ it('who answered is not asked again, and only a missing username is asked alone'
 });
 it('a phone that saved a loading picture that is gone gets "Wipe it", the others keep theirs', async () => {
   const saved = async (load?: string) => (vi.resetModules(), (await open({ visits: 4, choices: { theme: 'skg', ...(load && { load }) } })).store().choices);
-  for (const gone of ['each', 'steps', 'horizon', undefined]) expect(await saved(gone)).toMatchObject({ load: 'fog', theme: 'lime', greats: 'each' });
+  for (const gone of ['each', 'steps', 'horizon', undefined]) expect(await saved(gone)).toMatchObject({ load: 'fog', theme: 'skg', greats: 'each' });
   for (const kept of ['fog', 'laces', 'clock']) expect((await saved(kept)).load).toBe(kept);
 });
-it('a first visit opens in the look of the guide, and a look that somebody chose stays', async () => {
-  const look = async (theme?: string, version?: number) => (vi.resetModules(), (await open(theme ? { visits: 4, choices: { theme } } : null, '', version)).store().choices.theme);
-  expect(await look()).toBe('skg');
-  expect(await look('cinema')).toBe('skg'); // the old start look, not a choice
-  expect(await look('skg')).toBe('lime'); // there was only one black and lime before
-  expect([await look('truck'), await look('cinema', 2), await look('skg', 2), await look('lime', 2)]).toEqual(['truck', 'cinema', 'skg', 'lime']);
+it('everybody sees the look of the guide once, and what somebody picks after that stays', async () => {
+  const look = async (theme?: string, version?: number) => (vi.resetModules(), (await open(theme ? { visits: 4, choices: { theme, load: 'laces' } } : null, '', version)).store().choices);
+  expect((await look()).theme).toBe('skg');
+  for (const [old, version] of [['lane', 1], ['cinema', 2], ['lime', 2]] as const) expect(await look(old, version)).toMatchObject({ theme: 'skg', load: 'laces' }); // the other choices stay
+  for (const kept of ['lane', 'cinema', 'lime', 'skg']) expect((await look(kept, 3)).theme).toBe(kept);
+});
+it('another level clears the answer that belonged to the old one, up and down, and nobody has to answer again', async () => {
+  const app = await open({ setup: 'done', handle: 'praga45', about: { level: 'new', most: 'walk', time: '6', start: 'stand' }, room: { quiet: false, standing: true, clothes: false } });
+  for (const level of ['mid', 'pro', 'new'] as const) {
+    app.store().answer({ level });
+    expect([app.store().about.level, app.store().about.start, app.store().room.standing]).toEqual([level, undefined, false]);
+    vi.resetModules();
+    expect((await open({ ...app.store() }, '#/you', 3)).at().page).toBe('you'); // opened again: no question in the way
+    app.store().answer({ start: level === 'mid' ? 'toes' : level === 'pro' ? 'all' : 'stand' });
+  }
+  expect(app.store().levels.push).toBe(0); // a beginner again
+});
+it('You opens one question alone, also a skipped one, and the week follows the days', async () => {
+  const app = await open({ setup: 'done', handle: 'praga45', about }, '#/you', 3);
+  app.go('hello', 'days');
+  expect([app.at().page, app.at().arg]).toEqual(['hello', 'days']);
+  app.store().answer({ days: [1] });
+  expect(app.store().plan.map((d) => new Date(d + 'T12:00').getDay())).toEqual([1]);
+  expect(app.store().tapDay(app.store().plan[0])).toBe(false); // the last day stays
+  app.go('you');
+  app.go('hello', 'something');
+  expect(app.at().page).toBe('today');
 });

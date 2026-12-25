@@ -22,8 +22,8 @@
 [data-device='laptop'] .today .under { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 28px; padding-top: max(var(--words, 0px) + 14px, 100vh - var(--bar-h) - var(--free, 250px)); }
 [data-device='laptop'] .today .under > *, [data-device='laptop'] .today .choose > * { grid-column: 1 / -1; }
 [data-device='laptop'] .today .hello { font-size: 24px; grid-column: 1 / 9; }
-[data-device='laptop'] .today .time { grid-column: 1 / 6; height: 132px; margin-left: -14px; }
-[data-device='laptop'] .today .time .dial { height: 132px; font-size: calc(var(--k) * 124px); }
+[data-device='laptop'] .today .time { grid-column: 1 / 6; margin-left: -14px; }
+[data-device='laptop'] .today .time .dial { height: 98px; font-size: calc(var(--k) * 118px); }
 [data-device='laptop'] .today .time .unit { margin-left: 18px; }
 [data-device='laptop'] .today .with { grid-column: 6 / 10; align-self: start; margin: 6px 0 0; }
 [data-device='laptop'] .today .main-btn { grid-column: 10 / -1; align-self: end; margin-bottom: 14px; }
@@ -41,7 +41,13 @@
 [data-device='laptop'] .today .fact { grid-row: auto; grid-column: 1 / 9; margin-top: 14px; }
 [data-device='laptop'] .today .fact .d { font-size: calc(var(--k) * 34px); }
 [data-device='laptop'] .today .fact + .row, [data-device='laptop'] .today .hello + .row { grid-column: 9 / -1; align-self: end; }
-[data-device='laptop'] .days .d { font-size: calc(var(--k) * 44px); }
+[data-device='laptop'] .days { grid-template-columns: repeat(7, auto); }
+[data-device='laptop'] .days .d { font-size: calc(var(--k) * clamp(26px, 2.5vw, 42px)); }
+[data-device='laptop'] .start .under { align-items: end; }
+[data-device='laptop'] .today.start .comes { grid-column: 1 / 8; }
+[data-device='laptop'] .today.start .yes { grid-column: 9 / -1; grid-row: 1; margin: 0; }
+[data-device='laptop'] .start .comes h2 { font-size: calc(var(--k) * 56px); }
+[data-device='laptop'] .start .comes li { font-size: 19px; }
 
 /* people: the words left, the invitation right, then everybody large */
 [data-device='laptop'] [data-scene='people'] .head { padding: max(100vh - var(--bar-h) - 270px, var(--words, 0px) + 18px) var(--side) 0; }

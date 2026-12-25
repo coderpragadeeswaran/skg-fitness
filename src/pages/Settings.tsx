@@ -66,13 +66,13 @@ export function Settings() {
           <Link onPress={() => showLoad(choices.load)}>Try it</Link>
         </Choice>
 
-        <section className="pad part set card">
+        <section className="pad part set card last">
           <h2 className="d">Sound</h2>
           <Toggle on={!muted} onPress={() => set({ muted: !muted })}>
             Voice and beat, so the phone can lie down
           </Toggle>
         </section>
-        <section className="pad part set card">
+        <section className="pad part set card last">
           <h2 className="d">Who sees you</h2>
           <Toggle
             on={listed}
@@ -86,7 +86,7 @@ export function Settings() {
           </Toggle>
           <p className="fine">Off: you are not in that list, and you don’t see it. Friends still find you by your whole username.</p>
         </section>
-        <section className="pad part set card">
+        <section className="pad part set card last">
           <h2 className="d">Start fresh</h2>
           <p className="fine">Your plan, your days and your answers are only on this phone. Online are your name, your username, your friends and groups, and what you post on the wall. A picture you send goes only to the friends you tick, and is deleted after 24 hours. “Forget everything” deletes all of it, here and online: friends and streaks are gone too, and nobody can bring them back.</p>
           {state === 'works' ? (
@@ -112,16 +112,18 @@ export function Settings() {
 
 function Choice({ title, name, hint, after, children }: { title: string; name: ChoiceKey; hint?: string; after?: () => void; children?: React.ReactNode }) {
   const { choices, choose } = useStore();
+  const at = CHOICES[name].findIndex((o) => o.id === choices[name]);
   return (
-    <section className="pad part set card">
+    <section className={'pad part set card set-' + name}>
       <h2 className="d">{title}</h2>
-      <div className="opts" role="radiogroup" aria-label={title}>
+      <div className="opts" role="radiogroup" aria-label={title} style={{ '--n': at, '--of': CHOICES[name].length } as React.CSSProperties}>
         {CHOICES[name].map((o) => (
           <button key={o.id} type="button" role="radio" aria-checked={choices[name] === o.id} className="opt" onClick={() => (choose(name, o.id), after?.())}>
             <i />
             {o.name}
           </button>
         ))}
+        {at >= 0 && <span className="mark" aria-hidden="true" />}
       </div>
       {children ?? <p className="fine">{hint}</p>}
     </section>
