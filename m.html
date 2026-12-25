@@ -35,7 +35,7 @@ const S={
  fin:async(a)=>{q.set('o','&move=numeral&skip');await open(0,'#/workout',{activity:a,minutes:3});await nap(+q.get('t')||15000)},
  fwalk:()=>S.fin('walk'),fride:()=>S.fin('ride'),
  one:async()=>{await open(0,'#/onemove');await nap(300)},
- fresh:async()=>{for(const h of (q.get('h')||'landing,today,people,wall,you,settings').split(',')){localStorage.removeItem('even');sessionStorage['even-key']='new';localStorage.even=JSON.stringify({state:{muted:true},version:1});const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&greats=off'+(q.get('o')||'')+'#/'+h.split('@')[0];Z.append(f);await nap(2300);const y=+h.split('@')[1];if(y){const g=[...f.contentDocument.querySelectorAll('.pg')].pop();g.scrollTop=y;await nap(300)}}},
+ fresh:async()=>{for(const h of (q.get('h')||'landing,today,people,wall,you,settings').split(',')){localStorage.removeItem('even');sessionStorage['even-key']='new';localStorage.even=JSON.stringify({state:{muted:true,...(q.get('w')?{activity:q.get('w')}:{})},version:1});const f=document.createElement('iframe');f.src='index.html?'+(wide?'wide':'phone')+'&load=off&greats=off'+(q.get('o')||'')+'#/'+h.split('@')[0];Z.append(f);await nap(2300);const y=+h.split('@')[1];if(y){const g=[...f.contentDocument.querySelectorAll('.pg')].pop();g.scrollTop=y;await nap(300)}}},
  duo:async()=>{await pair();await tap(0,q.get('w')||'Exercise');await tap(1,q.get('w')||'Exercise');await tap(0,'Yes, start',100);await tap(1,'Yes, start',6500)},
  mine:async()=>{await S.duo();OFF+=46000;await nap(8800)},
  mine2:async()=>{await S.mine();await tap(0,'Knee',1200)},
