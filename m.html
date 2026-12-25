@@ -67,7 +67,7 @@ const S={
  loads:async()=>{ // the loading screens in slow motion: &ld=laces,clock,fog &th=cinema,skg.. &rate=20 (20 times slower) &h=today
   localStorage.clear();if(!q.get('new'))store('Sam',{});const R=+q.get('rate')||1;
   for(const id of (q.get('ld')||'laces').split(','))for(const th of (q.get('th')||'cinema').split(',')){const f=document.createElement('iframe');f.src='index.html?'+(q.get('frame')?'':(wide?'wide':'phone')+'&')+'load='+id+'&theme='+th+'#/'+(q.get('h')||'today');Z.append(f);
-   const hook=w=>{if(!w||w.__r||w.location.href=='about:blank')return;w.__r=1;const pn=w.performance.now.bind(w.performance),ra=w.requestAnimationFrame.bind(w);w.performance.now=()=>pn()/R;w.requestAnimationFrame=cb=>ra(t=>cb(t/R));if(q.get('rm')){const mm=w.matchMedia.bind(w);w.matchMedia=s=>/reduced/.test(s)?{matches:true,addEventListener(){}}:mm(s)}};
+   const hook=w=>{if(!w||w.__r||w.location.href=='about:blank')return;w.__r=1;w.console.error=(...a)=>say('C',a.map(String).join(' ').slice(0,200));w.addEventListener('error',e=>say('E',e.message));const pn=w.performance.now.bind(w.performance),ra=w.requestAnimationFrame.bind(w);w.performance.now=()=>pn()/R;w.requestAnimationFrame=cb=>ra(t=>cb(t/R));if(q.get('rm')){const mm=w.matchMedia.bind(w);w.matchMedia=s=>/reduced/.test(s)?{matches:true,addEventListener(){}}:mm(s)}};
    const t=setInterval(()=>hook(f.contentWindow),1);setTimeout(()=>clearInterval(t),4000)}},
  livep:async()=>{await S.live2();await tap(0,'Pause',1500)},
  lsheet:async()=>{await S.live2();await tap(0,'Live for',700)},
