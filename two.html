@@ -1,1 +1,6 @@
-<!doctype html><meta charset=utf-8><style>body{margin:0;background:#444;display:flex;gap:8px}iframe{width:390px;height:780px;border:0}</style><iframe id=a src="https://skg-fitness.vercel.app/?phone&load=off&greats=off"></iframe><iframe id=b credentialless src="https://skg-fitness.vercel.app/?phone&load=off&greats=off"></iframe>
+<!doctype html><meta charset=utf-8><title>Two phones</title><style>body{margin:0;background:#444;display:flex;gap:8px}iframe{width:390px;height:780px;border:0}</style>
+<!-- two phones on the live site: the second one has its own storage; #CODE opens the same room in both -->
+<iframe id=a></iframe><iframe id=b credentialless></iframe>
+<div><input id=h aria-label="address" placeholder="#/people"><button onclick="go(a)">left</button><button onclick="go(b)">right</button></div>
+<script>const base='https://skg-fitness.vercel.app/?phone&load=off&greats=off',c=location.hash.slice(1),a=document.getElementById('a'),b=document.getElementById('b'),h=document.getElementById('h');
+a.src=b.src=base+(c?'#/room/'+c:'');function go(f){f.src=base+h.value}</script>
