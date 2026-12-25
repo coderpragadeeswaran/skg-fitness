@@ -14,6 +14,7 @@ async function tapStrip(i,n){const b=strips(i)[n];say('strip',b?b.textContent:'!
 async function tapT(i,t){const b=strips(i).find(b=>b.textContent.includes(t));say('strip',t,b?'':'!! NONE');b&&b.click()}
 if(q.get('ws')){const [a,b]=q.get('ws').split('x');document.head.insertAdjacentHTML('beforeend',`<style>iframe{width:${a}px!important;height:${b}px!important}</style>`)}
 const S={
+ priv:async()=>{await open(0,'#/settings');const g=[...F[0].contentDocument.querySelectorAll('.pg')].pop();g.scrollTop=99999;await nap(300);await open(1,'#/settings');[...F[1].contentDocument.querySelectorAll('.pg')].pop().scrollTop=99999;await tap(1,'Show me in who');await open(2,'#/settings');await tap(2,'Forget everything');await tap(2,'Yes, forget',5000);say(localStorage.even?.slice(0,200),sessionStorage['even-key'],localStorage['even-server']);const f=await open(3,'#/you',{name:'Sam'});f.contentDocument.querySelector('.name').scrollIntoView();const x=f.contentDocument.querySelector('#my-name');x.value='9876543210';x.dispatchEvent(new (f.contentWindow.FocusEvent)('focusout',{bubbles:true}));await nap(400)},
  td:async()=>{ // Today, People, the wall: ?td=new,ride,pals,ask:Name,people@1200,wall  th=themes
   for(const th of (q.get('th')||'cinema').split(','))for(const x of (q.get('td')||'new,ride,pals,ask:Maya,wall,people@99999').split(',')){q.set('theme',th);localStorage.clear();const me={log:[],friends:[],minutes:10,activity:x=='ride'?'ride':'home'};
    if(/pals|ask/.test(x)){S.seed();Object.assign(me,{friends:q.fr||[]})}
