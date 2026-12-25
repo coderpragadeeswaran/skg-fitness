@@ -197,6 +197,7 @@ function Username({ onDone }: { onDone: () => void }) {
 
   const take = async (h: string) => {
     if (taken) return;
+    field.current?.blur(); // the keyboard goes before the next question comes
     setTaken(h);
     const called = text.replace(/[\s\d]+$/u, '').trim() || h;
     App.setName(called[0].toUpperCase() + called.slice(1));

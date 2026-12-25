@@ -325,3 +325,9 @@ section + section.part, .part { margin-top: 34px; }
 .with.try { width: 100%; margin: 10px 0 0; text-align: left; }
 .with.try b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .not-real { margin: -6px 0 2px; color: var(--ink); font-weight: var(--t-b); }
+
+/* while the keyboard of a phone is open (app/keyboard.ts) the app is as high as what is left of the screen */
+.keys #app { top: var(--up); bottom: auto; height: var(--seen); }
+.keys #bar { transform: translateY(130%); visibility: hidden; transition: none; }
+.keys .more-below { display: none; }
+.keys .pen { overflow: hidden auto; }

@@ -4,12 +4,14 @@ import '../pieces';
 import { START, type Choices } from './choices';
 import { useStore, daysAway } from './store';
 import { watchCursor } from './cursor';
+import { watchKeyboard } from './keyboard';
 import { watchSize } from './screen';
 import { go, type PageName } from './nav';
 
 /** The start-up: css of the themes, fingers, letters. Called once. */
 export function startStage() {
   watchSize();
+  watchKeyboard();
   watchCursor();
   App.data = { posts: [], done: null, friend: '' };
   App.go = (page: PageName | 'home', o?: { from?: HTMLElement }) => go(page === 'home' ? 'today' : page, '', o?.from ?? null);
