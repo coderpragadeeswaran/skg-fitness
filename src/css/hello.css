@@ -105,6 +105,10 @@
 @media (max-height: 640px) {
   .ask .strip .d { font-size: calc(var(--k) * 38px); }
   .ask .strips { height: calc(var(--n) * 60px); }
+  .ask .n2.long { --n: 2.7; }
+  .ask .n3.long { --n: 3.9; }
+  .ask .long .strip { gap: 0; padding-top: 6px; }
+  .ask .long .strip .d { font-size: calc(var(--k) * 33px); }
   .ask-name { --row: 52px; }
   .ask-name input { height: 58px; font-size: calc(var(--k) * 42px); }
 }

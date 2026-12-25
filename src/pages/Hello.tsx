@@ -15,7 +15,7 @@ const TAKES = 380; // ms in which the chosen strip fills the place
 const WAY = { walk: 'pavement', run: 'track-shadow', ride: 'handlebar', home: 'on-the-mat' };
 /** Which photo stands behind which question. After "what do you do" it follows the answer. */
 const sceneOf = (id: string, a: About) =>
-  ({ name: 'big-sky', level: 'bowl', most: 'bare-tree', time: WAY[a.most ?? 'walk'], start: a.level === 'new' ? 'by-the-window' : 'push-up', beside: 'horizon', days: 'ridge', clothes: App.device === 'laptop' ? 'pavement' : 'long-shadow', quiet: 'forest-lamp', words: 'peak' })[id] ?? 'peak';
+  ({ name: 'big-sky', level: 'bowl', most: 'bare-tree', time: WAY[a.most ?? 'walk'], start: a.level === 'new' ? 'by-the-window' : 'push-up', beside: 'horizon', days: 'ridge', clothes: App.device === 'laptop' ? 'pavement' : 'long-shadow', quiet: 'forest-lamp', words: 'big-sky' })[id] ?? 'peak';
 
 export function Hello({ arg }: { arg: string }) {
   const { about, setup, answer, set } = useStore();
