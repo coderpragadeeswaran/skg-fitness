@@ -1,17 +1,10 @@
-/* No server? Then the same functions from /convex run here, in the browser, and the tables lie in localStorage.
-   So two windows of one browser can meet, and everything can be tried out before the server is set up. */
+/* The same functions from /convex, run here in the browser. Two things use that:
+   localWire     no server set up? Then the tables lie in localStorage, and two windows of one browser can meet
+   practice.ts   the meeting with a practice friend, with tables that are gone when it is over */
 import type { Wire } from './types';
 
 type Row = Record<string, unknown> & { _id: string; _creationTime: number };
-type Tables = Record<string, Row[]>;
-const PLACE = 'even-server';
-const load = (): Tables => {
-  try {
-    return JSON.parse(localStorage.getItem(PLACE) ?? '{}') as Tables;
-  } catch {
-    return {};
-  }
-};
+export type Tables = Record<string, Row[]>;
 
 /** The small part of a Convex database that our functions use. */
 function database(t: Tables) {
@@ -53,44 +46,82 @@ const functionOf = (name: string) => {
   const [file, fn] = name.split(':');
   return (files[`../../convex/${file}.ts`][fn] as { _handler: (ctx: unknown, args: object) => Promise<unknown> })._handler;
 };
-const changed = new EventTarget();
+type Call = [fn: string, args: object];
 
-/** One after the other, also between windows, like on the real server. */
-let line: Promise<unknown> = Promise.resolve();
-const inTurn = <T>(job: () => Promise<T>): Promise<T> => {
-  const next = navigator.locks ? navigator.locks.request(PLACE, job) : line.then(job);
-  line = next.catch(() => {});
-  return next as Promise<T>;
-};
-
-export const localWire: Wire = {
-  live: false,
-  now: Date.now,
-  run: <T>(fn: string, args: object) =>
-    inTurn(async () => {
-      const t = load();
-      const later = { runAfter: async () => null }; // deleting after 24 hours is for the real server
-      const answer = (await functionOf(fn)({ db: database(t), scheduler: later }, args)) as T;
-      try {
-        localStorage.setItem(PLACE, JSON.stringify(t));
-      } catch {
-        /* private window: nothing is kept */
-      }
-      changed.dispatchEvent(new Event('change')); // this window. The others get a 'storage' event
+/** Where the tables lie, and who hears when they change. */
+interface Shelf {
+  load(): Tables;
+  save(tables: Tables): void;
+  inTurn<T>(job: () => Promise<T>): Promise<T>; // one after the other, like on the real server
+  listen(look: () => void): () => void;
+}
+/** One after the other, inside this window. */
+export function oneByOne() {
+  let line: Promise<unknown> = Promise.resolve();
+  return <T>(job: () => Promise<T>): Promise<T> => {
+    const next = line.then(job);
+    line = next.catch(() => {});
+    return next;
+  };
+}
+/** A server in the browser. `runAll` runs several calls as one step: nobody sees what is between them. */
+export function browserWire(shelf: Shelf): Wire & { runAll(calls: Call[]): Promise<unknown> } {
+  const later = { runAfter: async () => null }; // deleting after 24 hours is for the real server
+  const runAll = (calls: Call[]) =>
+    shelf.inTurn(async () => {
+      const t = shelf.load();
+      let answer: unknown;
+      for (const [fn, args] of calls) answer = await functionOf(fn)({ db: database(t), scheduler: later }, args);
+      shelf.save(t);
       return answer;
-    }),
-  read: <T>(fn: string, args: object) => functionOf(fn)({ db: database(load()) }, args) as Promise<T>,
-  follow<T>(fn: string, args: object, got: (value: T) => void) {
-    let on = true;
-    const look = () => void functionOf(fn)({ db: database(load()) }, args).then((value) => on && got(value as T));
+    });
+  const read = <T>(fn: string, args: object) => functionOf(fn)({ db: database(shelf.load()) }, args) as Promise<T>;
+  return {
+    live: false,
+    now: Date.now,
+    runAll,
+    run: <T>(fn: string, args: object) => runAll([[fn, args]]) as Promise<T>,
+    read,
+    follow<T>(fn: string, args: object, got: (value: T) => void) {
+      let on = true;
+      const look = () => void read<T>(fn, args).then((value) => on && got(value));
+      const off = shelf.listen(look);
+      look();
+      return () => {
+        on = false;
+        off();
+      };
+    },
+  };
+}
+
+const PLACE = 'even-server';
+const changed = new EventTarget();
+const here = oneByOne();
+export const localWire: Wire = browserWire({
+  load() {
+    try {
+      return JSON.parse(localStorage.getItem(PLACE) ?? '{}') as Tables;
+    } catch {
+      return {};
+    }
+  },
+  save(tables) {
+    try {
+      localStorage.setItem(PLACE, JSON.stringify(tables));
+    } catch {
+      /* private window: nothing is kept */
+    }
+    changed.dispatchEvent(new Event('change')); // this window. The others get a 'storage' event
+  },
+  inTurn: <T>(job: () => Promise<T>) => (navigator.locks ? (navigator.locks.request(PLACE, job) as Promise<T>) : here(job)), // also between windows
+  listen(look) {
     const news = (e: StorageEvent) => e.key === PLACE && look();
-    look();
     window.addEventListener('storage', news);
     changed.addEventListener('change', look);
     return () => {
-      on = false;
       window.removeEventListener('storage', news);
       changed.removeEventListener('change', look);
     };
   },
-};
+});

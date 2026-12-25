@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { App } from '../stage';
 import { names } from '../app/activity';
 import { CHEERS, useInbox } from '../app/inbox';
-import { useCompanion } from '../app/companion';
+import { alone, useCompanion } from '../app/companion';
 import { go } from '../app/nav';
-import { SAMPLES } from '../app/people';
+import { NOT_REAL } from '../app/people';
 import { today, useStore } from '../app/store';
 import { trial } from '../app/trial';
 import { together, type Person, type RoomView } from '../together';
+import { isPractice } from '../together/practice';
 import { tellWatchers } from '../app/live';
 import { HighFive, PickTheirs } from '../ui/Duo';
 import { SeenBy } from '../ui/Live';
@@ -71,7 +72,8 @@ export function Workout() {
       offs.forEach((off) => off());
       sound.current?.stop();
       session.stop();
-      useCompanion.setState({ room: '', startsAt: undefined, mates: [] });
+      if (isPractice(companion.room)) void together.leave(companion.room);
+      alone(); // the next one starts with nobody again
     };
   }, [session]);
 
@@ -247,11 +249,12 @@ function finish(s: Session, from: Date) {
   const { beside, room, mates } = useCompanion.getState();
   const to = new Date();
   const start = new Date(Math.min(from.getTime(), to.getTime() - s.minutes * 60_000));
-  const sample = SAMPLES.find((p) => p.name === beside?.name);
+  const practice = isPractice(room);
   const what = s.activity === 'walk' && !s.softest ? 'Walk and jog' : WHAT[s.activity];
-  const all = mates.length ? names(mates.map((m) => m.name)) : beside?.name;
+  const all = practice ? `${beside?.name}, practice friend` : mates.length ? names(mates.map((m) => m.name)) : beside?.name;
   useStore.getState().finish({ minutes: s.minutes, what, with: all, levels: s.levels });
-  for (const m of mates) useStore.getState().meet({ id: m.id, name: m.name, room, at: Date.now() });
+  // a practice friend is nobody you know: not in your people, no streak
+  if (!practice) for (const m of mates) useStore.getState().meet({ id: m.id, name: m.name, room, at: Date.now() });
   App.data.done = {
     kind: s.activity,
     what,
@@ -262,7 +265,7 @@ function finish(s: Session, from: Date) {
     me: 'here',
     friend: beside?.name ?? '',
     together: s.together,
-    friendCity: sample?.city ?? '',
+    practice: practice ? NOT_REAL : '',
     friendDid: s.together ? 'there' : (beside?.note ?? ''),
     withWhom: beside ? `with ${s.together ? all : `${beside.name}, ${beside.note}`}` : 'just me and a beat',
   };

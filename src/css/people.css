@@ -24,6 +24,7 @@
 .print { position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: none; }
 .print.arun { right: -34px; }
 .print.meera { right: auto; left: -26px; }
+.print.tomas { height: 64%; top: auto; bottom: 0; right: -34px; } /* the widest of the four, the name needs its place */
 .left .print { right: auto; left: 0; }
 .left .print.meera { left: -26px; }
 .person-band .letter { position: absolute; right: 10px; top: 2px; }

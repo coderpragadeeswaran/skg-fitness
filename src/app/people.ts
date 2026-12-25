@@ -1,27 +1,29 @@
-/* The people who are always there, so nobody has to begin alone. They are invented and the app says so: "sample". */
-export interface Sample {
+/* The four practice friends. They are not real people, they follow fixed steps, and the app says so everywhere.
+   With them you can try the whole flow with nobody around: src/together/practice.ts plays them. */
+import type { Way } from '../together/practice';
+
+export interface PracticeFriend {
   id: string; // also the name of the printed portrait, public/people/<id>.webp
   name: string;
-  city: string;
-  zone: string; // for the time and the sky over that city
-  doing: string;
-  earlier: string; // when they did today's workout
+  way: Way; // what they do when you two pick
+  line: string; // the same, in words
   photo: { id: string; x: number; y: number; zoom: number }; // x, y = the point of the photo (0 to 1) that stays in the middle
 }
-export const SAMPLES: Sample[] = [
-  { id: 'arun', name: 'Arun', city: 'Chennai', zone: 'Asia/Kolkata', doing: 'before his bus', earlier: '7:10', photo: { id: 'ride02', x: 0.52, y: 0.42, zoom: 1.25 } },
-  { id: 'meera', name: 'Meera', city: 'Pune', zone: 'Asia/Kolkata', doing: 'while the tea boils', earlier: '6:40', photo: { id: 'liked57', x: 0.42, y: 0.42, zoom: 1.2 } },
-  { id: 'tomas', name: 'Tomas', city: 'Lisbon', zone: 'Europe/Lisbon', doing: 'after the night shift', earlier: '5:55', photo: { id: 'home01', x: 0.55, y: 0.55, zoom: 1.15 } },
-  { id: 'amara', name: 'Amara', city: 'Lagos', zone: 'Africa/Lagos', doing: 'in the kitchen', earlier: '6:15', photo: { id: 'liked56', x: 0.55, y: 0.55, zoom: 1.05 } },
+export const PRACTICE: PracticeFriend[] = [
+  { id: 'arun', name: 'Arun', way: 'same', line: 'picks the same as you', photo: { id: 'ride02', x: 0.52, y: 0.42, zoom: 1.25 } },
+  { id: 'meera', name: 'Meera', way: 'change', line: 'wants something else first', photo: { id: 'liked57', x: 0.42, y: 0.42, zoom: 1.2 } },
+  { id: 'tomas', name: 'Tomas', way: 'swap', line: 'changes when you change', photo: { id: 'home01', x: 0.55, y: 0.55, zoom: 1.15 } },
+  { id: 'amara', name: 'Amara', way: 'late', line: 'comes a little late', photo: { id: 'liked56', x: 0.55, y: 0.55, zoom: 1.05 } },
 ];
+export const NOT_REAL = 'practice friend, not a real person';
 
-/** Somebody on the People page: a sample, or a real friend. Real friends have no photo here, only their name. */
+/** Somebody on the People page: a practice friend, or a real one. Real friends have no photo here, only their name. */
 export interface Face {
   id: string;
   name: string;
-  sample?: Sample;
+  practice?: PracticeFriend;
   line: string; // what stands under the name
-  call: string; // what a tap does, "Go with Arun"
+  call: string; // what a tap does, "Try it with Arun"
   at?: number; // a friend: when you last moved together
   onGo: () => void;
 }

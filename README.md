@@ -2,18 +2,19 @@
 
 Do the same workout as a friend. Each your own way. Finish together.
 
-Even is for people who are just starting. You exercise at home, walk or ride a bike, for 3, 6 or 10 minutes, with no equipment. A friend, anywhere in the world, starts and ends on the same second, in the version that fits them. Nobody is faster, and there is no score. If no friend is free, you go beside somebody's earlier workout, or alone.
+Even is for people who are just starting. You exercise at home, walk or ride a bike, for 3, 6 or 10 minutes, with no equipment. A friend, anywhere in the world, starts and ends on the same second, in the version that fits them. Nobody is faster, and there is no score. If no friend is free, you go alone, or beside a workout they really did earlier.
 
 No sign up, no install. On a laptop it shows as a phone. The whole window is a choice: **You**, **Settings**, **On a laptop**, or open the link with `?wide` at the end.
 
 ## Try it
 
 1. Open the link. The first time it starts with five quick questions, then up to five more that you can skip. From the second visit on it opens with a big **Go**.
-2. For two people: **People**, **Invite somebody new**, send the link. Both pick what to do, both say yes, and it starts on both phones.
-3. For more people: **People**, **Make a group**. For a streak: do something, then **People**, **Send a streak**.
-4. To let a friend watch you live: **People**, **Find somebody**, type their username, **Add friend**. When they said yes, press **Share live** under their name. To stop: **Stop**, and yes to "Are you sure?".
-5. The questions again: **You**, **Change your answers**, or **Settings**, **Forget everything**.
-6. Other colours and screens: **You**, **Settings**.
+2. Nobody around? **Today**, **Try it with Arun**. A practice friend goes through all of it with you: the request, the yes, both picking, the start, the workout and the high five. **People** has four of them, each does something else.
+3. For two people: **People**, **Invite somebody new**, send the link. Both pick what to do, both say yes, and it starts on both phones. After that they stand on **Today** next to **Just me**.
+4. For more people: **People**, **Make a group**. For a streak: do something, then **People**, **Send a streak**.
+5. To let a friend watch you live: **People**, **Find somebody**, type their username, **Add friend**. When they said yes, press **Share live** under their name. To stop: **Stop**, and yes to "Are you sure?".
+6. The questions again: **You**, **Change your answers**, or **Settings**, **Forget everything**.
+7. Other colours and screens: **You**, **Settings**.
 
 To see the end of a workout without doing all of it, open `?move=numeral&skip#/workout`.
 
@@ -24,7 +25,7 @@ You need Node 22 or newer.
 ```bash
 npm install
 npm run dev      # the app. Without a server, rooms work between two windows of one browser
-npm test         # the plan, the timing, the photo list, and the server rules
+npm test         # the plan, the timing, the photo list, the practice friends and the server rules
 npm run build    # checks the types and builds into dist/
 ```
 
@@ -47,6 +48,8 @@ To put it online: import the repository in Vercel, set the build command to `npx
 **Live sharing, for each friend alone.** Being friends shows nobody your workout. You switch it on for one friend, and only that friend gets it from the server: which move, how far, paused or done. No video. The other phone knows the timeline, so it moves the same figure on the same second. While somebody can watch, your screen says who. Off again counts at once, also in the middle of a workout, and nobody is told. All of it is one file, `convex/live.ts`, and every look at a workout goes through one line, `shows` in `convex/pairs.ts`.
 
 **Meeting first.** Nobody is pulled into a workout. "Move with me" sends a request, and the other person says yes, later or not now. Then both pick: exercise, walk or ride. The same pick is a "Jinx!". Different picks: one changes, or both do their own. Then everybody is asked "Can we start?". If only some say yes, the others have five seconds, and it starts with those who did. All these rules are in one file without a database, `convex/meeting.ts`.
+
+**Practice friends.** Arun, Meera, Tomas and Amara are not real people, and the app says so wherever they are. They follow fixed steps: Arun picks the same as you (Jinx), Meera changes for you when you stay, Tomas changes in the same moment as you (swapped), Amara is late for the start and hops in. Everything else is real: the same pages and the same server functions, run in the memory of this window (`src/together/practice.ts`). So nothing of it reaches the server, and it works without internet. Groups, the wall, friends and streaks are for real people only: the practice line refuses every function that is not about a room, and the server knows no such phone. Tests check both.
 
 **Small things for two.** In a rest you can choose the next move of your friend, only from moves that fit them. One tap on "Breathe with me" stops both clocks for ten seconds, twice for each person. At the end both press for a high five. If one does not press, the finish card opens anyway.
 
@@ -76,7 +79,7 @@ To put it online: import the repository in Vercel, set the build command to `npx
 | `src/ui` | Buttons, the bar, how people are shown (`Crew.tsx`), loading and the words of the greats |
 | `src/app` | Saved choices, the week, the addresses, facts and quotes |
 | `src/workout` | Moves, timeline, clock, voice and beat |
-| `src/together` | The line to the server: `live.ts` over the internet, `local.ts` runs the same server functions in the browser |
+| `src/together` | The line to the server: `live.ts` over the internet, `local.ts` runs the same server functions in the browser, `practice.ts` plays the practice friends |
 | `src/stage` | Drawing kit: themes, photos, words, the figure (WebGL) |
 | `src/pieces` | Screens that can be swapped, one file for each version |
 | `convex` | The server: `meeting.ts` and `streak.ts` are the rules, `rooms.ts`, `asks.ts`, `friends.ts`, `live.ts`, `groups.ts` and `wall.ts` use them |
@@ -86,7 +89,8 @@ To put it online: import the repository in Vercel, set the build command to `npx
 
 ## Honest limits
 
-- The four people on the People page and the first posts on the wall are samples, and the app says so.
+- The four practice friends are not real people, and the app says so. They follow fixed steps and know nothing about you.
+- A new wall is empty until somebody writes. There are no made-up posts.
 - There are no accounts. You are known by your phone, so a new phone is a new person, and a username, a group or a streak does not move with you.
 - "18 or over" is what somebody says about themselves. The app cannot check it.
 - There are no push messages. Requests, invites and calls are seen while the app is open, or the next time it is opened.

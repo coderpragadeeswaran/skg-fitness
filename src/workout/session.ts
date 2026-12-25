@@ -9,7 +9,7 @@ export const BEAT = 3.2; // seconds for one down and up, the same for everybody
 
 export interface Beside {
   name: string;
-  note: string; // small words under the name, for example "7:10 today, sample"
+  note: string; // small words under the name, for example "did it at 07:10"
   activity?: Activity; // when it is not the same as yours
 }
 

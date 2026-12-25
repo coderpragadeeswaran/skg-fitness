@@ -74,7 +74,6 @@ b,strong{font-weight:var(--t-b)}
 .live.near .lv-bg>img{filter:blur(5px) brightness(.86)}
 .live.near .lv-cut>img{transform:scale(1.05)}
 .lv-t,.lv-front{pointer-events:none}
-.sample{font-size:13px;line-height:1.2;color:var(--ink2);font-weight:var(--t-w)}
 
 /* a small sheet over the page */
 .sheet{position:absolute;left:0;right:0;bottom:0;padding:32px 24px calc(28px + env(safe-area-inset-bottom));background:var(--ground)}

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { startAlone } from '../app/companion';
 import { go, useNav, ALONE, type PageName } from '../app/nav';
 
 const PLACES: { page: PageName; name: string; icon: string }[] = [
@@ -30,7 +31,7 @@ export function Bar() {
           ))}
         </div>
         {here !== 'today' && (
-          <button type="button" className="go-now" data-main onClick={(e) => go('workout', '', e.currentTarget)}>
+          <button type="button" className="go-now" data-main onClick={(e) => startAlone(e.currentTarget)}>
             Go
           </button>
         )}

@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { App } from '../stage';
-import { withEarlier } from '../app/companion';
 import { asAdult, moveWith } from '../app/inbox';
-import { go } from '../app/nav';
 import { useStore } from '../app/store';
 import { together, type FeedPage } from '../together';
 import { Piece } from '../ui/Piece';
@@ -15,9 +13,7 @@ async function next() {
   pages.push(page);
   const seen = new Set<string>();
   const posts = pages.flatMap((p) => p.posts).filter((p) => !seen.has(p.id) && seen.add(p.id)); // a friend's post can come again further down
-  const real = posts.map((p) => ({ ...p, when: ago(p.at) }));
-  App.data.posts = real.length ? real : App.lines.posts; // the samples are only there while nobody has written
-  App.data.morePosts = !page.end;
+  Object.assign(App.data, { posts: posts.map((p) => ({ ...p, when: ago(p.at) })), morePosts: !page.end, offline: false });
 }
 function ago(at: number): string {
   const min = Math.max(0, (together.now() - at) / 60_000);
@@ -36,25 +32,17 @@ export function Wall() {
     let on = true;
     pages = []; // every visit begins with the newest
     const show = () => on && setThere(true);
-    next().catch(() => {
-      App.data.posts = App.lines.posts;
-      App.data.morePosts = false;
-    }).then(show);
+    next().catch(() => Object.assign(App.data, { posts: [], morePosts: false, offline: true })).then(show);
     return () => void (on = false);
   }, []);
 
-  App.onWall = (what: string, post: { id: string; who: string; text: string; real?: boolean; photo?: string }) => {
-    if (what === 'move') {
-      if (post.real) return asAdult(() => void moveWith({ post: post.id }, post.who));
-      withEarlier(post.who, 'from the wall, sample');
-      return go('ready', 'wall');
-    }
+  App.onWall = (what: string, post: { id: string; who: string; text: string; photo?: string; server?: string }) => {
+    if (what === 'move') return asAdult(() => void moveWith({ post: post.id }, post.who));
     if (what === 'more') return next();
     if (what === 'post') return together.post(post.text, App.me, post.photo ?? '');
-    if (!post.real) return undefined; // samples live only on this phone
     if (what === 'cheer') void together.cheer(post.id);
     if (what === 'report') void together.report(post.id);
-    if (what === 'takeDown') void together.takeDown(post.id);
+    if (what === 'takeDown') void together.takeDown(post.server ?? post.id) /* server = one you wrote a moment ago */;
     return undefined;
   };
   if (!there) return null;

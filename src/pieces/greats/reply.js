@@ -10,7 +10,6 @@ App.add('greats', 'reply', {
 .v-greats-reply .dim{background:linear-gradient(100deg,rgb(0 0 0/.6) 30%,rgb(0 0 0/.42) 62%,rgb(0 0 0/.08)),linear-gradient(0deg,rgb(0 0 0/.6),rgb(0 0 0/0) 30%)}
 .v-greats-reply .one{position:absolute;left:0;top:0}
 .v-greats-reply .name{margin:0 0 10px;white-space:nowrap;font-size:15px;line-height:1.4}
-.v-greats-reply .name .sample{color:inherit;opacity:.75;margin-left:10px}
 .v-greats-reply .by{margin-top:16px}
 `,
   mount(ctx) {

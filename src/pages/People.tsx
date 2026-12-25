@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { App } from '../stage';
 import { names } from '../app/activity';
-import { withSample } from '../app/companion';
 import { asAdult, befriend, moveWith, sayYes, useInbox, useSheet } from '../app/inbox';
 import { isLive, startSharing, stopSharing } from '../app/live';
 import { go } from '../app/nav';
-import { SAMPLES } from '../app/people';
+import { PRACTICE } from '../app/people';
 import { today, useStore } from '../app/store';
 import { dayName, dayOf, daysBetween } from '../app/week';
 import { Crew } from '../ui/Crew';
@@ -21,10 +20,6 @@ const ago = (at: number) => {
   const day = dayOf(new Date(at));
   const n = daysBetween(day, today());
   return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? `on ${dayName(day, today())}` : `${n} days ago`;
-};
-const goWith = (id: string) => {
-  withSample(id);
-  go('ready', id);
 };
 
 const howIsIt = (f: Friend) =>
@@ -182,7 +177,7 @@ function Find() {
   );
 }
 
-/** Everybody you can move with: your own friends first, then people who did it earlier. */
+/** Everybody you can move with: your own friends first, then the practice friends. */
 export function People() {
   const friends = useStore((s) => s.friends);
   const meetNew = useStore((s) => s.about.beside) === 'new';
@@ -245,10 +240,10 @@ export function People() {
         <div className="pad">
           <Big as="h2" text="Nobody free?" width={250} height={34} />
           <p className="fine" style={{ marginTop: 4 }}>
-            Go with someone who did it earlier today. These four are samples, not real people.
+            Try it with a practice friend. These four are not real people, they follow fixed steps. So you can see how it goes, and then invite somebody.
           </p>
         </div>
-        <Crew people={SAMPLES.map((p) => ({ id: p.id, name: p.name, sample: p, line: `${p.earlier}, ${p.doing}`, call: `Go with ${p.name}`, onGo: () => goWith(p.id) }))} />
+        <Crew people={PRACTICE.map((p) => ({ id: p.id, name: p.name, practice: p, line: p.line, call: `Try it with ${p.name}`, onGo: () => go('room', 'try-' + p.id) }))} />
         <p className="fine pad" style={{ marginTop: 14 }}>
           When you move together, others see a drawn figure, not you or your room. A picture of you goes out only when you send one to a friend. A friend can watch a workout live only when you switch it on for them, and you can stop it any time.
         </p>

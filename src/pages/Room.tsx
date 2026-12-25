@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ACTIVITY, clock, ing, names } from '../app/activity';
-import { alone, useCompanion, withEarlier, withSample } from '../app/companion';
+import { alone, useCompanion, withEarlier } from '../app/companion';
 import { useInbox } from '../app/inbox';
 import { NAME } from '../app/name';
 import { go } from '../app/nav';
+import { NOT_REAL, PRACTICE } from '../app/people';
 import { useStore } from '../app/store';
 import { together, type Ask, type Pick, type RoomView } from '../together';
+import { isPractice, practiceCode, usePractice } from '../together/practice';
 import { meIn, othersIn, stepOf } from '../together/step';
 import { Length, Strips } from '../ui/Strips';
 import { Big, Link, MainButton, NameField } from '../ui/parts';
@@ -33,6 +35,8 @@ export function Room({ arg }: { arg: string }) {
   const [room, setRoom] = useState<RoomView | null | undefined>(undefined); // undefined = still looking
   const [note, setNote] = useState('');
   const { name, minutes } = useStore();
+  const practice = isPractice(code) ? PRACTICE.find((p) => practiceCode(p.id) === code) : undefined;
+  const tries = usePractice((s) => s.ask);
   const ask = useInbox((s) => s.asks.find((a) => a.mine && a.code === code));
   const started = useRef(false);
   const inRoom = useRef('');
@@ -47,6 +51,7 @@ export function Room({ arg }: { arg: string }) {
         history.replaceState(null, '', '#/room/' + id); // a reload opens the same room
         return setCode(id); // this effect runs again with the code
       }
+      if (practice) await together.practice(practice, minutes);
       await together.join(code, name || 'A friend');
       inRoom.current = code;
       if (!gone) off = together.watch(code, setRoom);
@@ -62,6 +67,7 @@ export function Room({ arg }: { arg: string }) {
 
   const me = room ? meIn(room) : undefined;
   const leads = !!room?.lead && room.lead === me?.id;
+  const late = room ? othersIn(room).filter((p) => !p.ready).length : 0; // still hop in before the first second
 
   /** Into the workout, on the shared second. Also later, when it already runs. */
   const enter = (r: RoomView) => {
@@ -72,7 +78,7 @@ export function Room({ arg }: { arg: string }) {
     const first = mates[0];
     const theirs = r.own && first?.pick && first.pick !== 'any' && first.pick !== mine ? first.pick : undefined;
     useCompanion.setState({
-      beside: first ? { name: first.name, note: mates.length > 1 ? `and ${mates.length - 1} more, right now` : theirs ? `${ACTIVITY[theirs].ing}, right now` : 'right now', activity: theirs } : null,
+      beside: first ? { name: first.name, note: practice ? 'practice friend' : mates.length > 1 ? `and ${mates.length - 1} more, right now` : theirs ? `${ACTIVITY[theirs].ing}, right now` : 'right now', activity: theirs } : null,
       room: r.code,
       startsAt: r.startsAt ?? undefined,
       mates: mates.map(({ id, name }) => ({ id, name })),
@@ -86,7 +92,7 @@ export function Room({ arg }: { arg: string }) {
     if (together.now() > room.startsAt + 30_000) return; // too far on, the page offers to hop in
     const timer = setTimeout(() => enter(room), Math.max(0, room.startsAt - together.now() - 900));
     return () => clearTimeout(timer);
-  }, [room?.startsAt, me?.ready]);
+  }, [room?.startsAt, me?.ready, late]);
   // the five seconds: who said yes tells the server when they are over
   useEffect(() => {
     if (!room?.countTo || room.startsAt || !me?.ready) return;
@@ -107,18 +113,18 @@ export function Room({ arg }: { arg: string }) {
   }, [news, !room]);
 
   const leave = () => {
-    withSample();
+    alone();
     go('people');
   };
   const goAlone = () => {
-    alone(code);
+    alone(practice ? '' : code);
     if (me?.pick && me.pick !== 'any') useStore.getState().set({ activity: me.pick });
     useStore.getState().set({ minutes: room?.minutes ?? minutes });
     go('workout');
   };
   const invite = () => void send(`${room?.minutes ?? minutes} minutes, you and me?`, linkTo('room', code)).then(setNote);
 
-  if (room === null)
+  if (room === null && !practice)
     return (
       <div className="one room meet">
         <div className="row">
@@ -137,10 +143,18 @@ export function Room({ arg }: { arg: string }) {
     <div className={'one room meet step-' + step}>
       <div className="row">
         <Link onPress={leave}>{step === 'alone' ? 'Back' : 'Leave'}</Link>
-        <span className="fine">{together.live ? '' : 'Test room, two windows'}</span>
+        <span className="fine">{together.live || practice ? '' : 'Test room, two windows'}</span>
         <Length now={room?.minutes ?? minutes} onPick={set} />
       </div>
-      {room && step !== 'alone' ? (
+      {practice && <p className="fine not-real">{`${practice.name}: ${NOT_REAL}`}</p>}
+      {practice && step === 'alone' ? (
+        <>
+          <Big text={tries === 'yes' ? `${practice.name}\nsaid yes` : `Waiting for\n${practice.name}`} height={150} />
+          <p aria-live="polite">{tries === 'yes' ? 'On the way to this room.' : 'You asked. With a real friend it is the same: nothing starts before you both say yes.'}</p>
+          <div className="space" />
+          <MainButton text="Go alone for now" onPress={goAlone} />
+        </>
+      ) : room && step !== 'alone' ? (
         <Meet room={room} step={step} leads={leads} onGoAlone={goAlone} onEnter={() => (void together.hop(code), enter(room))} onInvite={invite} note={note} />
       ) : ask ? (
         <Asking ask={ask} onGoAlone={goAlone} onLeave={leave} onInvite={invite} note={note} />
@@ -184,7 +198,7 @@ export function Room({ arg }: { arg: string }) {
 /** You asked somebody. What they said, and only what is true about them. */
 function Asking({ ask, onGoAlone, onLeave, onInvite, note }: { ask: Ask; onGoAlone: () => void; onLeave: () => void; onInvite: () => void; note: string }) {
   const { name, answer, here, last } = ask;
-  const big = { open: `Asking\n${name}`, yes: `${name}\nsaid yes`, later: `${name} says\nlater`, no: `Not now,\nsays ${name}` }[answer];
+  const big = { open: `Waiting for\n${name}`, yes: `${name}\nsaid yes`, later: `${name} says\nlater`, no: `Not now,\nsays ${name}` }[answer];
   const text = {
     open: here ? `${name} has the app open and sees it now. Nothing starts before you both say yes.` : `${name} is not here right now. They see it when they open the app.`,
     yes: here ? 'On the way to this room.' : `But ${name} is not here right now. Wait a little, or go alone and meet another time.`,
@@ -268,7 +282,7 @@ function Meet({ room, step, leads, onGoAlone, onEnter, onInvite, note }: MeetPro
       return (
         <>
           <Big text={'Here\nwe go'} height={190} />
-          <p>Three, two, one. All on the same second.</p>
+          <p>{others.some((p) => !p.ready) ? `${names(others.filter((p) => !p.ready).map((p) => p.name))} can still hop in.` : 'Three, two, one. All on the same second.'}</p>
           <Strips on={strips} chosen={room.activity} />
         </>
       );
@@ -295,7 +309,7 @@ function Meet({ room, step, leads, onGoAlone, onEnter, onInvite, note }: MeetPro
         <p className="fine told">{note}</p>
         <MainButton text="Go alone" onPress={onGoAlone} />
         <div className="row links">
-          <Link onPress={onInvite}>Send the link again</Link>
+          {!isPractice(room.code) && <Link onPress={onInvite}>Send the link again</Link>}
         </div>
       </>
     );

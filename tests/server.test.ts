@@ -488,3 +488,15 @@ test('a cheer: only from somebody you share with, only while you move, and not a
   await t.mutation(live.say, { key: 'a', now: null });
   expect((await sees('b', 'a')).live).toBeNull();
 });
+test('a practice friend cannot be invited to a group, added as a friend or asked: the server knows no such phone', async () => {
+  const t = server();
+  const me = { key: 'phone-asha', name: 'Asha' };
+  const code: string = await t.mutation(groups.create, { ...me, title: 'Mornings' });
+  for (const id of ['arun', 'practice', 'TRY-ARUN', 'phones-1a2b3c4d']) {
+    await t.mutation(groups.invite, { key: me.key, code, phones: [id] });
+    await t.mutation(anyApi.friends.add, { ...me, phone: id });
+    await expect(t.mutation(asks.ask, { ...me, minutes: 6, phone: id })).rejects.toThrow('Nobody to ask');
+  }
+  expect((await t.query(groups.view, { key: me.key, code })).members).toHaveLength(1);
+  expect((await t.query(asks.inbox, { key: me.key })).friends).toEqual([]);
+});

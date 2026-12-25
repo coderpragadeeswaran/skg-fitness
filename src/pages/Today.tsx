@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { App } from '../stage';
 import facts from '../app/facts.json';
-import { alone, useCompanion, withSample } from '../app/companion';
-import { useInbox, useSheet } from '../app/inbox';
+import { startAlone } from '../app/companion';
+import { moveWith, useInbox, useSheet } from '../app/inbox';
 import { go, useNav } from '../app/nav';
 import { isLive, watchers } from '../app/live';
 import { summary } from '../app/questions';
-import { SAMPLES } from '../app/people';
+import { NOT_REAL, PRACTICE } from '../app/people';
 import { daysAway, doneToday, today, useStore, weekMinutes } from '../app/store';
 import { trial } from '../app/trial';
 import { dayName, timeForWords } from '../app/week';
@@ -42,7 +42,7 @@ export function Today() {
     const list = me ? HELLO : HELLO_PLAIN;
     return list[visits % list.length].replace('{me}', App.me).replace('{min}', String(useStore.getState().minutes));
   }, [done]);
-  const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : (!log.length && summary(about)) || 'Your way, a friend beside you, one finish.'), [done]);
+  const hello = useLine(() => (done ? 'That was today. The rest of the day is yours.' : moved ? 'The plan moved to today for you.' : away ? App.say('back.hello') : (!log.length && summary(about)) || 'Your way, alone or with a friend.'), [done]);
 
   return (
     <div className="today">
@@ -58,10 +58,11 @@ export function Today() {
 }
 
 function Start() {
-  const { minutes, activity, room, about, set } = useStore();
-  const beside = useCompanion((s) => s.beside);
+  const { minutes, activity, room, set } = useStore();
+  const [mate, setMate] = useState<Mate | null>(null); // null = just me. Nobody else is ever picked for you
   const pals = useInbox((s) => s.friends).filter((f) => f.state === 'yes');
   const live = watchers(pals).length;
+  const mates = useMates();
   return (
     <>
       <div className="time" role="radiogroup" aria-label="How long">
@@ -85,13 +86,13 @@ function Start() {
       </div>
       {ACTIVITY[activity].short && <p className="fine tip">{ACTIVITY[activity].short}</p>}
       <Now />
-      <Beside />
-      <MainButton text="Go" carry onPress={(from) => go('workout', '', from)} />
+      <Who mates={mates} mate={mate} onPick={setMate} />
+      <MainButton key={mate?.id ?? 'me'} text={mate ? `Go with ${mate.name}` : 'Go'} carry onPress={(from) => (mate ? void moveWith({ phone: mate.id }, mate.name) : startAlone(from))} />
       <div className="row" style={{ marginTop: 6 }}>
         <Link onPress={() => go('onemove')}>Just one move</Link>
         {pals.length > 0 && <Link onPress={() => useSheet.setState({ share: true })}>{live ? `Live for ${live}` : 'Share live'}</Link>}
-        <Link onPress={() => go('people')}>{about.beside === 'new' ? 'Who is here?' : beside ? 'Bring a friend' : 'Find someone'}</Link>
       </div>
+      {!mates.length && <TryIt />}
       {activity === 'home' && <section className="part card">
         <Big as="h2" text="My room" width={190} height={34} />
         <p className="fine" style={{ margin: '4px 0 2px' }}>
@@ -118,20 +119,52 @@ function Now() {
   const friend = useInbox((s) => s.friends).find(isLive);
   return friend ? <p className="now"><LiveLine friend={friend} /></p> : null;
 }
-/** Who moves beside you. */
-function Beside() {
-  const beside = useCompanion((s) => s.beside);
-  const friends = useStore((s) => s.friends);
-  const sample = SAMPLES.find((s) => s.name === beside?.name);
+interface Mate {
+  id: string; // the public id of their phone
+  name: string;
+  here: boolean;
+}
+const most = () => (App.device === 'laptop' ? 3 : 2); // names next to "Just me", so it stays one line
+/** The people you could ask now: friends who are here first, then the other friends, then people you moved with. */
+function useMates(): Mate[] {
+  const pals = useInbox((s) => s.friends).filter((f) => f.state === 'yes');
+  const known = useStore((s) => s.friends).filter((f) => f.id !== f.name && !pals.some((p) => p.phone === f.id));
+  return [...pals.map((f) => ({ id: f.phone, name: f.name, here: f.here })).sort((a, b) => Number(b.here) - Number(a.here)), ...known.map((f) => ({ id: f.id, name: f.name, here: false }))];
+}
+/** With whom: just you, or a friend who is asked first. */
+function Who({ mates, mate, onPick }: { mates: Mate[]; mate: Mate | null; onPick: (mate: Mate | null) => void }) {
+  const lookFor = useStore((s) => s.about.beside) === 'new';
+  const now = mate && mates.find((m) => m.id === mate.id);
   return (
-    <div className="with">
-      {beside && <PersonView name={beside.name} sample={sample} at={friends.find((f) => f.name === beside.name)?.at} />}
-      <div>
-        <b>{beside ? `with ${beside.name}` : 'Just you today'}</b>
-        <span className="fine">{beside ? beside.note : 'You and a beat. Also good'}</span>
+    <>
+      <div className="what who" role="radiogroup" aria-label="With whom">
+        <button type="button" role="radio" aria-checked={!mate} onClick={() => onPick(null)}>
+          Just me
+        </button>
+        {mates.slice(0, most()).map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={m.id === mate?.id} className={m.here ? 'here' : ''} onClick={() => onPick(m)}>
+            {m.name}
+          </button>
+        ))}
+        <button type="button" className="more" onClick={() => (mates.length || lookFor ? go('people') : go('room', 'new'))}>
+          {mates.length ? 'Others' : lookFor ? 'Who is here?' : 'Bring a friend'}
+        </button>
       </div>
-      <Link onPress={() => (beside ? alone() : withSample())}>{beside ? 'Go alone' : `With ${SAMPLES[0].name}`}</Link>
-    </div>
+      {mate && <p className="fine asks" aria-live="polite">{now?.here ? `${mate.name} is here now and gets it at once.` : `${mate.name} is not here now and sees it later.`}</p>}
+    </>
+  );
+}
+/** Nobody to ask yet: a practice friend shows how it goes with two. */
+function TryIt() {
+  const arun = PRACTICE[0];
+  return (
+    <button type="button" className="with try" onClick={() => go('room', 'try-' + arun.id)}>
+      <PersonView name={arun.name} practice={arun} />
+      <span>
+        <b>Try it with {arun.name}</b>
+        <span className="fine">{NOT_REAL}</span>
+      </span>
+    </button>
   );
 }
 
@@ -158,7 +191,7 @@ function After() {
         </div>
       ) : null}
       <div className="row" style={{ marginTop: 16 }}>
-        <MainButton small text="One more" onPress={(from) => go('workout', '', from)} />
+        <MainButton small text="One more" onPress={(from) => startAlone(from)} />
         <Link onPress={() => go('wall')}>How did it go?</Link>
       </div>
     </>

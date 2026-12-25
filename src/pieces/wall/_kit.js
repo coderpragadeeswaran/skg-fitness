@@ -2,19 +2,13 @@ import { App } from '../../stage/app';
 /* The wall, what all ten versions share: one person at a time in one strong photo, their words big in it, the whole text below.
    App.wallKit.css(id, more)   css of the page; & = the page itself
    App.wallKit.deck(ctx, id, o) the walk from person to person. o:
-     order [[post, scene, cut]]  end: scene of the last page  hint: word for the hand  axis 'x' | 'y'
+     end: scene of the last page  hint: word for the hand  axis 'x' | 'y'
      build(g)            draws the photo of a page and sets g.set(up, soft): how it looks before and after your touch
      flow(p, out, inn, d) the way to the next person, p 0..1 (sticks to the finger). g.put(node, styles) = undone by itself at the end
      takes(g, m) drag(g, m) drop(g, m)   a pull that belongs to the picture, not to the page change. m = { x, y, dx, dy, vx, vy }
      tap(g, x, y)        else: a touch lifts
    State (who was lifted, own posts, what was reported) stays while the app is open. */
 App.wallKit = (() => {
-  // the strongest words of every post, exactly as written
-  const CUT = {
-    p1: ['lost something\non the floor', 'watched for a while'], p2: ['That was\nmy day.', 'Only\nthe stretch.', 'one shoe on'], p3: ['It was nice,\nactually.'],
-    p4: ['the man\ninside waved', 'I walked\nhome slowly'], p5: ['The sky was\ngetting light', 'with my tea', 'Ok, back in.'],
-    p6: ['too many\nmangoes'], p7: ['My knee\nsaid no', 'did the\narm moves'], p8: ['Fourth\nfloor.', 'I took\nthe stairs']
-  };
   /* Phone: photo point p stands on s, `part` of its width is seen, words in box b. s and b are parts of the free room above the text (0..1). hh = the photo ends there, the ground goes on in black */
   const L = (p, s, part, b, tone, more) => Object.assign({ p, s, part, b, tone: tone || 'light' }, more);
   const LOOK = {
@@ -50,7 +44,6 @@ App.wallKit = (() => {
 & .foot{position:absolute;left:0;right:0;height:90px;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgb(0,0,0))}
 & .low{position:absolute;left:20px;right:20px;bottom:calc(var(--bar-h) + 14px)}
 & .who{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.2;min-height:44px;margin-bottom:-6px}
-& .who .sample{color:inherit;opacity:.8}
 & .who .lnk,& .ask .lnk{margin-left:auto;font-size:14px;font-weight:var(--t-w);text-decoration-thickness:1px}
 & .ask .lnk+.lnk{margin-left:4px;margin-right:-8px}
 & .txt{font-size:17px;line-height:1.36;text-wrap:pretty;max-width:26em}
@@ -90,16 +83,16 @@ App.wallKit = (() => {
     const H = ctx.H - bar, top = lap ? 64 : 50 + (o.top || 0), tone = kit.tones(ctx), sceneOf = (sid) => App.sceneList.find((s) => s.id === sid), axis = o.axis || 'x';
     root.style.setProperty('--wlit', tone.lit); root.style.setProperty('--wdim', tone.dim);
     const D = { ctx, W, H, top, tone, lap, state, at: 0 }, pages = new Map();
-    const postOf = (pid) => ctx.data.posts.find((p) => p.id === pid);
 
     const list = () => {
-      // samples stand here until somebody real has written
-      const l = o.order.map(([pid, sid, n]) => { const p = postOf(pid); return p && { id: pid, who: p.who, city: p.city, text: p.text, cut: (CUT[pid] || [short(p.text)])[n || 0], scene: sid }; }).filter((x) => x && !state.gone[x.id]);
-      for (const p of ctx.data.posts.filter((x) => !x.sample && !state.gone[x.id] && !state.mine.some((m) => m.text === x.text))) {
+      const l = [];
+      for (const p of ctx.data.posts.filter((x) => !state.gone[x.id] && !state.mine.some((m) => m.text === x.text))) {
         const free = Object.keys(LOOK).filter((k) => !l.length || l[l.length - 1].scene !== k), n = [...p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-        l.push({ ...p, cut: short(p.text), scene: LOOK[p.scene] ? p.scene : free[n % free.length], real: true });   // the photo they picked
+        l.push({ ...p, cut: short(p.text), scene: LOOK[p.scene] ? p.scene : free[n % free.length] });   // the photo they picked
       }
       for (const m of state.mine) { if (state.gone[m.id]) continue; const i = l.findIndex((x) => x.id === m.after); l.splice(i < 0 ? 0 : i, 0, Object.assign({}, m, { mine: true })); }
+      // nobody wrote yet, or there is no line to the server: one page that says so
+      if (!l.length) return [{ id: 'end', end: true, empty: true, cut: ctx.data.offline ? 'No\nconnection' : 'Say the\nfirst word', scene: 'forest-road' }];
       l.push({ id: 'end', end: true, cut: ctx.data.morePosts ? 'You’re all\ncaught up.\nMore?' : ctx.say('wall.end'), scene: o.end || 'liked20' });
       return l;
     };
@@ -120,11 +113,15 @@ App.wallKit = (() => {
       const [host, foot, dusk, low] = g.el.children;
       Object.assign(g, { host, foot, dusk, low, put(n, st) { g.moved.add(n); Object.assign(n.style, st); } });
       const s = g.s = sceneOf(it.scene), look = LOOK[it.scene];
-      if (it.end) {
+      if (it.empty) {
+        const off = ctx.data.offline;
+        low.innerHTML = `<p class="txt">${off ? 'The wall needs the internet. Your workouts work without it.' : 'Nobody has written here yet. How did it go today? One line is enough, everybody can read it and move with you.'}</p><div class="acts"></div>`;
+        low.lastElementChild.append(ctx.btn({ text: off ? 'Try again' : 'Write the first one', act: off ? more : () => write(), small: true }));
+      } else if (it.end) {
         low.innerHTML = '<div class="acts"></div>';
         low.firstElementChild.append(ctx.link('Back to the first one', () => jump(0)), ctx.data.morePosts ? ctx.btn({ text: 'More', act: more, small: true }) : ctx.link('Write yours', () => write()));
       } else {
-        low.innerHTML = `<div class="who"><span><b>${ctx.esc(it.who)}</b>${it.when ? ', ' + it.when : it.city ? ', ' + ctx.esc(it.city) : ''}${it.near ? '. You know each other' : ''}</span>${it.mine || it.real ? '' : '<span class="sample">sample</span>'}</div><p class="txt">${ctx.esc(it.text)}</p><div class="acts"></div>`;
+        low.innerHTML = `<div class="who"><span><b>${ctx.esc(it.who)}</b>${it.when ? ', ' + it.when : ''}${it.near ? '. You know each other' : ''}</span></div><p class="txt">${ctx.esc(it.text)}</p><div class="acts"></div>`;
         const who = low.firstElementChild, acts = low.lastElementChild;
         const asked = () => {
           const q = ctx.el(`<div class="who ask" role="group"><span>${ctx.esc(it.mine ? 'Take yours down?' : ctx.say('wall.report.ask'))}</span></div>`), back = ctx.link('No', () => q.replaceWith(who));
@@ -160,7 +157,7 @@ App.wallKit = (() => {
       };
       if (g.hot) Object.assign(g.hot.style, { top: top + 'px', height: Math.max(60, (lap ? g.lowTop : g.floor) - top - 6) + 'px' });
       g.set = () => {};
-      (it.end && o.last || !it.end && !it.mine && (!it.real || !o.only || o.only.includes(it.scene)) && o.build || o.plain || ((x) => x.picture()))(g);
+      (it.end && o.last || !it.end && !it.mine && (!o.only || o.only.includes(it.scene)) && o.build || o.plain || ((x) => x.picture()))(g);
       if (g.hot) g.set(!!state.up[it.id], false);
       return g;
     }
@@ -260,8 +257,8 @@ App.wallKit = (() => {
       const send = () => {
         const text = field.value.trim().replace(/\s+/g, ' '); if (!text) { field.focus(); return; }
         const s = photo, now = items[D.at];
-        state.mine.push({ id: 'm' + (state.mine.length + 1), who: ctx.me || 'You', city: '', text, cut: short(text), scene: s.id, after: now.id });
-        shut(); const m = state.mine[state.mine.length - 1]; if (App.onWall) Promise.resolve(App.onWall('post', { ...m, photo: s.id })).catch(() => { state.gone[m.id] = 1; ctx.told('That did not go up'); say('That did not go up. No links or numbers, and five a day.'); });
+        state.mine.push({ id: 'm' + (state.mine.length + 1), who: ctx.me || 'You', text, cut: short(text), scene: s.id, after: now.id });
+        shut(); const m = state.mine[state.mine.length - 1]; if (App.onWall) Promise.resolve(App.onWall('post', { ...m, photo: s.id })).then((id) => { m.server = id; }).catch(() => { state.gone[m.id] = 1; ctx.told('That did not go up'); say('That did not go up. No links or numbers, and five a day.'); });
         items = list(); jump(items.findIndex((x) => x.id === m.id));
       };
       pen.lastElementChild.append(ctx.btn({ text: 'Put it up', act: send, small: true }), ctx.link('Close', () => shut()));
@@ -273,6 +270,6 @@ App.wallKit = (() => {
     kit2.now = D; root.append(head); rest(true);
     return () => { for (const g of [...pages.values()]) drop(g); };
   }
-  const kit2 = { css, deck, hot, short, state, LOOK, CUT, clamp, mix, io, ease };
+  const kit2 = { css, deck, hot, short, state, LOOK, clamp, mix, io, ease };
   return kit2;
 })();

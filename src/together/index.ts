@@ -2,13 +2,18 @@
 import type { Minutes } from '../workout/plan';
 import { liveWire } from './live';
 import { localWire } from './local';
+import { closePractice, isPractice, openPractice, practiceWire, usePractice } from './practice';
 import { deviceKey, type Activity, type Ask, type FeedPage, type Friend, type GroupView, type Found, type Inbox, type LiveNow, type Person, type Pick, type RoomView } from './types';
 export * from './types';
 
 const url = import.meta.env.VITE_CONVEX_URL as string | undefined;
 const wire = url ? liveWire(url) : localWire;
 const key = deviceKey();
-const { run, read, follow, now } = wire;
+const { read } = wire;
+/** A room with a practice friend is in this window, everything else on the server. */
+const wireFor = (args: object) => (isPractice((args as { code?: string }).code ?? '') ? practiceWire : wire);
+const run = <T>(fn: string, args: object) => wireFor(args).run<T>(fn, args);
+const now = () => (usePractice.getState().friend ? practiceWire : wire).now();
 
 const BEAT = 8_000; // ms between two "I am here" in a room
 const QUIET = 20_000; // no sign for so long: away
@@ -21,7 +26,7 @@ const here = <T extends { here: boolean }>(one: Seen<T>, limit: number) => ({ ..
 function followHere<V, T>(fn: string, args: object, make: (value: V) => T, got: (value: T | null) => void, every: number) {
   let last: V | null | undefined;
   const show = () => last !== undefined && got(last && make(last));
-  const off = follow<V | null>(fn, args, (value) => {
+  const off = wireFor(args).follow<V | null>(fn, args, (value) => {
     last = value;
     show();
   });
@@ -39,7 +44,9 @@ export const together = {
   // ------------------------------------------------------------ rooms and the meeting
   create: (minutes: Minutes) => run<string>('rooms:create', { minutes }),
   join: (code: string, name: string) => run<void>('rooms:join', { code, key, name }),
-  leave: (code: string) => run<void>('rooms:leave', { code, key }),
+  leave: async (code: string) => (isPractice(code) ? closePractice() : run<void>('rooms:leave', { code, key })),
+  /** The room with a practice friend. The friend is asked, says yes and comes, like a real one. */
+  practice: (friend: Parameters<typeof openPractice>[0], minutes: Minutes) => openPractice(friend, minutes, key),
   pick: (code: string, pick: Pick, round: number) => run<void>('rooms:choose', { code, key, pick, round }),
   stay: (code: string, round: number) => run<void>('rooms:stay', { code, key, round }),
   ready: (code: string, round: number) => run<void>('rooms:ready', { code, key, round }),
@@ -115,7 +122,7 @@ export const together = {
   // ------------------------------------------------------------ the wall
   /** Ten posts. The next ten: give back the last page. phones = people you moved with. */
   feed: (phones: string[], last?: FeedPage) => read<FeedPage>('wall:feed', { key, phones, lonely: last?.lonely ?? null, all: last?.all ?? null }),
-  post: (text: string, name: string, scene: string) => run<void>('wall:add', { text, name, key, scene }),
+  post: (text: string, name: string, scene: string) => run<string>('wall:add', { text, name, key, scene }),
   cheer: (id: string) => run<void>('wall:cheer', { id, key }),
   report: (id: string) => run<void>('wall:report', { id, key }),
   takeDown: (id: string) => run<void>('wall:takeDown', { id, key }),

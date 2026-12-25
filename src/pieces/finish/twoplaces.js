@@ -1,6 +1,6 @@
 import { App } from '../../stage/app';
 import './_kit';
-/* Finish "Two places, one end": half of you, half of Arun, one body at the cut, and one time that goes through both. Push the cut to see more of either. */
+/* Finish "Two places, one end": half of you, half of your friend, one body at the cut, and one time that goes through both. Push the cut to see more of either. */
 (() => {
   const FK = App.finishKit, P = '.v-finish-twoplaces', S = FK.scene;
   /* where a person stands from behind: head = middle of the head, h = head to feet, parts of the photo */
@@ -16,7 +16,7 @@ ${P} .who2{display:flex;justify-content:space-between;gap:24px}${P} .who2 span:l
     mount(ctx) {
       const place = ctx.device === 'phone' ? { x: .5, home: .5 } : { x: .42, home: .42 }, page = FK.page(ctx, {
         id: 'twoplaces', kind: 'walk', line: '{me} and {friend}, done', big: (d) => d.to,
-        meta: (d) => `<span class="who2"><span><b>${ctx.esc(App.me || 'You')} ${ctx.esc(d.me)}</b><br>${ctx.esc(d.what)}, ${d.min} min</span><span><b>${ctx.esc(d.friend)} ${ctx.esc(d.friendDid)}</b><br>${d.friendCity ? ctx.esc(d.friendCity) + ' (sample)' : d.together ? 'same finish' : ''}</span></span>`,
+        meta: (d) => `<span class="who2"><span><b>${ctx.esc(App.me || 'You')} ${ctx.esc(d.me)}</b><br>${ctx.esc(d.what)}, ${d.min} min</span><span><b>${ctx.esc(d.friend)} ${ctx.esc(d.friendDid)}</b><br>${d.practice ? ctx.esc(d.practice) : d.together ? 'same finish' : ''}</span></span>`,
         scenes: { home: [pair('liked38', 'liked84'), pair('liked09', 'liked84')] },
         make(e) {
           const { W, H } = e, X = place.home * W, headY = e.phone ? .375 : .37, T = App.kit.tones(ctx), left = [0, e.phone ? W : W * .6], right = e.phone ? [0, W] : [W * .3, W], two = [[e.s.photo, left], [e.s.friend || 'liked84', right]];

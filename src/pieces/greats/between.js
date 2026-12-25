@@ -47,7 +47,7 @@ App.add('greats', 'between', {
     function seam(page) {
       const want = H * .47;
       if (!page) return Math.round(want);
-      const rows = [...page.querySelectorAll('h1,h2,h3,p,a,button,input,.d,.t,.num,.btn,.th-tag,.sample,[data-person]')].map((e) => e.getBoundingClientRect())
+      const rows = [...page.querySelectorAll('h1,h2,h3,p,a,button,input,.d,.t,.num,.btn,.th-tag,[data-person]')].map((e) => e.getBoundingClientRect())
         .filter((r) => r.height > 4 && r.height < H * .4 && r.bottom > 0 && r.top < H);
       let best = want, least = Infinity;
       for (let y = H * .33; y < H * .62; y += 2) {

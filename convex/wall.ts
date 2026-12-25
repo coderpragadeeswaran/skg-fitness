@@ -88,7 +88,7 @@ export const add = mutation({
     const mine = await ctx.db.query('notes').withIndex('by_key', (q) => q.eq('key', key)).order('desc').take(PER_DAY);
     if (mine.length === PER_DAY && Date.now() - mine[PER_DAY - 1]._creationTime < DAY) throw new Error('Enough for today');
     // scene = the name of one of the app's own photos. Nobody can put a picture of their own here
-    await ctx.db.insert('notes', { key, who: cleanName(name), text: clean, scene: /^[a-z0-9-]{1,24}$/.test(scene) ? scene : '', shown: true, answered: false, reports: [], cheers: [] });
+    return (await ctx.db.insert('notes', { key, who: cleanName(name), text: clean, scene: /^[a-z0-9-]{1,24}$/.test(scene) ? scene : '', shown: true, answered: false, reports: [], cheers: [] })) as string;
   },
 });
 

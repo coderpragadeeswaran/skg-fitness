@@ -22,7 +22,7 @@ App.add('wall', 'knock', {
     let open = 0, knocks = 0;
     const edge = (p) => [K.mix(W - T * open, -30, p), K.mix(W - B * open, -90 * p, p)];
     const end = K.deck(ctx, 'knock', {
-      order: [['p3', 'liked12'], ['p8', 'pavement', 1], ['p7', 'sunday-room'], ['p4', 'liked35'], ['p2', 'on-the-mat', 1]], end: 'liked20', hint: 'Knock twice',
+      end: 'liked20', hint: 'Knock twice',
       build(g) {
         const L = K.LOOK[g.it.scene].b, pic = g.picture(undefined, phone ? { box: [W * L[0], g.y(L[1]) + 34, Math.min(W * L[2], W * .79 - W * L[0]), g.R * L[3] - 34] } : {}), f = pic.big.cloneNode(true); f.className = 'd front'; f.setAttribute('aria-hidden', 'true'); f.style.maskImage = 'none'; f.style.setProperty('--sh', g.tone === 'dark' ? .16 : .45); g.host.append(f);
         g.set = (on, soft) => { g.el.classList.toggle('up', on); f.style.transform = on ? 'scale(1.04)' : ''; if (on && soft) ctx.anim(f, [{ transform: 'scale(.97)' }, { transform: 'scale(1.09)', offset: .45 }, { transform: 'scale(1.04)' }], { duration: 520, easing: 'out' }); };

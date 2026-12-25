@@ -2,7 +2,6 @@
    What is asked and what an answer changes: src/app/questions.ts. #/hello/more = the five that can be skipped, #/hello/again = everything again. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { App } from '../stage';
-import { alone, withSample } from '../app/companion';
 import { go, goOn, invited } from '../app/nav';
 import { more, must, someNumbers, type About, type Option } from '../app/questions';
 import { useStore } from '../app/store';
@@ -50,7 +49,6 @@ export function Hello({ arg }: { arg: string }) {
     if (chosen) return;
     setChosen(o.id);
     answer({ [id]: o.id });
-    if (id === 'beside') (o.id === 'me' ? alone : withSample)();
     setTimeout(next, App.reduced ? 0 : TAKES);
   };
   const welcome = !arg && i === 0; // the very first screen of the app: it also says what this is

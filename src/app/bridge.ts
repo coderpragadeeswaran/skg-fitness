@@ -2,7 +2,6 @@
 import { App } from '../stage';
 import '../pieces';
 import { type Choices } from './choices';
-import { SAMPLES } from './people';
 import { useStore, daysAway } from './store';
 import { watchCursor } from './cursor';
 import { watchSize } from './screen';
@@ -12,7 +11,7 @@ import { go, type PageName } from './nav';
 export function startStage() {
   watchSize();
   watchCursor();
-  App.data = { people: SAMPLES, posts: App.lines.posts, session: { time: '10' }, done: null, friend: SAMPLES[0].name };
+  App.data = { posts: [], done: null, friend: '' };
   App.go = (page: PageName | 'home', o?: { from?: HTMLElement }) => go(page === 'home' ? 'today' : page, '', o?.from ?? null);
   App.onName = (name: string) => useStore.getState().setName(name);
 

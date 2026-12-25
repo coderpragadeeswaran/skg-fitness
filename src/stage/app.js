@@ -248,7 +248,7 @@ App.say = (key, vars, back) => {
   if (/^act\.(?!try)/.test(key)) list = [list[0]]; // buttons keep their words, people learn them
   let h = 0;
   for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const words = { me: App.me, friend: App.data.friend || 'Arun', time: '', ...vars };
+  const words = { me: App.me, friend: App.data.friend || '', time: '', ...vars };
   return String(list[(h + openNo) % list.length]).replace(/\{(\w+)\}/g, (_, k) => (words[k] === undefined ? '' : words[k]));
 };
 App.setName = (name) => {
