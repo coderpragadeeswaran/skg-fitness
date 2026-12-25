@@ -56,7 +56,8 @@ export const forget = mutation({
       await ctx.db.delete(g._id);
       const room = await ctx.db.get(g.room);
       if (!room) continue;
-      const others = await ctx.db.query('guests').withIndex('by_room', (q) => q.eq('room', g.room)).take(1);
+      const others = await ctx.db.query('guests').withIndex('by_room', (q) => q.eq('room', g.room)).take(200);
+      for (const p of others) if (p.heard?.from === g.phone) await ctx.db.patch(p._id, { heard: undefined });
       if (!others.length) await ctx.db.delete(room._id);
       else
         await ctx.db.patch(room._id, {

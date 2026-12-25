@@ -568,3 +568,50 @@ test('names, usernames and posts: no link, no mail address, no phone number', as
   for (const text of ['call 98765-43210', 'see insta.gg/me', 'mail a@b.c']) await expect(t.mutation(wall.add, { key: 'p', name: 'P', text, scene: '' }), text).rejects.toThrow();
   await t.mutation(wall.add, { key: 'p', name: 'P', text: '10 minutes, 3 times this week. Then tea.', scene: '' });
 });
+
+test('one countdown: the five seconds run to their end, on both phones', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 1_800_000_000_000 });
+  const { people: [asha, ben] } = await meeting('Asha', 'Ben');
+  await asha.pick('walk');
+  await ben.pick('walk');
+  await asha.ready();
+  const { countTo } = await ben.view();
+  vi.setSystemTime(countTo - 3400); // on both screens stands a 4
+  await ben.ready();
+  expect([(await asha.view()).startsAt, (await ben.view()).startsAt]).toEqual([countTo, countTo]);
+});
+test('somebody stops: the other one sees it, says one of three things, and only the one who stopped gets it', async () => {
+  const { t, code, people: [praga, sami, cleo] } = await meeting('Praga', 'Sami', 'Cleo');
+  const mine = async (who: typeof praga) => (await who.view()).people.find((p: { me: boolean }) => p.me);
+  for (const p of [praga, sami, cleo]) await p.pick('walk');
+  for (const p of [praga, sami, cleo]) await p.ready();
+  const id = (await mine(praga)).id;
+  await t.mutation(rooms.say, { ...sami.me, to: id, line: 0 });
+  expect((await mine(praga)).heard).toBeNull(); // nobody stopped
+  await t.mutation(rooms.tell, { ...praga.me, resting: true });
+  expect((await sami.view()).people.find((p: { id: string }) => p.id === id)).toMatchObject({ resting: true });
+  await t.mutation(rooms.say, { ...sami.me, to: id, line: 9 }); // there is no such sentence
+  await t.mutation(rooms.say, { code, key: 'phone-stranger', to: id, line: 0 }); // not in this workout
+  expect((await mine(praga)).heard).toBeNull();
+  await t.mutation(rooms.say, { ...sami.me, to: id, line: 1 });
+  expect((await mine(praga)).heard).toMatchObject({ line: 1, name: 'Sami' });
+  expect(JSON.stringify(await cleo.view())).not.toContain('"line":1');
+  await t.mutation(rooms.tell, { ...praga.me, resting: false });
+  expect((await mine(praga)).heard).toBeNull();
+});
+test('you know each other from the first second, also when one of you leaves before the end', async () => {
+  const { t, code, people: [praga, sami] } = await meeting('Praga', 'Sami');
+  const met = (who: typeof praga) => t.query(rooms.met, { key: who.me.key });
+  await t.mutation(rooms.join, { code, key: 'phone-late', name: 'Late' });
+  await t.mutation(rooms.leave, { code, key: 'phone-late' }); // only looked in
+  for (const p of [praga, sami]) await p.pick('home');
+  await praga.ready();
+  expect(await met(praga)).toEqual([]);
+  await sami.ready();
+  await t.mutation(rooms.leave, sami.me);
+  expect(await met(praga)).toMatchObject([{ name: 'Sami', room: code }]);
+  expect(await met(sami)).toMatchObject([{ name: 'Praga' }]);
+  expect(JSON.stringify(await met(sami))).not.toContain('phone-Praga');
+  await t.mutation(anyApi.forget.forget, { key: praga.me.key });
+  expect(await met(sami)).toEqual([]);
+});

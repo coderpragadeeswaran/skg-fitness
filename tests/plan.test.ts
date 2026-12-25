@@ -168,3 +168,14 @@ describe('answers on the page You', () => {
     expect(afterLevel({ ...a, level: 'pro', days: [], beside: 'me', quiet: 'loud', words: 'yes' })).toEqual(['start']);
   });
 });
+
+test('the friend stops: their figure stands still, yours goes on', () => {
+  const session = new Session({ minutes: 3, room: NO_LIMITS, levels: {}, friend: { name: 'Sami', note: '' }, startsAt: 0, now: () => 20_000 });
+  session.resting = false;
+  expect(session.pose('friend')).not.toBe('stand');
+  session.friendStops(true);
+  expect(session.pose('friend')).toBe('stand');
+  expect(session.pose('me')).not.toBe('stand');
+  session.friendStops(false);
+  expect(session.pose('friend')).not.toBe('stand');
+});

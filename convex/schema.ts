@@ -61,6 +61,8 @@ const schema = defineSchema({
     offer: v.optional(v.object({ block: v.number(), moves: v.array(v.string()) })), // what would fit me next. The friend may choose
     gift: v.optional(v.object({ block: v.number(), move: v.string() })), // what the friend chose for me
     five: v.optional(v.number()), // high five at the end of the workout that began then
+    moved: v.optional(v.boolean()), // started a workout in this room, so the others in it know this person
+    heard: v.optional(v.object({ at: v.number(), line: v.number(), from: v.id('phones') })), // what somebody said while this person stands still
   })
     .index('by_room', ['room', 'key'])
     .index('by_key', ['key']),

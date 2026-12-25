@@ -91,7 +91,7 @@ export function Room({ arg }: { arg: string }) {
   useEffect(() => {
     if (!room?.startsAt || !me?.ready || started.current) return;
     if (together.now() > room.startsAt + 30_000) return; // too far on, the page offers to hop in
-    const timer = setTimeout(() => enter(room), Math.max(0, room.startsAt - together.now() - 900));
+    const timer = setTimeout(() => enter(room), Math.max(0, room.startsAt - together.now()));
     return () => clearTimeout(timer);
   }, [room?.startsAt, me?.ready, late]);
   // the five seconds: who said yes tells the server when they are over
@@ -272,7 +272,7 @@ function Meet({ room, step, leads, onGoAlone, onEnter, onInvite, note }: MeetPro
   };
   const nameOf = (id: string) => room.people.find((p) => p.id === id);
   const yeses = others.filter((p) => p.ready).map((p) => p.name);
-  const seconds = useSeconds(room.countTo);
+  const seconds = useSeconds(step === 'running' ? room.startsAt : room.countTo); // one countdown, down to the first second
   const waiting = others.filter((p) => !p.ready).map((p) => p.name);
   // in a group everybody stands on the strip of the admin
   const strips = room.people.filter((p) => p.here && (step !== 'running' || p.ready)).map((p) => ({ name: p.me ? 'You' : p.name, pick: room.lead ? room.activity : p.pick }));
@@ -282,8 +282,9 @@ function Meet({ room, step, leads, onGoAlone, onEnter, onInvite, note }: MeetPro
       return (
         <>
           <Big text={'Here\nwe go'} height={190} />
-          <p>{others.some((p) => !p.ready) ? `${names(others.filter((p) => !p.ready).map((p) => p.name))} can still hop in.` : 'Three, two, one. All on the same second.'}</p>
-          <Strips on={strips} chosen={room.activity} />
+          <p>{others.some((p) => !p.ready) ? `${names(others.filter((p) => !p.ready).map((p) => p.name))} can still hop in.` : 'Everybody said yes. All on the same second.'}</p>
+          <Strips on={strips} chosen={room.own ? null : room.activity} count={seconds} />
+          {room.own && <p className="d waiting">{seconds}</p>}
         </>
       );
     const inIt = others.filter((p) => p.ready).map((p) => p.name);
@@ -419,5 +420,5 @@ function useSeconds(to: number | null): number | null {
     const timer = setInterval(() => tick((n) => n + 1), 200);
     return () => clearInterval(timer);
   }, [to]);
-  return to === null ? null : Math.max(0, Math.ceil((to - together.now()) / 1000));
+  return to === null ? null : Math.max(1, Math.ceil((to - together.now()) / 1000));
 }

@@ -57,6 +57,8 @@ export function openInbox() {
   hello();
   setInterval(hello, SIGN);
   document.addEventListener('visibilitychange', hello);
+  // whoever you started with stands in your people, also when one of you stopped before the end
+  void together.met().then((met) => met.length && useStore.getState().recall(met), () => {});
   together.inbox((inbox) => inbox && useInbox.setState(inbox));
 }
 

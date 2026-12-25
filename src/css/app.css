@@ -314,6 +314,7 @@ section + section.part, .part { margin-top: 34px; }
 .five.both .half .d { font-size: calc(var(--k) * 150px); }
 .five .say { position: absolute; left: 24px; right: 24px; bottom: calc(26px + env(safe-area-inset-bottom)); font-size: 23px; line-height: 1.2; font-weight: var(--t-b); }
 .hud .note.told { display: inline-block; padding: 6px 14px 7px; background: #15110b; color: #fffcf4; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.hud .note.heard { font-size: 20px; line-height: 1.25; padding: 9px 16px 10px; margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .five .half { transition: none; } }
 /* today: with whom, and the practice friend */
 .today .who button.here::before { content: ''; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--pop); box-shadow: 0 0 0 1.5px var(--ink); }

@@ -3,13 +3,16 @@
 import { mutationGeneric as mutation, queryGeneric as query, type DocumentByName } from 'convex/server';
 import { v } from 'convex/values';
 import * as rules from './meeting';
+import { blockedBy } from './pairs';
 import { here } from './phones';
 import { pick, type Model, type Read, type Write } from './schema';
 import { cleanName, newCode } from './words';
 
 type Room = DocumentByName<Model, 'meetings'>;
 type Person = DocumentByName<Model, 'guests'>;
-const LEAD = 3500; // ms until the first second, so that every phone has heard about it
+const LEAD = 3000; // ms until the first second when somebody is missing: three, two, one, and they can still hop in
+const SOON = 800; // everybody is there: the five seconds just run to their end. At least this long, so that every phone has heard about it
+export const LINES = 3; // so many ready sentences for somebody who stopped (src/ui/Duo.tsx)
 export const QUIET = 25_000; // ms without a sign: this phone is away
 export const MOST = 20; // people in one room
 const asked = { code: v.string(), key: v.string() };
@@ -42,11 +45,13 @@ async function meet(ctx: Write, code: string, key: string, rule: (room: Room, al
 }
 /** Writes it down, and starts when everybody said yes or the five seconds are over. */
 async function save(ctx: Write, room: Room, all: Person[]) {
-  const start = rules.canStart(room, all, Date.now());
+  const now = Date.now();
+  const start = rules.canStart(room, all, now);
+  const startsAt = all.every((p) => p.ready) ? Math.max(now + SOON, room.countTo ?? 0) : now + LEAD;
   for (const p of all)
-    await ctx.db.patch(p._id, { pick: p.pick, was: p.was, changedIn: p.changedIn, stays: p.stays, ready: p.ready, ...(start ? { done: false, resting: false, offer: undefined, gift: undefined } : {}) });
+    await ctx.db.patch(p._id, { pick: p.pick, was: p.was, changedIn: p.changedIn, stays: p.stays, ready: p.ready, ...(start ? { done: false, resting: false, offer: undefined, gift: undefined, heard: undefined, moved: p.moved || p.ready } : {}) });
   const { minutes, round, activity, own, news, asked, countTo } = room;
-  await ctx.db.patch(room._id, { minutes, round, activity, own, news, asked, countTo, startsAt: start ? Date.now() + LEAD : room.startsAt, ...(start ? { pauses: [] } : {}) });
+  await ctx.db.patch(room._id, { minutes, round, activity, own, news, asked, countTo, startsAt: start ? startsAt : room.startsAt, ...(start ? { pauses: [] } : {}) });
 }
 
 export const create = mutation({
@@ -133,7 +138,7 @@ export const hop = mutation({
   handler: async (ctx: Write, { code, key }) => {
     const room = await roomOf(ctx, code);
     const me = room && running(room) && (await everybody(ctx, room)).find((p) => p.key === key);
-    if (me) await ctx.db.patch(me._id, { ready: true, here: true, resting: false, done: false, seen: Date.now() });
+    if (me) await ctx.db.patch(me._id, { ready: true, here: true, resting: false, done: false, moved: true, seen: Date.now() });
   },
 });
 
@@ -145,10 +150,43 @@ export const tell = mutation({
     const me = room && (await ctx.db.query('guests').withIndex('by_room', (q) => q.eq('room', room._id).eq('key', key)).unique());
     if (!me) return;
     const back = me.here && Date.now() - me.seen >= QUIET; // was away for a moment
-    await ctx.db.patch(me._id, { seen: Date.now(), ...(resting === undefined ? {} : { resting }), ...(done ? { done, doneAt: Date.now() } : {}) });
+    await ctx.db.patch(me._id, { seen: Date.now(), ...(resting === undefined ? {} : { resting, heard: undefined }), ...(done ? { done, doneAt: Date.now() } : {}) });
     if (done) await ctx.db.patch(me.phone, { last: { at: Date.now(), minutes: room.minutes, activity: room.activity ?? (me.pick === 'any' || !me.pick ? 'home' : me.pick) } });
     // one was away and the others said yes meanwhile
     else if (back && !running(room)) await meet(ctx, code, key, rethink);
+  },
+});
+
+/** One ready sentence to somebody who stopped, like "You okay?". Only a number is sent, so nobody can write something else. */
+export const say = mutation({
+  args: { ...asked, to: v.string(), line: v.number() },
+  handler: async (ctx: Write, { code, key, to, line }) => {
+    const room = await roomOf(ctx, code);
+    if (!room || !running(room) || !Number.isInteger(line) || line < 0 || line >= LINES) return;
+    const all = present(await everybody(ctx, room)).filter((p) => p.ready);
+    const me = all.find((p) => p.key === key);
+    const them = all.find((p) => p.phone === to);
+    if (me && them && me !== them && them.resting) await ctx.db.patch(them._id, { heard: { at: Date.now(), line, from: me.phone } });
+  },
+});
+
+/** Everybody you started a workout with, the newest first. A phone asks once when the app opens. */
+export const met = query({
+  args: { key: v.string() },
+  handler: async (ctx: Read, { key }) => {
+    const list = new Map<string, { id: string; name: string; room: string; at: number }>();
+    const away = await blockedBy(ctx, key);
+    for (const me of await ctx.db.query('guests').withIndex('by_key', (q) => q.eq('key', key)).order('desc').take(40)) {
+      const room = await ctx.db.get(me.room);
+      const began = (p: Person) => p.moved || p.doneAt !== null || (room!.startsAt !== null && p.ready);
+      if (!room || !began(me)) continue;
+      for (const p of await everybody(ctx, room)) {
+        if (p.key === key || list.has(p.phone) || away.has(p.key) || !began(p)) continue;
+        const phone = await ctx.db.get(p.phone);
+        if (phone) list.set(p.phone, { id: p.phone, name: phone.name, room: room.code, at: Math.max(room.startsAt ?? 0, p.doneAt ?? 0) || p._creationTime });
+      }
+    }
+    return [...list.values()].slice(0, 50);
   },
 });
 
@@ -212,7 +250,7 @@ export const view = query({
       lead: id(room.lead ?? undefined) ?? (room.lead ? 'admin' : ''),
       people: people
         .filter((p) => p.here)
-        .map((p) => ({ id: p.phone as string, name: p.name, me: p.key === key, seen: p.seen, picked: p.pick !== null, pick: open || p.key === key ? p.pick : null, stays: p.stays, ready: p.ready, resting: p.resting, done: p.done, offer: p.offer ?? null, gift: p.key === key ? (p.gift ?? null) : null, five: p.five !== undefined && p.five === room.startsAt })),
+        .map((p) => ({ id: p.phone as string, name: p.name, me: p.key === key, seen: p.seen, picked: p.pick !== null, pick: open || p.key === key ? p.pick : null, stays: p.stays, ready: p.ready, resting: p.resting, done: p.done, offer: p.offer ?? null, gift: p.key === key ? (p.gift ?? null) : null, heard: p.key === key && p.heard ? { at: p.heard.at, line: p.heard.line, name: people.find((o) => o.phone === p.heard!.from)?.name ?? '' } : null, five: p.five !== undefined && p.five === room.startsAt })),
       gone: people.filter((p) => !p.here && p.key !== key).map((p) => p.name),
       runs: people.filter((p) => p.doneAt && p.key !== key).map((p) => ({ name: p.name, at: p.doneAt! })),
     };

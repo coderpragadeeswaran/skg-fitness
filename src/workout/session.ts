@@ -51,6 +51,7 @@ export class Session {
   breath = 0; // seconds left of such a stop
   tone: (top: 'lit' | 'dim', low: 'lit' | 'dim') => void = () => {};
 
+  private friendRests = false;
   private watched: Watched | null = null; // this is the workout of a friend, seen from outside
   private parts;
   private theirs: Moment | null = null; // the friend does something else
@@ -118,7 +119,7 @@ export class Session {
   pose(who: 'me' | 'friend'): Motion {
     const own = who === 'friend' && this.friend?.activity;
     const at = own ? (this.theirs ?? momentAt(this.minutes, this.t, own)) : this;
-    if (at.resting || this.breath || this.watched?.still) return 'stand';
+    if (at.resting || this.breath || this.watched?.still || (who === 'friend' && this.friendRests)) return 'stand';
     if (who === 'me') return this.paused ? 'stand' : this.move.motion;
     const family = own ? partsFor(this.minutes, own)[at.block].family : this.family;
     const all = versionsFor(family, { quiet: false, standing: false, clothes: false });
@@ -179,6 +180,12 @@ export class Session {
     this.paused = on;
     this.tell('pose');
     this.tell('change');
+  }
+  /** The friend stopped, left or is offline: their figure stands still until they go on. */
+  friendStops(on: boolean) {
+    if (on === this.friendRests) return;
+    this.friendRests = on;
+    this.tell('pose');
   }
   /** Softer (-1) or stronger (+1). Nobody else sees it. */
   shift(by: -1 | 1) {

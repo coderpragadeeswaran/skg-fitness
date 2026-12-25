@@ -33,6 +33,34 @@ export function PickTheirs({ code, session, friend }: { code: string; session: S
   );
 }
 
+const LINES: [string, string][] = [['You okay', '?'], ['Come on', '!'], ['Take your time', '.']]; // convex/rooms.ts counts them
+/** What somebody who stopped gets to read and hear: "Sami says: You okay, Praga?" */
+export const saidTo = (heard: { line: number; name: string }, me: string) => {
+  const [words, end] = LINES[heard.line] ?? LINES[0];
+  return `${heard.name || 'Your friend'} says: ${words}${me ? `, ${me}` : ''}${end}`;
+};
+/** A friend stopped. You may say one of three things, so there is nothing to type and nothing to misuse. */
+export function Stopped({ code, friend }: { code: string; friend: Person }) {
+  const [said, setSaid] = useState(-1);
+  return (
+    <div className="pick-theirs" role="group" aria-label={`Say something to ${friend.name}`}>
+      <p aria-live="polite">{said < 0 ? `Hey, ${friend.name} stopped. Wanna say something?` : `${friend.name} hears: ${LINES[said].join('')}`}</p>
+      {LINES.map(([words, end], i) => (
+        <button
+          key={words}
+          type="button"
+          onClick={() => {
+            setSaid(i);
+            void together.say(code, friend.id, i).catch(() => setSaid(-1));
+          }}
+        >
+          {words + end.replace('.', '')}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const WAIT = 6000; // ms, then the finish card opens anyway
 /** The end for two: both press, and the finish card opens. If one does not press, it opens by itself. */
 export function HighFive({ code, friend, name, muted, onDone }: { code: string; friend?: Person; name: string; muted: boolean; onDone: () => void }) {

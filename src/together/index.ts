@@ -15,8 +15,8 @@ const wireFor = (args: object) => (isPractice((args as { code?: string }).code ?
 const run = <T>(fn: string, args: object) => wireFor(args).run<T>(fn, args);
 const now = () => (usePractice.getState().friend ? practiceWire : wire).now();
 
-const BEAT = 8_000; // ms between two "I am here" in a room
-const QUIET = 20_000; // no sign for so long: away
+const BEAT = 5_000; // ms between two "I am here" in a room
+const QUIET = 14_000; // no sign for so long: away
 const AWAY = 50_000; // the same for the whole app, where the sign comes every 20 seconds
 const zone = () => -new Date().getTimezoneOffset(); // minutes ahead of London time
 type Seen<T> = Omit<T, 'here'> & { seen: number };
@@ -56,6 +56,10 @@ export const together = {
   breathe: (code: string) => run<void>('rooms:breathe', { code, key }),
   offer: (code: string, block: number, moves: string[]) => run<void>('rooms:offer', { code, key, block, moves }),
   give: (code: string, move: string) => run<void>('rooms:give', { code, key, move }),
+  /** One of the ready sentences to somebody who stopped. */
+  say: (code: string, to: string, line: number) => run<void>('rooms:say', { code, key, to, line }),
+  /** Everybody you started a workout with, also from before. */
+  met: () => read<{ id: string; name: string; room: string; at: number }[]>('rooms:met', { key }),
   five: (code: string) => run<void>('rooms:five', { code, key }),
   tell: (code: string, state: { resting?: boolean; done?: boolean }) => run<void>('rooms:tell', { code, key, ...state }),
   watch(code: string, got: (room: RoomView | null) => void) {

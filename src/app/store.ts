@@ -57,6 +57,8 @@ interface State {
   /** A tap on a day of the week. false = it is the last one and stays. */
   tapDay(day: Day): boolean;
   meet(friend: Friend): void;
+  /** People the server knows you moved with. Who is here already stays as they are. */
+  recall(met: Friend[]): void;
   forget(): void;
 }
 
@@ -130,6 +132,7 @@ export const useStore = create<State>()(
         if (next) set({ plan: flow(next.plan, today(), doneToday(log), next.days), about: { ...about, days: next.days }, moved: false });
         return !!next;
       },
+      recall: (met) => set((s) => ({ friends: [...s.friends, ...met.filter((m) => !s.friends.some((f) => f.id === m.id))].sort((a, b) => b.at - a.at).slice(0, 200) })),
       meet: (friend) => set((s) => ({ friends: [friend, ...s.friends.filter((f) => f.id !== friend.id)].slice(0, 200) })),
       forget: () => set(fresh()),
     }),

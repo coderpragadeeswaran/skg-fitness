@@ -17,6 +17,7 @@ export interface Person {
   offer: { block: number; moves: string[] } | null; // you may choose their next move
   gift: { block: number; move: string } | null; // what they chose for you
   five: boolean; // high five at the end
+  heard: { at: number; line: number; name: string } | null; // what somebody said while you stand still. Only on yourself
 }
 export interface RoomView {
   code: string;
