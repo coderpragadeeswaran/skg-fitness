@@ -5,7 +5,7 @@ import './css/people.css';
 import './css/hello.css';
 import './css/wide.css';
 import './css/lime.css';
-import './css/cracks.css';
+
 import { App as Stage, applyLook, lettersReady, startStage } from './app/bridge';
 import { useNav, type PageName, type Place } from './app/nav';
 import { useStore } from './app/store';
